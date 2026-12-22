@@ -1,0 +1,1102 @@
+@import 'tailwindcss';
+/* The committed build is not a source: its Brotli files hold random bytes ("p-9"...) that made every second build differ. */
+@source not '../../dist';
+/* Default interface font only; the other fonts are loaded on demand (lib/fonts.ts loadFont). */
+@import '@fontsource-variable/inter';
+
+/* ------------------------------------------------------------------------------------------
+ * Iris design tokens. Documented in docs/dev/DESIGN.md — change both together.
+ * Neutrals = zinc. One accent (data-accent on <html>). Dark default (.dark on <html>).
+ * ---------------------------------------------------------------------------------------- */
+
+@custom-variant dark (&:where(.dark, .dark *));
+/* `md:` = desktop layout, `max-md:` = touch layout (phones, tablets, narrow windows): decided once by
+   html[data-compact] (index.html + src/stores/media.ts), not by the width alone, so a tablet gets the phone UI. */
+@custom-variant md (&:where(html:not([data-compact]) *, html:not([data-compact])));
+@custom-variant max-md (&:where(html[data-compact] *, html[data-compact]));
+
+:root {
+  --radius: 0.75rem;
+
+  /* Surface levels: one lightness step per level, from the frame (furthest) to what floats (nearest). The hue and
+     chroma come from --sf-h / --sf-c: neutral greys, or a shade of the accent ([data-tint='tinted']). In dark mode a
+     nearer level is lighter; in light mode the frame is grey and the content near white. Documented in DESIGN.md. */
+  /* Iris: Things 3 - a light neutral grey sidebar (#f5f5f7), white content, soft graphite ink */
+  --sf-h: 260;
+  --sf-c: 0.002;
+  --l-frame: 0.97;
+  --l-list: 0.985;
+  --l-content: 1;
+  --l-card: 1;
+  --l-float: 1;
+  --l-accent: 0.94;
+  --sidebar: oklch(var(--l-frame) var(--sf-c) var(--sf-h));
+  --list: oklch(var(--l-list) var(--sf-c) var(--sf-h));
+  --background: oklch(var(--l-content) var(--sf-c) var(--sf-h));
+  --card: oklch(var(--l-card) calc(var(--sf-c) * 0.6) var(--sf-h));
+  --popover: oklch(var(--l-float) calc(var(--sf-c) * 0.6) var(--sf-h));
+  --secondary: oklch(var(--l-accent) calc(var(--sf-c) * 1.3) var(--sf-h));
+  /* Fills = veils of the text color, the same on every level (a row of a card and a row of a bar look alike):
+     fill-1 subtle (zebra, quiet zones), muted = fill-2 (chips, soft hover), accent = fill-3 (hover / selected).
+     sunken = a recessed zone (toward the frame color). Never an ad hoc bg-muted/37: one of these. */
+  --fill-1: color-mix(in oklch, var(--foreground) var(--a-fill-1), transparent);
+  --muted: color-mix(in oklch, var(--foreground) var(--a-fill-2), transparent);
+  --accent: color-mix(in oklch, var(--foreground) var(--a-fill-3), transparent);
+  --sunken: color-mix(in oklch, var(--sidebar) 60%, transparent);
+  --a-fill-1: 3%;
+  --a-fill-2: 5.5%;
+  --a-fill-3: 8.5%;
+  --foreground: oklch(0.27 0.01 260);
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --secondary-foreground: oklch(0.21 0.006 285.885);
+  --muted-foreground: oklch(0.56 0.012 260);
+  --accent-foreground: oklch(0.21 0.006 285.885);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.985 0 0);
+  --success: oklch(0.6 0.15 155);
+  --warning: oklch(0.72 0.16 70);
+  --border: oklch(0.93 0.004 260);
+  --input: oklch(0.93 0.004 260);
+  --sidebar-border: oklch(0.93 0.004 260);
+  --overlay: oklch(0 0 0 / 0.45);
+  /* the content panel beside the bars (desktop) */
+  --shadow-panel: 0 1px 2px rgb(0 0 0 / 0.05), 0 0 0 1px rgb(0 0 0 / 0.02);
+  /* top edge light of a glass surface */
+  --glass-edge: oklch(1 0 0 / 0.7);
+
+  /* accent (overridden per data-accent) */
+  --primary: oklch(0.58 0.19 265);
+  --primary-foreground: oklch(0.985 0 0);
+  /* the accent as text, a thin border or an icon on the page: darker where the accent is too light (amber, clay) */
+  --primary-text: var(--primary);
+  --ring: var(--primary);
+
+  --shadow-pop: 0 10px 38px -10px rgb(0 0 0 / 0.35), 0 10px 20px -15px rgb(0 0 0 / 0.2);
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  /* Bottom inset for bars: the home indicator may overlap the last pixels (like native tab bars),
+     otherwise an installed PWA shows an empty band under the tabs (iPhone inset = 34px). */
+  --safe-bottom-ui: max(calc(var(--safe-bottom) - 20px), 0px);
+  /* the tab bar's own bottom inset (TouchTabBar.tsx), counted once and only there: the home indicator (iPhone inset
+     34px, the indicator itself in its lowest ~13px) may sit under the lower part of it, so the labels end just above
+     the indicator like a native app; 4px of air on a screen without one (Safari with its toolbar, Android, iPad) */
+  --mx-tabbar-pb: max(calc(var(--safe-bottom) - 22px), 4px);
+  /* bottom of the layout hidden by the on-screen keyboard (iOS), visual viewport height: src/lib/mobile-viewport.ts */
+  --kbd-inset: 0px;
+  --header-h: 56px;
+}
+
+/* Native controls (checkboxes, radios, selects, scrollbars, date pickers) follow the Harness theme, not the OS one:
+   index.html declares both schemes, so without this the browser drew them in the system's (dark boxes in page
+   extensions on a light theme). */
+:root { color-scheme: light; }
+:root.dark { color-scheme: dark; }
+
+/* Touch layout: the tab bar at the bottom (components/shell/TouchTabBar.tsx), out of the way while the keyboard is up;
+   --mx-tabbar-h lifts what floats above the bottom edge (toasts). */
+html[data-compact]:not([data-kbd-open]) {
+  --mx-tabbar-h: calc(48px + var(--mx-tabbar-pb));
+}
+html[data-kbd-open] .mx-tabbar {
+  display: none;
+}
+/* a session's full-screen layer has its own bar at its foot (pages/sessions MobileOverlay) */
+html:has([data-testid='touch-session']) .mx-tabbar[data-shell] {
+  display: none;
+}
+
+/* A field has the focus on a touch screen: the keyboard covers the home indicator. */
+html[data-kbd] {
+  --safe-bottom: 0px;
+  --safe-bottom-ui: 0px;
+}
+
+/* Typing in a session's message box on a touch screen (keyboard up): the box takes at most a third of what is left on
+   screen, so the answer stays readable (its text scrolls inside beyond that), and with the keyboard up the place row of THAT session steps
+   aside. On a short screen (a phone held sideways) its header steps aside too, or the box and its send button fall
+   below the keyboard. Only while that box (or a button of it: a tap on Send moves the focus there before the click)
+   has the focus: renaming the session or any other field changes nothing. */
+html[data-kbd] [data-kbd-box]:focus-within [data-kbd-cap] {
+  max-height: max(4.5rem, calc(var(--vvh, 100dvh) * 0.3));
+  overflow-y: auto !important; /* the autosize sets overflow-y inline from its own maxRows, not from this cap */
+}
+html[data-kbd-open] [data-col]:has([data-kbd-box]:focus-within) [data-kbd-hide] {
+  display: none;
+}
+@media (max-height: 480px) {
+  html[data-kbd-open] [data-col]:has([data-kbd-box]:focus-within) [data-kbd-short-hide] {
+    display: none;
+  }
+}
+/* Cards shown between a session's thread and its composer (permissions, "Claude needs you" of the browser and of a
+   device) on a phone. Their text gets the width of the card, the buttons go to the next line: before, the text was
+   squeezed into a narrow column (flex-1 = no width of its own) and one request took half the screen. */
+@media (max-width: 767px) {
+  :is([data-testid='session-browser-ask'], [data-testid='session-device-ask']) > span {
+    flex-basis: calc(100% - 1.375rem);
+  }
+  :is([data-testid='session-browser-ask'], [data-testid='session-device-ask']) > button:first-of-type {
+    margin-left: 1.375rem;
+  }
+}
+
+/* Typing in that session's composer with the on-screen keyboard up: the cards take at most a fifth of what is left on
+   screen and scroll inside, so the composer always stays above the keyboard (they never shrank before: a long request
+   pushed the composer under the keyboard, iOS above all). */
+html[data-kbd-open] [data-col]:has([data-kbd-box]:focus-within)
+  :is([data-testid='session-browser'], [data-testid='session-devices'], [data-testid='session-approvals']) {
+  flex-shrink: 1;
+  min-height: 0;
+  max-height: max(3.5rem, calc(var(--vvh, 100dvh) * 0.2));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+/* Phone, tabs view: the tab bar under the session header stays on screen, except while the session's message box has
+   the focus with the keyboard up (typing): it folds away, and comes back when the keyboard goes, even if the box keeps
+   the focus (html[data-kbd-open]: lib/mobile-viewport.ts). */
+[data-tabs] {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 0.2s ease, opacity 0.2s ease;
+}
+[data-tabs] > * {
+  min-height: 0;
+  overflow: hidden;
+  transition: padding 0.2s ease;
+}
+html[data-kbd-open] [data-col]:has([data-kbd-box]:focus-within) [data-tabs] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+html[data-kbd-open] [data-col]:has([data-kbd-box]:focus-within) [data-tabs] > * {
+  padding-block: 0;
+}
+/* A phone held sideways (~360 px high): the place rows go, about 90 px were left to read. The tabs stay. */
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  [data-col] [data-kbd-hide]:not([data-tabs]) {
+    display: none;
+  }
+}
+
+.dark {
+  --sf-c: 0.006;
+  --l-frame: 0.1;
+  --l-list: 0.145;
+  --l-content: 0.19;
+  --l-card: 0.232;
+  --l-float: 0.258;
+  --l-accent: 0.305;
+  --a-fill-1: 3.5%;
+  --a-fill-2: 6.5%;
+  --a-fill-3: 10.5%;
+  --foreground: oklch(0.985 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted-foreground: oklch(0.705 0.015 286.067);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.637 0.208 25.331);
+  --destructive-foreground: oklch(0.985 0 0);
+  --success: oklch(0.72 0.15 155);
+  --warning: oklch(0.8 0.15 80);
+  --border: oklch(1 0 0 / 9%);
+  --input: oklch(1 0 0 / 13%);
+  --sidebar-border: oklch(1 0 0 / 7%);
+  --overlay: oklch(0 0 0 / 0.6);
+  --shadow-panel: 0 1px 3px rgb(0 0 0 / 0.35), 0 0 0 1px oklch(1 0 0 / 0.06);
+  --glass-edge: oklch(1 0 0 / 0.12);
+  --shadow-pop: 0 10px 38px -10px rgb(0 0 0 / 0.7), 0 10px 20px -15px rgb(0 0 0 / 0.5);
+}
+
+/* Accent palette — 6 choices matching the colored logos (hue of each mascot). Light values first, dark after. */
+[data-accent='blue'] { --accent-h: 265; --primary: oklch(0.58 0.19 265); --primary-foreground: oklch(0.99 0 0); }
+[data-accent='clay'] { --accent-h: 58; --primary: oklch(0.7 0.17 58); --primary-foreground: oklch(0.2 0.03 55); }
+[data-accent='violet'] { --accent-h: 312; --primary: oklch(0.55 0.25 312); --primary-foreground: oklch(0.99 0 0); }
+[data-accent='green'] { --accent-h: 142; --primary: oklch(0.58 0.18 142); --primary-foreground: oklch(0.99 0 0); }
+[data-accent='amber'] { --accent-h: 95; --primary: oklch(0.8 0.17 95); --primary-foreground: oklch(0.22 0.04 95); }
+[data-accent='rose'] { --accent-h: 30; --primary: oklch(0.6 0.22 30); --primary-foreground: oklch(0.99 0 0); }
+/* light amber / clay on white: 1.9:1 / 2.8:1 as text, so the text shade is darker (4.5:1 or more) */
+[data-accent='clay']:not(.dark) { --primary-text: oklch(0.52 0.15 55); }
+[data-accent='amber']:not(.dark) { --primary-text: oklch(0.53 0.12 90); }
+.dark[data-accent='blue'] { --primary: oklch(0.68 0.16 265); }
+.dark[data-accent='clay'] { --primary: oklch(0.76 0.16 62); --primary-foreground: oklch(0.2 0.03 55); }
+.dark[data-accent='violet'] { --primary: oklch(0.66 0.23 313); }
+.dark[data-accent='green'] { --primary: oklch(0.75 0.2 142); --primary-foreground: oklch(0.2 0.05 142); }
+.dark[data-accent='amber'] { --primary: oklch(0.86 0.17 97); --primary-foreground: oklch(0.22 0.04 95); }
+.dark[data-accent='rose'] { --primary: oklch(0.67 0.21 31); }
+
+/* Tinted background (Settings > General > Background): neutral surfaces take a shade of the accent hue. */
+[data-tint='tinted'] {
+  --sf-h: var(--accent-h);
+  --sf-c: 0.018;
+  --foreground: oklch(0.16 0.02 var(--accent-h));
+  --secondary-foreground: oklch(0.22 0.03 var(--accent-h));
+  --muted-foreground: oklch(0.52 0.035 var(--accent-h));
+  --accent-foreground: oklch(0.22 0.03 var(--accent-h));
+  --border: oklch(0.9 0.025 var(--accent-h));
+  --input: oklch(0.9 0.025 var(--accent-h));
+  --sidebar-border: oklch(0.9 0.025 var(--accent-h));
+}
+.dark[data-tint='tinted'] {
+  --sf-c: 0.027;
+  --foreground: oklch(0.975 0.008 var(--accent-h));
+  --secondary-foreground: oklch(0.975 0.008 var(--accent-h));
+  --muted-foreground: oklch(0.72 0.03 var(--accent-h));
+  --accent-foreground: oklch(0.975 0.008 var(--accent-h));
+  --border: oklch(0.85 0.06 var(--accent-h) / 11%);
+  --input: oklch(0.85 0.06 var(--accent-h) / 15%);
+  --sidebar-border: oklch(0.85 0.06 var(--accent-h) / 8%);
+}
+
+/* ------------------------------------------------------------------------------------------
+ * Shell surfaces (DESIGN.md "Surface levels"): the frame (sidebar, gaps), the list (second bar), the content panel.
+ * Material (Settings > Appearance): solid by default; html[data-material='glass'] = a soft wallpaper of the accent
+ * behind the frame, the bars and floating layers (menus, dialogs, palette) translucent and blurred, a light top edge.
+ * Every value comes from the tokens above, so theme, accent and tint all apply. Off when the OS asks for less
+ * transparency.
+ * ---------------------------------------------------------------------------------------- */
+.mx-shell { background: var(--sidebar); }
+.mx-frame { background: var(--sidebar); }
+.mx-list { background: var(--list); }
+/* light mode: on the grey bars, the hovered / selected row rises to white instead of darkening */
+html:not(.dark) :is(.mx-frame, .mx-list) { --accent: oklch(0.997 calc(var(--sf-c) * 0.5) var(--sf-h)); }
+html:not([data-compact]) .mx-content {
+  margin: 0.5rem;
+  border-radius: calc(var(--radius) + 4px);
+  box-shadow: var(--shadow-panel);
+  background: var(--background);
+}
+html[data-compact] .mx-shell { background: var(--background); }
+/* Touch screens: the shell follows the visual viewport (lib/mobile-viewport.ts), like a session's full-screen layer:
+   iOS does not shrink the page for the keyboard, it slides it up, which took the header off screen on every page
+   with a message box (Jarvis, an agent). `top`, not a transform: a transform would become the containing block of
+   the fixed layers inside (a session's layer pins itself the same way). */
+@media (pointer: coarse) {
+  /* nothing to scroll or bounce at the page level (lib/mobile-viewport.ts cancels the drags iOS would still do) */
+  html[data-compact],
+  html[data-compact] body {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+  /* Like an app, not a page: no grey flash on a tap, and a long press on the interface (a tab, a button, a header,
+     a row that opens a page of the app) neither selects its text nor opens the browser's link preview. Text you read
+     (messages, files), links to the web and every field keep both. */
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  :is(button, [role='button'], [role='tab'], [role='menuitem'], [role='option'], label, header, nav, .mx-tabbar, a:not([href^='http'], [href^='mailto:'])) {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  :is(input, textarea, select, [contenteditable='true'], [contenteditable='']) {
+    -webkit-touch-callout: default;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  html[data-compact] .mx-shell {
+    position: fixed;
+    inset: var(--vv-top, 0px) 0 auto 0;
+    height: var(--vvh, 100dvh);
+  }
+}
+
+html[data-material='glass'] {
+  --glass-blur: 22px;
+  --wall-a: color-mix(in oklch, var(--primary) 34%, transparent);
+  --wall-b: color-mix(in oklch, oklch(0.75 0.16 calc(var(--accent-h, 256) + 60)) 28%, transparent);
+}
+html.dark[data-material='glass'] {
+  --wall-a: color-mix(in oklch, var(--primary) 38%, transparent);
+  --wall-b: color-mix(in oklch, oklch(0.6 0.18 calc(var(--accent-h, 256) + 60)) 30%, transparent);
+}
+/* the wallpaper, also behind the phone drawer (`.mx-wall`, opaque: the drawer shows the gradient, not the page) and the
+   folded list over the page (below): fixed, so every layer shows the same part of it */
+html[data-material='glass'] {
+  --wall:
+    radial-gradient(60rem 40rem at 0% 0%, var(--wall-a), transparent 70%),
+    radial-gradient(50rem 36rem at 100% 100%, var(--wall-b), transparent 70%),
+    radial-gradient(40rem 30rem at 70% 10%, color-mix(in oklch, var(--primary) 8%, transparent), transparent 70%);
+}
+html[data-material='glass'] :is(.mx-shell, .mx-wall) {
+  background: var(--wall), var(--sidebar);
+  background-attachment: fixed;
+}
+html[data-material='glass'] .mx-frame { background: transparent; }
+html[data-material='glass'] .mx-list {
+  --list-glass: color-mix(in oklch, var(--list) 45%, transparent);
+  background: var(--list-glass);
+}
+/* the folded list shown over the page: the same look as the list kept beside it, but opaque (it paints the wallpaper
+   itself instead of letting the page show through) */
+html[data-material='glass'] .mx-list.mx-list-peek {
+  background: linear-gradient(var(--list-glass), var(--list-glass)), var(--wall), var(--sidebar);
+  background-attachment: scroll, fixed, fixed, fixed;
+}
+html[data-material='glass']:not([data-compact]) .mx-content {
+  background: color-mix(in oklch, var(--background) 58%, transparent);
+  box-shadow: inset 0 1px 0 var(--glass-edge), var(--shadow-panel);
+}
+html[data-material='glass'][data-compact] .mx-content { background: color-mix(in oklch, var(--background) 88%, transparent); }
+/* The only blurs of the app (DESIGN.md: never by default): small layers over moving content. The bars and the panel
+   sit on a still gradient, so a blur would cost GPU time for nothing there. */
+/* sticky bars over scrolling content (page headers, session headers) */
+html[data-material='glass'] .mx-bar {
+  background: color-mix(in oklch, var(--background) 62%, transparent);
+  backdrop-filter: blur(18px) saturate(1.5);
+}
+/* floating layers: menus, selects, popovers, dialogs, sheets, the palette, the / menu */
+/* floating layers: menus, selects, popovers, dialogs, sheets, the palette, the / menu. Nearly opaque (they hold text
+   to read over anything), the rest of the look from the cards' liquid glass: sheen, bright rim, specular line. */
+html[data-material='glass'] .mx-glass {
+  --pop-fill: color-mix(in oklch, var(--popover) 86%, transparent);
+  border-color: transparent;
+  background:
+    linear-gradient(180deg, var(--lg-sheen), transparent 30%) padding-box,
+    linear-gradient(var(--pop-fill), var(--pop-fill)) padding-box,
+    linear-gradient(140deg, var(--lg-rim-hi), var(--lg-rim-lo) 32%, var(--lg-rim-lo) 68%, var(--lg-rim-mid)) border-box;
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.6);
+  box-shadow: inset 0 1px 0 var(--lg-spec), var(--shadow-pop);
+}
+@media (prefers-reduced-transparency: reduce) {
+  html[data-material='glass'] :is(.mx-shell, .mx-wall, .mx-list.mx-list-peek) { background: var(--sidebar); }
+  html[data-material='glass'] :is(.mx-bar, .mx-glass) { backdrop-filter: none; }
+  html[data-material='glass'] .mx-glass { --pop-fill: var(--popover); }
+}
+
+/* Liquid glass on the elements themselves (cards, the message box, buttons, the selected row / option): a see-through
+   fill, a sheen from the top, a bright rim brighter at the top left (a gradient border: background-clip, no
+   pseudo-element), a specular line, a soft drop. No blur here: they sit on the still panel. */
+html[data-material='glass'] {
+  --lg-fill: color-mix(in oklch, var(--card) 62%, transparent);
+  --lg-sheen: oklch(1 0 0 / 0.55);
+  --lg-rim-hi: oklch(1 0 0 / 0.95);
+  --lg-rim-lo: oklch(0.5 0 0 / 0.12);
+  --lg-rim-mid: oklch(1 0 0 / 0.6);
+  --lg-spec: oklch(1 0 0 / 0.9);
+  --lg-drop: 0 10px 28px -14px rgb(0 0 0 / 0.25), 0 1px 2px rgb(0 0 0 / 0.06);
+}
+html.dark[data-material='glass'] {
+  --lg-fill: color-mix(in oklch, var(--card) 56%, transparent);
+  --lg-sheen: oklch(1 0 0 / 0.07);
+  --lg-rim-hi: oklch(1 0 0 / 0.32);
+  --lg-rim-lo: oklch(1 0 0 / 0.04);
+  --lg-rim-mid: oklch(1 0 0 / 0.14);
+  --lg-spec: oklch(1 0 0 / 0.16);
+  --lg-drop: 0 14px 34px -14px rgb(0 0 0 / 0.6), 0 1px 2px rgb(0 0 0 / 0.3);
+}
+html[data-material='glass'] :is(.mx-lg, .mx-lg-btn, .mx-lg-pill) {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(180deg, var(--lg-sheen), transparent 42%) padding-box,
+    linear-gradient(var(--lg-fill), var(--lg-fill)) padding-box,
+    linear-gradient(140deg, var(--lg-rim-hi), var(--lg-rim-lo) 32%, var(--lg-rim-lo) 68%, var(--lg-rim-mid)) border-box;
+  box-shadow: inset 0 1px 0 var(--lg-spec), var(--lg-drop);
+}
+html[data-material='glass'] .mx-lg-btn:hover { --lg-fill: color-mix(in oklch, var(--foreground) 10%, transparent); }
+/* the selection: a light tint of the accent and a neutral drop (a coloured halo read as an outline) */
+html[data-material='glass'] .mx-lg-pill {
+  --lg-fill: color-mix(in oklch, var(--primary) 13%, transparent);
+  --lg-drop: 0 1px 2px rgb(0 0 0 / 0.08), 0 6px 16px -10px rgb(0 0 0 / 0.3);
+}
+/* the message box: nearly opaque (text is typed there); in focus no accent outline or ring, the rim lights up */
+html[data-material='glass'] .mx-lg:has(textarea) { --lg-fill: color-mix(in oklch, var(--card) 86%, transparent); }
+html[data-material='glass'] .mx-lg:focus-within:has(textarea) {
+  --lg-rim-lo: color-mix(in oklch, var(--foreground) 16%, transparent);
+  --lg-rim-mid: color-mix(in oklch, var(--foreground) 28%, transparent);
+  --lg-drop: 0 12px 32px -14px rgb(0 0 0 / 0.32), 0 0 0 4px color-mix(in oklch, var(--foreground) 4%, transparent);
+}
+/* keyboard focus: the glass replaces the ring's box-shadow, so a soft outline instead (still visible, not a hard line) */
+html[data-material='glass'] :is(.mx-lg-btn, .mx-lg-pill):focus-visible {
+  outline: 2px solid color-mix(in oklch, var(--ring) 55%, transparent);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-transparency: reduce) {
+  html[data-material='glass'] :is(.mx-lg, .mx-lg-btn, .mx-lg-pill) { --lg-fill: var(--card); }
+}
+
+@theme inline {
+  /* chosen in Settings > General (src/lib/fonts.ts sets --mx-font-* on <html>) */
+  --font-sans: var(--mx-font-sans, -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter Variable', ui-sans-serif, system-ui, 'Segoe UI', sans-serif);
+  --font-mono: var(--mx-font-mono, ui-monospace, 'SFMono-Regular', 'JetBrains Mono', Menlo, Consolas, monospace);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-text: var(--primary-text);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-fill-1: var(--fill-1);
+  --color-sunken: var(--sunken);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-list: var(--list);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-overlay: var(--overlay);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --shadow-pop: var(--shadow-pop);
+
+  --animate-in: mx-in 140ms cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-out: mx-out 100ms ease-in;
+  --animate-overlay-in: mx-fade-in 150ms ease-out;
+  --animate-sheet-up: mx-sheet-up 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-sheet-right: mx-sheet-right 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-sheet-left: mx-sheet-left 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  /* closing: Radix keeps the element until the animation ends; a swiped sheet slides on from where the finger left it */
+  --animate-overlay-out: mx-fade-out 200ms ease-in forwards;
+  --animate-sheet-down: mx-sheet-down 200ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
+  --animate-sheet-right-out: mx-sheet-right-out 180ms ease-in forwards;
+  --animate-sheet-left-out: mx-sheet-left-out 180ms ease-in forwards;
+  --animate-shimmer: mx-shimmer 1.6s ease-in-out infinite;
+}
+
+@keyframes mx-in { from { opacity: 0; transform: translateY(2px) scale(0.98); } }
+@keyframes mx-out { to { opacity: 0; transform: scale(0.98); } }
+@keyframes mx-fade-in { from { opacity: 0; } }
+@keyframes mx-sheet-up { from { transform: translateY(100%); } }
+@keyframes mx-sheet-right { from { transform: translateX(100%); } }
+@keyframes mx-sheet-left { from { transform: translateX(-100%); } }
+@keyframes mx-fade-out { to { opacity: 0; } }
+/* the Quote pill of a selection coming in (Quote.tsx; its glide and fade out, and the quotes card, are Web Animations) */
+.mx-pill-in { animation: mx-queue-in 200ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+@keyframes mx-sheet-down { to { transform: translateY(100%); } }
+@keyframes mx-sheet-right-out { to { transform: translateX(100%); } }
+@keyframes mx-sheet-left-out { to { transform: translateX(-100%); } }
+@keyframes mx-ping { 0% { transform: scale(1); opacity: 0.7; } 100% { transform: scale(2.6); opacity: 0; } }
+@keyframes mx-badge-pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--success) 45%, transparent); opacity: 1; } 50% { box-shadow: 0 0 0 4px color-mix(in oklab, var(--success) 0%, transparent); opacity: 0.8; } }
+.mx-badge-pulse { animation: mx-badge-pulse 1.6s ease-in-out infinite; }
+/* the recorder row of the message box (features/voice/VoiceButton.tsx): in and out over the bottom bar, its red dot;
+   the voice chip it leaves beside the attached files */
+@keyframes mx-rec-in { from { opacity: 0; transform: translateY(4px); } }
+@keyframes mx-rec-out { to { opacity: 0; transform: translateY(4px); } }
+@keyframes mx-rec-dot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.75); } }
+.mx-rec-in { animation: mx-rec-in 160ms cubic-bezier(0.16, 1, 0.3, 1); }
+.mx-rec-out { animation: mx-rec-out 140ms ease-in forwards; }
+.mx-rec-dot { animation: mx-rec-dot 1.4s ease-in-out infinite; }
+.mx-chip-in { animation: mx-in 200ms cubic-bezier(0.16, 1, 0.3, 1); }
+@media (prefers-reduced-motion: reduce) { .mx-rec-in, .mx-rec-out, .mx-rec-dot, .mx-chip-in { animation: none; } }
+@keyframes mx-shimmer { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+@keyframes mx-rise { from { opacity: 0; transform: translateY(5px); } }
+@keyframes mx-fade { from { opacity: 0; } }
+@keyframes mx-slide-right { from { opacity: 0; transform: translateX(-10px); } }
+@keyframes mx-card-in { from { opacity: 0; transform: translateY(10px) scale(0.985); } }
+@keyframes mx-queue-in { from { opacity: 0; transform: translateY(70%); } }
+@keyframes mx-queue-out { to { opacity: 0; transform: translateY(70%); } }
+@keyframes mx-slide-x-r { from { opacity: 0; transform: translateX(28px); } }
+@keyframes mx-slide-x-l { from { opacity: 0; transform: translateX(-28px); } }
+@keyframes mx-unfold { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes mx-pop { from { opacity: 0; transform: scale(0.6); } 70% { transform: scale(1.08); } }
+@keyframes mx-grow-y { from { transform: scaleY(0); } }
+@keyframes mx-sweep { from { transform: scaleX(0); } }
+@keyframes mx-dot-in { from { opacity: 0; transform: scale(0); } 70% { opacity: 1; transform: scale(1.3); } }
+@keyframes mx-draw { from { stroke-dashoffset: 1; } }
+
+@layer base {
+  * { border-color: var(--color-border); }
+  /* No zoom on touch screens, like a native app: no double-tap zoom, no pinch (with the viewport's
+     user-scalable=no and the iOS gesture guard of lib/mobile-viewport.ts). Scrolling stays. */
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; touch-action: pan-x pan-y; }
+  html, body, #root { height: 100%; }
+  body {
+    background: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--mx-font-sans, -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter Variable', ui-sans-serif, system-ui, sans-serif);
+    font-feature-settings: 'cv11', 'ss01';
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overscroll-behavior: none;
+  }
+  ::selection { background: color-mix(in oklch, var(--primary) 35%, transparent); }
+  :focus-visible { outline: 2px solid var(--color-ring); outline-offset: 2px; }
+  button, [role='button'] { cursor: pointer; }
+  button:disabled { cursor: default; }
+  /* iOS zooms into any field whose text is under 16px when it gets the focus. 14px with a fine pointer; on touch
+     screens every field is 16px - !important so a component's text-xs / text-[13px] (or the code editor's
+     12.5px) can never bring the zoom back. */
+  input, textarea, select { font-size: 14px; }
+  @media (pointer: coarse) {
+    input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color']), textarea, select,
+    [contenteditable='true'], [contenteditable=''] { font-size: 16px !important; }
+  }
+  /* Thin, theme-aware scrollbars */
+  * { scrollbar-width: thin; scrollbar-color: color-mix(in oklch, var(--muted-foreground) 35%, transparent) transparent; }
+  code, kbd, pre, samp { font-family: var(--mx-font-mono, ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace); }
+}
+
+/* ------------------------------------------------------------------------------------------
+ * Motion. Light, short, transform/opacity only (compositor-friendly on every GPU), and switched
+ * off by prefers-reduced-motion (rule above). Documented in docs/dev/DESIGN.md.
+ *  .mx-rise / .mx-unfold  entrance of a list item; --i (0..10) staggers siblings by 28 ms
+ *  .mx-rise-kids          the same on every child of a flat list, --i from its place (a list's intro: useListIntro)
+ *  #main > *              page content fades in when a route mounts; on a computer it also rises 6 px (a transform
+ *                         makes the page the containing block of its fixed layers for 200 ms: none on a computer)
+ *  .mx-card-in             dashboard cards; at most ~0.5 s for the whole grid (--i capped at 6)
+ *  html[data-boot]        first load only, driven by the boot loader of index.html. 'load': the logo builds
+ *                         itself over the app, whose entrance animations wait (paused); 'reveal' (set when the end is scheduled):
+ *                         the logo flies to the sidebar and the interface opens around it - every block
+ *                         (`.mx-boot-item`, `.mx-card-in`, `[data-boot-rv]`) waits --bd = the flight's start
+ *                         plus its height under the logo (set on each block, `.mx-rise` / `.mx-unfold` / `.mx-fade` too: the
+ *                         interface opens top to bottom, left to right only a little), and its
+ *                         content (chart lines, bars, gauges) inherits it; then the attribute goes
+ *  .mx-pop                a check / badge that confirms an action (scale 0.6 -> 1, 220 ms)
+ *  .mx-cv                 content-visibility: off-screen rows of long lists are not laid out/painted
+ *  .mx-cv-tile            the same for the tiles of a big folder grid
+ *  Dashboard widgets (after .mx-card-in, so a card's content builds itself once the card is in place):
+ *  .mx-grow-y             a chart bar grows from its base (--i: bar index, 24 ms apart)
+ *  .mx-draw               a chart line draws itself (needs pathLength="1"; one stroke, no layout)
+ *  .mx-sweep              a timeline lane's track opens left to right (--i: lane index)
+ *  .mx-dot-in             a timeline event pops in, lane by lane and left to right (--i lane, --x 0..100 %)
+ *  .mx-wait               a card below the fold: its animations (and theirs) wait until it scrolls into view
+ * ---------------------------------------------------------------------------------------- */
+.mx-rise { animation: mx-rise 300ms cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: calc(var(--i, 0) * 28ms); }
+.mx-rise-kids > * { animation: mx-rise 300ms cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: calc(var(--i, 10) * 28ms); }
+.mx-rise-kids > :nth-child(1) { --i: 0; } .mx-rise-kids > :nth-child(2) { --i: 1; } .mx-rise-kids > :nth-child(3) { --i: 2; } .mx-rise-kids > :nth-child(4) { --i: 3; } .mx-rise-kids > :nth-child(5) { --i: 4; } .mx-rise-kids > :nth-child(6) { --i: 5; } .mx-rise-kids > :nth-child(7) { --i: 6; } .mx-rise-kids > :nth-child(8) { --i: 7; } .mx-rise-kids > :nth-child(9) { --i: 8; } .mx-rise-kids > :nth-child(10) { --i: 9; }
+/* The arrival of a page (useEnter / enter in lib/presence.ts: Jarvis, Team), softer than .mx-rise: each
+   block rises 10 px into place (or slides 18 px in from the right, a side panel) after --fx. */
+.mx-enter { animation: mx-enter 380ms cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: var(--fx, 0ms); }
+@keyframes mx-enter { from { opacity: 0; transform: translateY(10px); } }
+.mx-enter-side { animation: mx-enter-side 400ms cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: var(--fx, 0ms); }
+@keyframes mx-enter-side { from { opacity: 0; transform: translateX(18px); } }
+.mx-unfold { animation: mx-unfold 200ms cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: calc(var(--i, 0) * 22ms); }
+.mx-card-in { --cd: calc(20ms + var(--i, 0) * 32ms); animation: mx-card-in 320ms cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: var(--cd); }
+/* a card's own rows wait for the card (--cd: its delay, inherited already resolved), so they never play hidden under it */
+.mx-card-in .mx-rise { animation-delay: calc(var(--cd) + 80ms + var(--i, 0) * 28ms); }
+.mx-card-in .mx-fade { animation-delay: calc(var(--cd) + 80ms); }
+/* and so do its chart: bars, the line, then the dot at its end (after the line) */
+html:not([data-boot]) .mx-card-in .mx-grow-y { animation-delay: calc(var(--cd) + 140ms + var(--i, 0) * 24ms); }
+html:not([data-boot]) .mx-card-in .mx-draw { animation-delay: calc(var(--cd) + 140ms); }
+html:not([data-boot]) .mx-card-in .mx-pop { animation-delay: calc(var(--cd) + 760ms); }
+html[data-boot] .mx-card-in .mx-pop { animation-delay: calc(var(--bd, 0ms) + 1080ms); }
+.mx-queue-in { animation: mx-queue-in 320ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.mx-queue-out { animation: mx-queue-out 200ms cubic-bezier(0.4, 0, 1, 1) forwards; }
+.mx-fade { animation: mx-fade 220ms ease-out backwards; }
+.mx-pop { animation: mx-pop 220ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+#main > * { animation: mx-fade 180ms ease-out backwards; }
+/* Computer: the page also rises 6 px (200 ms). Only there: on a phone the Sessions page is a `fixed` layer, which a
+   transform on its page would hold inside the page box for the length of the entrance. */
+@media (min-width: 768px) {
+  #main > * { animation: mx-page-in 200ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+}
+@keyframes mx-page-in { from { opacity: 0; transform: translateY(6px); } }
+/* The sidebar (where the logo lands) animates only from 'reveal', so the loader measures it at its final place;
+   the page's own entrance animations start under the loader and wait, paused, until 'reveal'. */
+/* Listed rather than `#main *`: a selector ending in `*` makes leaving 'load' restyle the whole page; this way only
+   these elements are (the restyle lands during the logo's merge). --bdm (not inherited, for the same reason) holds
+   the flight's start for #main and the sidebar. */
+@property --bdm { syntax: '<time>'; inherits: false; initial-value: 0ms; }
+html[data-boot='load'] #main, html[data-boot='load'] .mx-rise, html[data-boot='load'] .mx-rise-kids > *, html[data-boot='load'] .mx-unfold, html[data-boot='load'] .mx-card-in,
+html[data-boot='load'] .mx-fade, html[data-boot='load'] .mx-pop, html[data-boot='load'] .mx-grow-y, html[data-boot='load'] .mx-draw,
+html[data-boot='load'] .mx-sweep, html[data-boot='load'] .mx-dot-in { animation-play-state: paused !important; }
+html[data-boot='reveal'] .mx-boot-side { animation: mx-fade 320ms ease-out backwards; animation-delay: var(--bdm); }
+html[data-boot='reveal'] .mx-boot-item { animation: mx-slide-right 380ms cubic-bezier(0.16, 1, 0.3, 1) backwards; animation-delay: var(--bd, calc(60ms + var(--i, 0) * 30ms)); }
+html[data-boot='reveal'] [data-boot-rv] { animation: mx-rise 420ms cubic-bezier(0.16, 1, 0.3, 1) backwards; animation-delay: var(--bd, 120ms); }
+html[data-boot='reveal'] [data-boot-rv] .mx-arc { animation: mx-boot-arc 900ms cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: calc(var(--bd, 0ms) + 180ms); }
+html[data-boot='reveal'] [data-boot-rv] [role='progressbar'] > span { transform-origin: left; animation: mx-sweep 640ms cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: calc(var(--bd, 0ms) + 160ms); }
+html[data-boot] #main { animation: mx-fade 300ms ease-out backwards; animation-delay: calc(var(--bdm) + 40ms); }
+html[data-boot] .mx-card-in { animation-duration: 460ms; animation-delay: var(--bd, calc(20ms + var(--i, 0) * 32ms)); }
+/* every list entrance too: its own --bd (its height on screen), so the whole interface opens top to bottom */
+html[data-boot] :is(.mx-rise, .mx-unfold, .mx-fade, .mx-rise-kids > *) { animation-delay: var(--bd, calc(var(--i, 0) * 28ms)); }
+html[data-boot] .mx-grow-y { animation-delay: calc(var(--bd, 0ms) + 140ms + var(--i, 0) * 24ms); }
+html[data-boot] .mx-draw { animation-duration: 900ms; animation-delay: calc(var(--bd, 0ms) + 200ms); }
+html[data-boot] .mx-sweep { animation-delay: calc(var(--bd, 0ms) + 120ms + var(--i, 0) * 40ms); }
+html[data-boot] .mx-dot-in { animation-delay: calc(var(--bd, 0ms) + 200ms + var(--i, 0) * 40ms + var(--x, 0) * 3ms); }
+@keyframes mx-boot-arc { from { stroke-dasharray: 0 100; } }
+/* Tabs view of the Sessions page (Column.tsx): the sessions not in front stay in the grid cell, under the shown one,
+   but are neither painted nor hit, and their content is skipped (`content-visibility: hidden` keeps its layout, so a
+   tab switch does not lay the whole thread out again; it also takes them out of the tab order and the a11y tree). */
+.mx-tab-off { visibility: hidden; pointer-events: none; content-visibility: hidden; }
+/* Sidebar lists (Sidebar.tsx): Sessions, Agents or Team beside the bar. The bar never changes width by itself; the
+   floating list sits over the page (its box lets the pointer through while nothing shows), the one asked for fades
+   and slides in over the others; hidden ones keep their layout (visibility: out of the tab order and the
+   accessibility tree, no reflow on the way back). The list kept beside the page is the same layer, in the flow. */
+.mx-side { --mx-side-ease: cubic-bezier(0.22, 1, 0.36, 1); }
+/* the pages of the sidebar scroll in a short window (no scrollbar): a fade on the edge where rows are hidden */
+.mx-nav-scroll[data-more=down] { mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); }
+.mx-nav-scroll[data-more=up] { mask-image: linear-gradient(to top, #000 calc(100% - 28px), transparent); }
+.mx-nav-scroll[data-more=both] { mask-image: linear-gradient(to bottom, transparent, #000 28px, #000 calc(100% - 28px), transparent); }
+/* A page's folded list (components/shell/PageList.tsx), shown over the page while the pointer rests on its rail or its
+   sidebar entry: fades and slides in (opacity / transform only). */
+.mx-list-peek { opacity: 0; transform: translateX(-6px); visibility: hidden; pointer-events: none;
+  transition: opacity 140ms ease-out, transform 180ms var(--mx-side-ease, ease-out), visibility 0s linear 180ms; }
+.mx-list-peek[data-on] { opacity: 1; transform: none; visibility: visible; pointer-events: auto; transition: opacity 160ms ease-out, transform 180ms var(--mx-side-ease, ease-out), visibility 0s;
+  box-shadow: 12px 0 32px -14px rgb(0 0 0 / 0.18), 2px 0 8px -4px rgb(0 0 0 / 0.06); }
+.dark .mx-list-peek[data-on] { box-shadow: 14px 0 36px -14px rgb(0 0 0 / 0.55), 2px 0 10px -4px rgb(0 0 0 / 0.3); }
+/* A critical status dot breathes slowly instead of the hard `animate-ping`. */
+@keyframes mx-soft-ping { 0% { transform: scale(1); opacity: 0.45; } 70%, 100% { transform: scale(2.2); opacity: 0; } }
+.mx-soft-ping { animation: mx-soft-ping 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+/* Ring meters (Meter.tsx RingArc): the arc glides to its new length, its colour fades over. */
+.mx-arc { transition: stroke-dasharray 500ms ease-out, stroke 500ms ease-out; }
+/* Claude's sparkle, a faint watermark inside the quota ring (UsageIndicator.tsx ClaudeRing), behind the figure. */
+.mx-claude-mark { opacity: 0.22; pointer-events: none; }
+.dark .mx-claude-mark { opacity: 0.32; }
+.mx-cv { content-visibility: auto; contain-intrinsic-size: auto 44px; }
+.mx-cv-tile { content-visibility: auto; contain-intrinsic-size: auto 150px; }
+.mx-grow-y { transform-box: fill-box; transform-origin: 50% 100%; animation: mx-grow-y 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: calc(140ms + var(--i, 0) * 24ms); }
+.mx-draw { stroke-dasharray: 1; animation: mx-draw 640ms cubic-bezier(0.45, 0, 0.2, 1) 140ms backwards; }
+.mx-sweep { transform-origin: left center; animation: mx-sweep 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: calc(120ms + var(--i, 0) * 40ms); }
+.mx-wait, .mx-wait * { animation-play-state: paused !important; }
+.mx-dot-in { animation: mx-dot-in 320ms cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: calc(200ms + var(--i, 0) * 40ms + var(--x, 0) * 3ms); }
+
+/* Density: compact tightens vertical rhythm in lists/tables/forms. */
+[data-density='compact'] { --row-h: 32px; --pad-card: 14px; }
+[data-density='comfortable'] { --row-h: 40px; --pad-card: 20px; }
+
+/* Touch layout: menus, lists of choices and pickers (.mx-sheet on their content) open as a bottom sheet that
+ * slides up over a dimmed page and slides back down; transform / opacity only. Radix keeps positioning the
+ * wrapper: pin it to the bottom instead. */
+html[data-compact] [data-radix-popper-content-wrapper]:has(> .mx-sheet) {
+  position: fixed !important;
+  transform: none !important;
+  inset: auto 0 var(--kbd-inset, 0px) 0 !important;
+  min-width: 0 !important;
+}
+html[data-compact] [data-radix-popper-content-wrapper]:has(> .mx-sheet)::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--overlay);
+  animation: var(--animate-overlay-in);
+}
+html[data-compact] [data-radix-popper-content-wrapper]:has(> .mx-sheet[data-state='closed'])::before {
+  animation: var(--animate-overlay-out);
+}
+html[data-compact] .mx-sheet {
+  width: 100% !important;
+  max-width: none !important;
+  max-height: calc(var(--vvh, 100dvh) * 0.72) !important;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-width: 1px 0 0;
+  border-radius: 1rem 1rem 0 0;
+  padding: 0.25rem 0.5rem calc(0.5rem + var(--safe-bottom));
+  will-change: transform;
+}
+html[data-compact] .mx-sheet::before {
+  content: '';
+  display: block;
+  width: 2.5rem;
+  height: 4px;
+  margin: 0.25rem auto 0.5rem;
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--muted-foreground) 30%, transparent);
+}
+html[data-compact] .mx-sheet[data-state='open'] { animation: var(--animate-sheet-up); }
+html[data-compact] .mx-sheet[data-state='closed'] { animation: mx-sheet-down 180ms cubic-bezier(0.32, 0.72, 0, 1) forwards; }
+
+/* Maxxing mode meter (pages/sessions/MaxxingMeter.tsx): a bar of liquid, green to orange along the track, that keeps
+ * flowing - two layers drift at different speeds so the colours mix gently, and a soft wave of light runs over it.
+ * Laid on the full 110 % track. */
+.mx-liquid {
+  background: linear-gradient(90deg, oklch(0.72 0.17 148) 0%, oklch(0.8 0.17 115) 18%, oklch(0.8 0.17 80) 36%, oklch(0.74 0.18 60) 55%, oklch(0.7 0.19 50) 75%, oklch(0.67 0.2 42) 100%);
+  overflow: hidden;
+}
+.mx-liquid::before,
+.mx-liquid::after {
+  content: '';
+  position: absolute;
+  inset: -40% -50%;
+}
+.mx-liquid::before {
+  background:
+    radial-gradient(ellipse 18% 70% at 15% 50%, oklch(0.74 0.17 148 / 0.7), transparent 70%),
+    radial-gradient(ellipse 18% 80% at 40% 40%, oklch(0.76 0.18 62 / 0.65), transparent 70%),
+    radial-gradient(ellipse 22% 70% at 66% 60%, oklch(0.7 0.19 48 / 0.7), transparent 70%),
+    radial-gradient(ellipse 16% 90% at 90% 45%, oklch(0.78 0.17 75 / 0.55), transparent 70%);
+  filter: blur(2px);
+  animation: mx-liquid-mix 7s ease-in-out infinite alternate;
+}
+.mx-liquid::after {
+  background: radial-gradient(ellipse 12% 55% at 50% 30%, rgb(255 255 255 / 0.42), transparent 70%);
+  background-size: 50% 100%;
+  mix-blend-mode: soft-light;
+  animation: mx-liquid-wave 2.8s linear infinite;
+}
+@keyframes mx-liquid-mix {
+  0% { transform: translateX(-12%) translateY(4%) scaleY(1); }
+  50% { transform: translateX(6%) translateY(-6%) scaleY(1.15); }
+  100% { transform: translateX(14%) translateY(3%) scaleY(0.92); }
+}
+@keyframes mx-liquid-wave { from { background-position: 0 0; } to { background-position: 100% 0; } }
+
+/* Agents' pixel characters (features/agents/Avatar.tsx, AgentsPage.tsx), slow on purpose (calm to look at, ADHD included): a blink now and then (--mx-blink-delay
+   keeps a page out of sync) and the dots of the "working" bubble. Stepped like pixel art; the reduced-motion rule
+   below ends them at rest (eyes open). */
+.mx-px-blink { opacity: 0; }
+.mx-px-blinker .mx-px-eyes { animation: mx-px-open 8s steps(1, end) var(--mx-blink-delay, 0s) infinite; }
+.mx-px-blinker .mx-px-blink { animation: mx-px-shut 8s steps(1, end) var(--mx-blink-delay, 0s) infinite; }
+@keyframes mx-px-open { 0%, 100% { opacity: 1; } 96% { opacity: 0; } 98% { opacity: 1; } }
+@keyframes mx-px-shut { 0%, 100% { opacity: 0; } 96% { opacity: 1; } 98% { opacity: 0; } }
+/* ...and, alive (`animate`), looks left then right now and then (as far as its face allows: --mx-look-l / -r, pixels.ts `look`), and nods (head down one pixel, the bust stays), each
+   face on its own beat (--mx-blink-delay). In grid units: the svg's 16x16 viewBox. */
+.mx-px-blinker .mx-px-look, .mx-px-look { animation: mx-px-look 16s steps(1, end) var(--mx-blink-delay, 0s) infinite; }
+@keyframes mx-px-look { 0%, 100% { transform: translateX(0); } 30% { transform: translateX(var(--mx-look-l, 0px)); } 38% { transform: translateX(0); } 62% { transform: translateX(var(--mx-look-r, 0px)); } 70% { transform: translateX(0); } }
+/* Breath: the head goes down one pixel and back, all the time (the bust stays). Asleep (agent off): slower and deeper
+   in time, and two "z" rise from beside the head to its top-right corner and fade, one after the other. */
+.mx-px-nod { animation: mx-px-nod 6s steps(1, end) var(--mx-blink-delay, 0s) infinite; }
+@keyframes mx-px-nod { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(1px); } }
+.mx-px-snore { animation: mx-px-nod 9s steps(1, end) var(--mx-blink-delay, 0s) infinite; }
+.mx-px-z { opacity: 0; animation: mx-px-z 7s steps(1, end) var(--mx-blink-delay, 0s) infinite; }
+.mx-px-z2 { animation-delay: calc(var(--mx-blink-delay, 0s) - 3.5s); }
+@keyframes mx-px-z { 0% { opacity: 0; transform: translateY(0); } 8% { opacity: 0.5; transform: translateY(0); } 25% { opacity: 1; transform: translateY(-1px); } 45% { opacity: 1; transform: translateY(-2px); } 65% { opacity: 0.5; transform: translateY(-3px); } 75%, 100% { opacity: 0; transform: translateY(-3px); } }
+.mx-px-dots > i { animation: mx-px-dot 2s steps(1, end) infinite; }
+.mx-px-dots > i:nth-child(2) { animation-delay: 0.35s; }
+.mx-px-dots > i:nth-child(3) { animation-delay: 0.7s; }
+@keyframes mx-px-dot { 0%, 100% { opacity: 0.35; } 25%, 60% { opacity: 1; } }
+/* Pixel office of the Agents page (features/agents/OfficeFuture.tsx): a working agent bobs and the glow behind its
+   screen pulses, "!" hops, "z z" floats, a waiting screen blinks. Stepped too; ended at rest by the reduced-motion rule below. */
+.mx-game-bob { animation: mx-game-bob 1.8s steps(1, end) infinite; }
+@keyframes mx-game-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(calc(var(--s, 4px) * -1)); } }
+.mx-game-glow { filter: blur(3px); opacity: 0.8; animation: mx-game-glow 3.2s steps(6, jump-none) infinite; }
+@keyframes mx-game-glow { 0%, 100% { opacity: 0.55; } 50% { opacity: 0.95; } }
+.mx-game-hop { animation: mx-game-hop 2s steps(1, end) infinite; }
+@keyframes mx-game-hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+.mx-game-blink { animation: mx-game-blink 2s steps(1, end) infinite; }
+@keyframes mx-game-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+.mx-game-zzz { animation: mx-game-zzz 4.8s steps(2, end) infinite; }
+@keyframes mx-game-zzz { 0%, 100% { opacity: 1; transform: translateY(0); } 50% { opacity: 0.45; transform: translateY(-3px); } }
+/* The Space office (features/agents/OfficeFuture.tsx): stars drift in the windows (two layers, two speeds), LEDs
+   blink, holograms flicker (never the agents' screens: they stay still), drones float, bubbles rise.
+   Every animation ends at rest (its last frame) under the reduced-motion rule below. */
+/* Stars: each layer is wider than its window by --d and slides with a transform (composited: no repaint per frame).
+   LEDs: two shared rhythms on groups (out-of-step animations on SVG children repaint the office all the time). */
+.mx-future-stars { animation: mx-future-stars 90s linear infinite; will-change: transform; }
+@keyframes mx-future-stars { from { transform: translateX(0); } to { transform: translateX(calc(var(--d) * -1)); } }
+.mx-future-led { animation: mx-future-led 1.6s steps(1, end) infinite; }
+.mx-future-led-b { animation-delay: -0.8s; }
+@keyframes mx-future-led { 0%, 100% { opacity: 1; } 55% { opacity: 0.25; } }
+.mx-future-holo { animation: mx-future-holo 3.4s steps(1, end) infinite; }
+@keyframes mx-future-holo { 0%, 100% { opacity: 1; } 46% { opacity: 0.55; } 48% { opacity: 1; } 80% { opacity: 0.8; } 82% { opacity: 1; } }
+.mx-future-pulse { animation: mx-future-pulse 2.4s steps(6, jump-none) infinite; } /* steps: an SVG repaints at each change, not 60 times a second */
+@keyframes mx-future-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+.mx-future-scan-x { animation: mx-future-scan-x 2.6s steps(1, end) infinite; }
+@keyframes mx-future-scan-x { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(2px); } 50% { transform: translateX(4px); } 75% { transform: translateX(2px); } }
+.mx-future-float { animation: mx-future-float 1.6s steps(1, end) infinite; }
+@keyframes mx-future-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1px); } }
+.mx-future-bubble { animation: mx-future-bubble 2.2s steps(11, end) infinite; }
+@keyframes mx-future-bubble { 0% { transform: translateY(0); opacity: 1; } 99% { transform: translateY(-14px); opacity: 0.6; } 100% { transform: translateY(0); opacity: 1; } }
+/* The intro of the Space view (OfficeFuture.tsx), quick and soft: each bay opens (--fx-bay), then its agents beam in one
+   by one down a ray of the bay's colour (--fx-ag), the pod and console forming under each, then the plates and chips. */
+.mx-space-bay { animation: mx-space-bay 450ms cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: var(--fx-bay, 0ms); }
+@keyframes mx-space-bay { from { opacity: 0; transform: translateY(14px) scale(0.985); } }
+.mx-space-ray { opacity: 0; background: linear-gradient(to bottom, transparent, color-mix(in oklab, var(--ray, #5ee7ff) 55%, transparent) 35%, color-mix(in oklab, var(--ray, #5ee7ff) 30%, transparent) 80%, transparent); transform-origin: 50% 0; animation: mx-space-ray 600ms ease-out backwards; animation-delay: calc(var(--fx-ag, 0ms) - 60ms); }
+@keyframes mx-space-ray { 0% { opacity: 0; transform: scaleY(0.2); } 35% { opacity: 0.7; transform: scaleY(1); } 100% { opacity: 0; transform: scaleY(1); } }
+.mx-space-beam { transform-origin: 50% 100%; animation: mx-space-beam 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: var(--fx-ag, 0ms); }
+@keyframes mx-space-beam { 0% { opacity: 0; transform: scale(0.4, 1.35); } 55% { opacity: 1; transform: scale(1.03, 0.98); } 100% { opacity: 1; transform: none; } }
+.mx-space-desk { animation: mx-space-desk 380ms cubic-bezier(0.22, 1, 0.36, 1) backwards; animation-delay: calc(var(--fx-ag, 0ms) + 150ms); }
+@keyframes mx-space-desk { from { opacity: 0; transform: translateY(8px); } }
+.mx-space-plate { animation: mx-fade 300ms ease-out backwards; animation-delay: calc(var(--fx-ag, 0ms) + 300ms); }
+
+/* File viewer loaders (features/files/skeletons.tsx): the shape of the file shows after 120 ms (a file that comes at
+   once never flashes), then one light band sweeps over all of it - a transform, every 1.6 s - instead of each bar
+   pulsing on its own. The reduced-motion rule below leaves the shape still. */
+.mx-file-wait { position: relative; overflow: hidden; animation: mx-fade 240ms ease-out 120ms both; }
+.mx-file-wait::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; transform: translateX(-100%);
+  background: linear-gradient(100deg, transparent 20%, color-mix(in oklch, var(--background) 55%, transparent) 50%, transparent 80%);
+  animation: mx-sweep 1.6s ease-in-out 360ms infinite;
+}
+@keyframes mx-sweep { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  /* first load: the interface fades in as one (160 ms) instead of opening around the logo */
+  html[data-boot='reveal'] #root { animation: mx-fade 160ms linear backwards !important; }
+  /* the sidebar, its meters and status dot (above) */
+  .mx-arc { transition: none; }
+  .mx-list-peek { transition: none !important; }
+  .mx-soft-ping { animation: none; opacity: 0; }
+}
+
+/* Markdown (docs, dashboard markdown blocks, later: session messages) */
+.prose-mx { font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; }
+.prose-mx > :first-child { margin-top: 0; }
+.prose-mx > :last-child { margin-bottom: 0; }
+.prose-mx h1 { font-size: 1.6rem; font-weight: 650; letter-spacing: -0.02em; margin: 0 0 0.9rem; line-height: 1.25; }
+.prose-mx h2 { font-size: 1.2rem; font-weight: 620; letter-spacing: -0.01em; margin: 2rem 0 0.6rem; padding-bottom: 0.35rem; border-bottom: 1px solid var(--color-border); }
+.prose-mx h3 { font-size: 1.02rem; font-weight: 600; margin: 1.5rem 0 0.4rem; }
+.prose-mx h4 { font-size: 0.95rem; font-weight: 600; margin: 1.2rem 0 0.3rem; }
+.prose-mx p, .prose-mx ul, .prose-mx ol, .prose-mx blockquote, .prose-mx table { margin: 0.7rem 0; }
+.prose-mx ul { list-style: disc; padding-left: 1.4rem; }
+.prose-mx ol { list-style: decimal; padding-left: 1.4rem; }
+.prose-mx li { margin: 0.2rem 0; }
+.prose-mx li > ul, .prose-mx li > ol { margin: 0.2rem 0; }
+.prose-mx a { color: var(--color-primary); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: color-mix(in oklch, var(--primary) 40%, transparent); }
+.prose-mx a:hover { text-decoration-color: var(--color-primary); }
+.prose-mx blockquote { border-left: 3px solid var(--color-border); padding: 0.1rem 0 0.1rem 0.9rem; color: var(--color-muted-foreground); }
+.prose-mx hr { border: 0; border-top: 1px solid var(--color-border); margin: 1.5rem 0; }
+.prose-mx :not(pre) > code { font-size: 0.86em; background: var(--color-muted); border: 1px solid var(--color-border); border-radius: 5px; padding: 0.1em 0.35em; }
+.prose-mx table { display: block; overflow-x: auto; border-collapse: collapse; font-size: 13px; }
+.prose-mx th, .prose-mx td { border: 1px solid var(--color-border); padding: 0.4rem 0.7rem; text-align: left; }
+.prose-mx th { background: var(--color-muted); font-weight: 600; overflow-wrap: break-word; }
+/* A table too wide for its place scrolls sideways: its words stay whole, a cell with a sentence stays readable. */
+.prose-mx td { overflow-wrap: break-word; }
+.prose-mx td[data-long] { min-width: 13rem; }
+/* ...and its right edge fades while there is more to the right (browsers with scroll timelines; elsewhere: no fade). */
+@property --mx-table-fade { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@keyframes mx-table-fade { from { --mx-table-fade: 2.5rem; } to { --mx-table-fade: 0px; } }
+@supports (animation-timeline: scroll()) {
+  .prose-mx table { mask-image: linear-gradient(to left, transparent, #000 var(--mx-table-fade)); animation: mx-table-fade linear both; animation-timeline: scroll(self inline); }
+}
+.prose-mx img { max-width: 100%; border-radius: var(--radius-md); }
+.prose-mx input[type='checkbox'] { margin-right: 0.4rem; vertical-align: middle; }
+
+/* highlight.js theme mapped on tokens (works in both themes) */
+.hljs { color: var(--color-foreground); background: transparent; }
+.hljs-comment, .hljs-quote { color: var(--color-muted-foreground); font-style: italic; }
+.hljs-keyword, .hljs-selector-tag, .hljs-literal, .hljs-built_in { color: oklch(0.68 0.16 300); }
+.dark .hljs-keyword, .dark .hljs-selector-tag, .dark .hljs-literal, .dark .hljs-built_in { color: oklch(0.78 0.13 300); }
+.hljs-string, .hljs-regexp, .hljs-addition, .hljs-attribute { color: oklch(0.55 0.13 150); }
+.dark .hljs-string, .dark .hljs-regexp, .dark .hljs-addition, .dark .hljs-attribute { color: oklch(0.8 0.13 150); }
+.hljs-number, .hljs-symbol, .hljs-variable, .hljs-template-variable { color: oklch(0.6 0.15 50); }
+.dark .hljs-number, .dark .hljs-symbol, .dark .hljs-variable, .dark .hljs-template-variable { color: oklch(0.8 0.13 60); }
+.hljs-title, .hljs-section, .hljs-name, .hljs-type { color: oklch(0.55 0.15 250); }
+.dark .hljs-title, .dark .hljs-section, .dark .hljs-name, .dark .hljs-type { color: oklch(0.78 0.12 240); }
+.hljs-deletion { color: var(--color-destructive); }
+.hljs-meta { color: var(--color-muted-foreground); }
+
+/* Chart series (dashboard). Single-series charts use the accent; multi-series use these slots in order. */
+:root { --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a; --series-4: #eda100; --series-5: #e87ba4; --series-6: #4a3aa7; }
+.dark { --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500; --series-5: #d55181; --series-6: #9085e9; }
+
+/* An entry of a folder that a long press selects (features/files/selection.tsx): no iOS callout ("Save image",
+ * link preview), no text selection, no native image drag under the finger. */
+.mx-tile { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.mx-tile img { -webkit-user-drag: none; }
+
+/* A modal dialog sets pointer-events: none on the body: a toast shown over it must stay tappable (toast.tsx). */
+[data-sonner-toast]:not([data-visible='false']) {
+  pointer-events: auto;
+}
+/* Toasts ("Harness finished"...): they glide in and out on a soft ease instead of sonner's plain one, and their
+ * content rises a little once the card is there. Transform and opacity only; still under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-sonner-toast] { transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms cubic-bezier(0.22, 1, 0.36, 1), height 420ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease; }
+  [data-sonner-toast][data-mounted='true'][data-styled='true'] > :not([data-close-button]) { animation: mx-toast-rise 460ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  [data-sonner-toast][data-mounted='true'][data-styled='true'] > [data-content] { animation-delay: 60ms; }
+  [data-sonner-toast][data-mounted='true'][data-styled='true'] > [data-button] { animation-delay: 110ms; }
+}
+@keyframes mx-toast-rise { from { opacity: 0; transform: translateY(6px); } }
+/* A card of its own in the toast stack (toast.card): folded behind the front toast, its content hides like the others'. */
+[data-sonner-toast][data-styled='false'][data-expanded='false'][data-front='false'] > * {
+  opacity: 0;
+}
+
+/* Sessions, Tabs / Zones button (Tabs.tsx ViewSwitch): the mode in use drawn with four bars - three tab heads over
+ * the session, or three columns. Changing mode moves the bars: the heads drop into columns one after the other while
+ * the session goes, or the columns go back up into heads and the session rises under them. Square blocks as in the
+ * logo, in the colour of the icons beside it. */
+.mx-view-glyph { position: relative; display: block; width: 16px; height: 16px; }
+.mx-view-glyph > i { position: absolute; top: 1px; left: 0; width: 4px; height: 3px; background: currentColor; transition: height 320ms cubic-bezier(0.16, 1, 0.3, 1); }
+.mx-view-glyph > i:nth-child(2) { left: 6px; transition-delay: 50ms; }
+.mx-view-glyph > i:nth-child(3) { left: 12px; transition-delay: 100ms; }
+.mx-view-glyph > i:nth-child(4) { top: 6px; width: 16px; height: 9px; transition: top 280ms cubic-bezier(0.16, 1, 0.3, 1) 120ms, height 280ms cubic-bezier(0.16, 1, 0.3, 1) 120ms, opacity 200ms ease-out 120ms; }
+.mx-view-glyph[data-kind='zones'] > i { height: 14px; }
+.mx-view-glyph[data-kind='zones'] > i:nth-child(4) { top: 15px; height: 0; opacity: 0; transition-delay: 0ms; transition-duration: 160ms; }
+
+/* Dashboard cards (pages/dashboard/rich.tsx): a light that crosses a "live" pill (a running session). */
+.mx-live-pill { position: relative; overflow: hidden; isolation: isolate; }
+.mx-live-pill::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; transform: translateX(-100%);
+  background: linear-gradient(100deg, transparent 15%, color-mix(in oklch, var(--primary) 30%, transparent) 50%, transparent 85%);
+  animation: mx-sheen 2.2s ease-in-out infinite;
+}
+@keyframes mx-sheen { from { transform: translateX(-100%); } 60%, to { transform: translateX(100%); } }
+.mx-ring-arc { transition: stroke-dasharray 900ms cubic-bezier(0.22, 1, 0.36, 1); }
+@media (prefers-reduced-motion: reduce) { .mx-live-pill::after { animation: none; opacity: 0; } .mx-ring-arc { transition: none; } }
+
+/* the Apps panel in the Windows layout: the whole screen over the desktop; Solid: nearly opaque (DESIGN.md: no blur
+   outside the Glass material), Glass: the desktop blurred behind it */
+.mx-glass.mx-launchpad, html[data-material] .mx-glass.mx-launchpad {
+  border: 0;
+  background: color-mix(in oklch, var(--background) 94%, transparent);
+  box-shadow: none;
+}
+html[data-material='glass'] .mx-glass.mx-launchpad { background: color-mix(in oklch, var(--background) 55%, transparent); backdrop-filter: blur(28px) saturate(1.4); }
+@media (prefers-reduced-transparency: reduce) {
+  html[data-material='glass'] .mx-glass.mx-launchpad { background: var(--background); backdrop-filter: none; }
+}
+
+/* Phone, Zones (MobileOverlay + usePager): while a session is swiped, its app bar and its dots stay still - only the
+   session part moves (placePages moves them back by the drag offset, at the same pace); those beside are hidden. */
+[data-page] [data-appbar],
+[data-page] [data-tabs] {
+  position: relative;
+  z-index: 1;
+}
+[data-page]:not([data-page='0']) [data-appbar],
+[data-page]:not([data-page='0']) [data-tabs] {
+  visibility: hidden;
+}
+
+/* Phone, Zones: the dots under the header (PagerDots). --d = how far the dot is from the shown session, in pages
+   (fractional while a swipe goes on); --on = 1 on it, 0 one page or more away. */
+.mx-pager-dot {
+  --on: max(0, min(1 - var(--d), 1 + var(--d)));
+  height: 0.5rem;
+  width: calc(0.5rem + 0.875rem * var(--on));
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--primary) calc(100% * var(--on)), color-mix(in oklab, var(--muted-foreground) 35%, transparent));
+  transition: width var(--pager-ms, 0ms) cubic-bezier(0.22, 1, 0.36, 1), background-color var(--pager-ms, 0ms) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Sidebar icons: the icon of a row eases between its folded (--mx-ic: 1.1112) and unfolded size; under the pointer it
+   lifts a little (and the icon buttons of the last line too), the current page's icon pops once when it becomes the
+   current one. Transform only (composited); still under reduced motion, no hover lift on touch screens. */
+.mx-nav-row > svg { transform: scale(var(--mx-ic, 1)); }
+@media (prefers-reduced-motion: no-preference) {
+  .mx-nav-row > svg { transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1); }
+  @media (hover: hover) {
+    .mx-nav-row:hover > svg { transform: translateY(-1px) scale(calc(var(--mx-ic, 1) * 1.08)); }
+    .mx-icon-btn > svg { transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1); }
+    .mx-icon-btn:hover > svg { transform: translateY(-1px) rotate(-6deg) scale(1.06); }
+  }
+  .mx-nav-row[aria-current='page'] > svg { animation: mx-ic-pop 420ms cubic-bezier(0.22, 1, 0.36, 1); }
+}
+@keyframes mx-ic-pop {
+  0% { transform: scale(var(--mx-ic, 1)); }
+  40% { transform: scale(calc(var(--mx-ic, 1) * 1.18)) rotate(-4deg); }
+  100% { transform: scale(var(--mx-ic, 1)); }
+}
+
+/* Tabs bar (computer): a thin divider between two tabs, none beside the selected one or the one under the pointer */
+.mx-tab + .mx-tab::before {
+  content: '';
+  position: absolute;
+  left: -1.5px;
+  top: 28%;
+  bottom: 28%;
+  width: 1px;
+  background: var(--border);
+  pointer-events: none;
+}
+.mx-tab[aria-selected='true']::before,
+.mx-tab[aria-selected='true'] + .mx-tab::before,
+.mx-tab:hover::before,
+.mx-tab:hover + .mx-tab::before {
+  opacity: 0;
+}
+
+/* ------------------------------------------------------------------------------------------
+ * Iris: the Things 3 way. Bold system titles, quiet sentence-case group labels, a soft highlight for the current row.
+ * ---------------------------------------------------------------------------------------- */
+.iris-display { font-weight: 700; letter-spacing: -0.015em; }
+[data-nav-group] { font-weight: 600; letter-spacing: 0; font-size: 11.5px; text-transform: none; }
+
+/* Iris: header tools (outline / ghost buttons of a page header) as soft grey rounded pills, like Daylist's. The
+   coloured (default) and destructive buttons keep their look. */
+.iris-pills :is(button, a)[class*='border-input'],
+.iris-pills :is(button, a)[class*='hover:bg-accent']:not([class*='bg-primary']) {
+  border-radius: 9999px;
+  border-color: transparent;
+  background: var(--muted);
+  box-shadow: none;
+}
+.iris-pills :is(button, a)[class*='border-input']:hover,
+.iris-pills :is(button, a)[class*='hover:bg-accent']:not([class*='bg-primary']):hover { background: var(--accent); }
+.iris-head { border-bottom: 0; }
+
+/* Iris, dark mode: close to Daylist - neutral anthracite (#1e1f24 page, #18191d bar), light text, a slightly lighter active row. */
+.dark {
+  --sf-h: 270;
+  --sf-c: 0.005;
+  --l-frame: 0.21;
+  --l-list: 0.228;
+  --l-content: 0.248;
+  --l-card: 0.275;
+  --l-float: 0.3;
+  --l-accent: 0.34;
+  --foreground: oklch(0.95 0.003 270);
+  --muted-foreground: oklch(0.68 0.008 270);
+  --border: oklch(1 0 0 / 8%);
+}
+
+/* Iris: everything a little smaller, Things-like (2026-12-21). The rem-based
+   sizes and spacings follow the root size; phones keep their size (fields under 16px make iOS zoom in). */
+@media (pointer: fine) { html { font-size: 13.5px; } }
+
+/* Iris, Things 3 all the way: two flat tones, the sidebar's grey and the page's white (or their dark pair), no floating
+   frame around the page, a hairline between them. */
+html:not([data-compact]) .mx-content {
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+  border-left: 1px solid color-mix(in oklab, var(--foreground) 7%, transparent);
+}
+
+/* Iris, 2026-12-22 (« plus écologique, blanc, bleu foncé ou vert, oublie la DA de Harness ») : light only. A white
+   page, a barely grey sidebar, navy as the one accent, green for what is about the planet (CO2 line, leaf). */
+html:not(.dark) {
+  --sf-h: 250;
+  --sf-c: 0.004;
+  --l-frame: 0.978;
+  --l-list: 0.985;
+  --l-content: 1;
+  --l-card: 1;
+  --l-float: 1;
+  --l-accent: 0.955;
+  --foreground: oklch(0.25 0.02 255);
+  --muted-foreground: oklch(0.56 0.015 255);
+  --border: oklch(0.25 0.02 255 / 8%);
+  --iris-green: oklch(0.56 0.12 152);
+}
+html[data-accent='blue'] { --accent-h: 255; --primary: oklch(0.36 0.09 258); --primary-foreground: oklch(0.99 0 0); }
+/* Iris: in a project's or the discussions' conversation, the column header keeps its title and menu only (the place
+   chips and the session's dollar cost go: each answer says its own footprint, sessions/Items.tsx). */
+.iris-conv [data-col-head] { border-bottom: 0; background: transparent; }
+.iris-conv [data-col-head] > [data-kbd-hide] { display: none; }
+/* the project page's header already sits under the status bar: the session inside it adds no second inset */
+.iris-conv { --safe-top: 0px; }
+/* phone: the conversation switcher takes the place of the session's title, in its header row (one row, not three) */
+html[data-compact] .iris-conv-switch { position: absolute; z-index: 2; top: 0.375rem; left: 0.5rem; right: 6.5rem; padding: 0; justify-content: flex-start; }
+html[data-compact] .iris-conv-has-switch [data-col-head] > div:first-child > button:first-child { display: none; }
+html[data-compact] .iris-conv-has-switch [data-col-head] > div:first-child { justify-content: flex-end; }
+html[data-compact] .iris-conv-has-switch [data-col-head] > div:first-child > .ml-auto { margin-left: 0; }
+
+/* Iris, dark mode solarpunk (2026-12-22) : deep forest greens instead of anthracite, cream text, a fresh leaf
+   green as the accent, a sun-gold touch on the footprint leaf. Replaces the neutral dark above. */
+html.dark {
+  --sf-h: 160;
+  --sf-c: 0.032;
+  --l-frame: 0.215;
+  --l-list: 0.23;
+  --l-content: 0.245;
+  --l-card: 0.275;
+  --l-float: 0.3;
+  --l-accent: 0.33;
+  --foreground: oklch(0.95 0.015 110);
+  --muted-foreground: oklch(0.72 0.03 145);
+  --border: oklch(0.9 0.05 150 / 10%);
+  --iris-green: oklch(0.82 0.13 115);
+}
+html.dark[data-accent='blue'] { --accent-h: 155; --primary: oklch(0.78 0.14 152); --primary-foreground: oklch(0.2 0.04 158); }

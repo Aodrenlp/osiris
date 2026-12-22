@@ -1,0 +1,319 @@
+"""`maxxing devices` - the person's devices Harness may use (maxxing/devices), from a terminal.
+Harness uses them with the tools of the `harness-devices` MCP server, never with this command.
+
+    maxxing devices list [--json]               devices (online, rights, access), codes and requests waiting
+    maxxing devices add [--os linux|darwin|windows|android]
+                                                a one-time code (15 min): the command to run on the computer, or the
+                                                link to open on the phone
+    maxxing devices confirm ID [--refuse]       accept (or refuse) a device that paired and waits
+    maxxing devices remove ID                   remove it: its app forgets this server and stops
+    maxxing devices rename ID NAME
+    maxxing devices mode ID view|power|control  view: Harness looks and guides; power: + the computer's models, renders
+                                                and connection (browser exit); control: + clicks, typing, terminal
+    maxxing devices screen ID N|main            an older Harness Link (before 0.2) with several screens: the one
+                                                Harness sees and uses; Harness Link 0.2 follows the active window
+    maxxing devices access ID --all | [--project NAME ...] [--agent PATH ...]
+                                                who may use it: every project and agent, or the ones named (an agent
+                                                also needs it in its agent.json `devices`, unless it is free and named
+                                                here)
+    maxxing devices enable|disable              switch the feature on / off (as Settings -> Features)
+    maxxing devices modules list                the Link modules (catalog + workspace) and where their files are
+    maxxing devices modules add CARD [FILE...]  publish a module of your own: the card goes to
+                                                <workspace>/link-modules/, the files (checked against the card) to the
+                                                server's cache; a file the card gives a url for may be left out
+ID: the device id (dev_…) or its name.
+"""
+from __future__ import annotations
+
+import json
+import re
+import sys
+import time
+
+from . import cli
+
+
+def _configure(p) -> None:
+    sub = p.add_subparsers(dest="devices_cmd", required=True)
+    s = sub.add_parser("list", help="devices, codes and requests waiting")
+    s.add_argument("--json", action="store_true")
+    s = sub.add_parser("add", help="a one-time code to connect a device (15 min)")
+    s.add_argument("--os", choices=["linux", "darwin", "windows", "android"], default="")
+    s.add_argument("--url", default="", help="the address the device reaches this server at (default: the public "
+                                              "address of Settings)")
+    s = sub.add_parser("confirm", help="accept a device waiting (or --refuse it)")
+    s.add_argument("id")
+    s.add_argument("--refuse", action="store_true")
+    s = sub.add_parser("remove", help="remove a device (its app forgets this server)")
+    s.add_argument("id")
+    s = sub.add_parser("rename", help="rename a device")
+    s.add_argument("id")
+    s.add_argument("name")
+    s = sub.add_parser("mode", help="view (Harness looks), power (+ the computer's models, renders and connection) or "
+                                    "control (+ clicks, typing, terminal)")
+    s.add_argument("id")
+    s.add_argument("mode", choices=["view", "power", "control"])
+    s = sub.add_parser("screen", help="several screens, Harness Link before 0.2: the one Harness sees and uses")
+    s.add_argument("id")
+    s.add_argument("screen", help="the screen number (maxxing devices list) or main")
+    s = sub.add_parser("access", help="which projects and agents may use it")
+    s.add_argument("id")
+    s.add_argument("--all", action="store_true", help="every project and agent")
+    s.add_argument("--project", action="append", default=[], help="a project name (repeatable)")
+    s.add_argument("--agent", action="append", default=[], help="an agent path, projects/<p>/topics/<t>/agents/<a>")
+    s = sub.add_parser("functions", help="what Harness may use on it now: its mode, and what the device itself turned off "
+                                         "(there: harness-link deny / allow ...)")
+    s.add_argument("id")
+    s = sub.add_parser("modules", help="Link modules: list them, or publish one of your own")
+    ms = s.add_subparsers(dest="modules_cmd", required=True)
+    ms.add_parser("list", help="the module cards and the state of their files")
+    s = ms.add_parser("add", help="copy a card into the workspace and its files into the server's cache")
+    s.add_argument("card", help="the module card (<id>.json)")
+    s.add_argument("files", nargs="*", help="files of the card, by their name in the card")
+    sub.add_parser("enable", help="switch the feature on (Settings -> Features)")
+    sub.add_parser("disable", help="switch the feature off")
+
+
+def _ago(t: float | None) -> str:
+    if not t:
+        return "never"
+    s = int(time.time() - t)
+    return "now" if s < 60 else f"{s // 60} min ago" if s < 3600 else f"{s // 3600} h ago" if s < 86400 else \
+        f"{s // 86400} d ago"
+
+
+def _server_url(url: str = "") -> str:
+    from . import config
+    base = (url or config.load_config().get("public_url") or "").strip().rstrip("/")
+    return base or f"http://{config.local_host()}:{config.local_port()}"
+
+
+def _local_only(url: str) -> bool:
+    """An address that leads back to the device itself (127.0.0.1, localhost, ::1) or to no machine (0.0.0.0), not to
+    this server."""
+    import ipaddress
+    from urllib.parse import urlsplit
+    host = (urlsplit(url).hostname or "").lower().rstrip(".")
+    if host == "localhost" or host.endswith(".localhost"):
+        return True
+    try:
+        ip = ipaddress.ip_address(host)
+    except ValueError:
+        import socket
+        try:                                                     # 127.1, 2130706433, 0x7f000001, 0: what curl reads
+            ip = ipaddress.ip_address(socket.inet_aton(host))
+        except (OSError, ValueError):
+            return False
+    ip = getattr(ip, "ipv4_mapped", None) or ip                  # ::ffff:127.0.0.1
+    return ip.is_loopback or ip.is_unspecified                   # 0.0.0.0 / :: is not an address to reach
+
+
+def _copy_atomic(src, dest) -> None:
+    """Copy `src` to `dest` through a temporary file of the same folder: never a half-written file in place."""
+    import os
+    import shutil
+    import tempfile
+    from pathlib import Path
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(prefix=f".{dest.name}.", suffix=".part", dir=dest.parent)
+    try:
+        with os.fdopen(fd, "wb") as out, open(src, "rb") as f:
+            shutil.copyfileobj(f, out, 1 << 20)
+        os.replace(tmp, dest)
+    finally:
+        Path(tmp).unlink(missing_ok=True)
+
+
+def _modules(a) -> int:
+    """`maxxing devices modules list|add`: the Link module cards, and publishing a module of one's own."""
+    import hashlib
+    from pathlib import Path
+    from .devices import modules
+    if a.modules_cmd == "list":
+        cards = modules.load_all()
+        if not cards:
+            print("No module (cards in <code>/link/modules/ or <workspace>/link-modules/)")
+        for m in cards:
+            print(f"{m['id']} {m['version']}  {m.get('name') or ''}")
+            for f in m["files"]:
+                state = "on the server" if modules.cache_path(m["id"], m["version"], f["name"]).is_file() else \
+                    "downloaded on first install" if f.get("url") else "MISSING (maxxing devices modules add)"
+                print(f"    {f['name']}  {f['size']} bytes  {state}")
+        return 0
+    try:
+        card = modules.validate(json.loads(Path(a.card).read_text("utf-8")))
+    except (OSError, ValueError) as e:
+        print(f"{a.card}: not a readable card ({e})", file=sys.stderr)
+        return 1
+    by_name = {f["name"]: f for f in card["files"]}
+    given: dict[str, Path] = {}
+    for p in map(Path, a.files):                       # every check first: nothing is written when one fails
+        f = by_name.get(p.name)
+        if f is None:
+            print(f"{p}: the card lists no file {p.name!r}", file=sys.stderr)
+            return 1
+        try:
+            size = p.stat().st_size
+            with p.open("rb") as fh:
+                sha = hashlib.file_digest(fh, "sha256").hexdigest()
+        except OSError as e:
+            print(f"{p}: {e.strerror or e}", file=sys.stderr)
+            return 1
+        if size != f["size"] or sha != f["sha256"]:
+            print(f"{p}: does not match the card (size {size}, sha256 {sha})", file=sys.stderr)
+            return 1
+        given[p.name] = p
+    for f in card["files"]:
+        if f["name"] not in given and not f.get("url") and \
+                not modules.cache_path(card["id"], card["version"], f["name"]).is_file():
+            print(f"{f['name']}: give the file (the card has no url for it and the server does not have it)",
+                  file=sys.stderr)
+            return 1
+    for name, p in given.items():
+        dest = modules.cache_path(card["id"], card["version"], name)
+        _copy_atomic(p, dest)
+        modules.write_hash_record(dest, by_name[name]["sha256"])
+    _copy_atomic(Path(a.card), modules.cards_dir() / f"{card['id']}.json")    # the card last: its files are in place
+    print(f"{card['id']} {card['version']} published: {len(given)} file(s) copied; install it on a device with the "
+          "`module` tool of Harness")
+    return 0
+
+
+def _handler(a) -> int:
+    from . import config, devices
+    from .devices import dist, store
+    cmd = a.devices_cmd
+    try:
+        if cmd in ("enable", "disable"):
+            config.update_config(devices_feature=cmd == "enable")
+            print("on: add a device in Settings -> Devices or with `maxxing devices add`" if cmd == "enable" else
+                  "off: no session or agent gets the devices any more")
+            return 0
+        if cmd == "modules":
+            from .devices import modules as link_modules
+            try:
+                return _modules(a)
+            except link_modules.ModuleError as e:
+                print(str(e), file=sys.stderr)
+                return 1
+        if cmd == "list":
+            devs = store.devices()
+            if a.json:
+                print(json.dumps({"feature": devices.feature_on(), "devices": [store.public(d) for d in devs],
+                                  "invites": store.invites_public(), "available": dist.available()}, indent=2))
+                return 0
+            if not devices.feature_on():
+                print("Devices are off (maxxing devices enable, or Settings -> Features).")
+            if not devs:
+                print("No device. Add one: maxxing devices add")
+            for d in devs:
+                state = "waiting for your OK (maxxing devices confirm " + d["id"] + ")" if not d.get("confirmed") \
+                    else f"seen {_ago(d.get('last_seen'))}"
+                print(f"{d['id']}  {d['name']}  ({devices.OS_NAMES.get(d['os'], d['os'])}"
+                      f"{', ' + d['version'] if d.get('version') else ''})  {d['mode']}  "
+                      f"access: {', '.join(d.get('scope') or []) or 'nobody'}  {state}")
+                print("    functions: " + ", ".join(
+                    f + ("" if devices.function_state(d, None, f) == "on" else
+                         " (off on the device)" if devices.function_state(d, None, f) == "device_off" else " (off)")
+                    for f in devices.FUNCTIONS if devices.function_state(d, None, f) in ("on", "device_off")))
+                screens = d.get("screens") or []             # as the app last described them
+                if len(screens) > 1:
+                    if "follow" in (d.get("caps") or []):
+                        print("    screens (Harness Link shows the one of the active window):")
+                    cur = d.get("display") if isinstance(d.get("display"), int) and d["display"] >= 0 else \
+                        next((x["i"] for x in screens if x.get("main")), 0)
+                    for x in screens:
+                        mark = "*" if x["i"] == cur else " "
+                        print(f"    {mark} screen {x['i']}  {x['name']}  {x['w']}x{x['h']}{'  main' if x.get('main') else ''}")
+            n = len(store.invites_public())
+            if n:
+                print(f"{n} code(s) waiting to be used")
+            return 0
+        if cmd == "add":
+            if not devices.feature_on():
+                print("Devices are off: maxxing devices enable", file=sys.stderr)
+                return 1
+            url = (getattr(a, "url", "") or "").strip()
+            if url and not url.lower().startswith(("http://", "https://")):
+                print(f"--url {url}: give the whole address, with http:// or https:// (e.g. https://ui.example.com)",
+                      file=sys.stderr)
+                return 1
+            base = _server_url(url)
+            inv = store.new_invite(a.os, url=base if url else "")
+            code = inv["code"]
+            if _local_only(base):
+                print(f"Warning: {base} only works on this server itself, not from another device. Give the address "
+                      "the device reaches this server at: maxxing devices add --url https://ui.example.com (or set the "
+                      "public address of Harness).", file=sys.stderr)
+            cmds = dist.commands(base, code)
+            print(f"Code {code} - valid 15 minutes, once. Do not share it.")
+            if a.os in ("", "linux", "darwin"):
+                print(f"Linux / Mac, in a Terminal:\n  {cmds['sh']}")
+            if a.os in ("", "windows"):
+                print(f"Windows, in PowerShell:\n  {cmds['ps1']}")
+            if a.os in ("", "android"):
+                print(f"Android: open {base}/link/{code} on the phone (or type the server {base} and the code in "
+                      "Harness Link)")
+            if not dist.available():
+                print("Note: Harness Link is not available for download on this server yet.", file=sys.stderr)
+            print("Then accept the device: maxxing devices confirm <id> (or Settings -> Devices).")
+            if a.os != "android":
+                print("On a computer, Harness Link runs only in that terminal window; later, type harness-link in a "
+                      "terminal whenever Harness may use it.")
+            return 0
+        dev = store.resolve(a.id)
+        if dev is None:
+            print(f"No device {a.id!r} (maxxing devices list)", file=sys.stderr)
+            return 1
+        if cmd == "confirm":
+            if not store.confirm(dev["id"], not a.refuse):
+                print(f"{dev['name']} is not waiting for an answer", file=sys.stderr)
+                return 1
+            print(("refused: its app forgets this server" if a.refuse else f"{dev['name']} accepted"))
+            return 0
+        if cmd == "remove":
+            store.remove(dev["id"])
+            print(f"{dev['name']} removed: its app forgets this server within a few seconds")
+            return 0
+        if cmd == "rename":
+            print(store.update(dev["id"], name=a.name)["name"])
+            return 0
+        if cmd == "mode":
+            store.update(dev["id"], mode=a.mode)
+            print(f"{dev['name']}: {devices.MODE_NAMES[a.mode]}")
+            return 0
+        if cmd == "screen":
+            want = a.screen.strip().lower()
+            if want != "main" and not re.fullmatch(r"-?[0-9]+", want):   # isdigit() takes "²", int() does not
+                print("screen: a number (maxxing devices list) or main", file=sys.stderr)
+                return 1
+            n = -1 if want == "main" else int(want)
+            if "follow" in (dev.get("caps") or []):
+                print(f"{dev['name']}: Harness Link shows the screen of the active window by itself, nothing to choose "
+                      "(Harness looks at another one with screenshot `screen`)")
+                return 0
+            out = store.update(dev["id"], display=n)
+            print(f"{dev['name']}: " + ("the main screen" if out.get("display", -1) < 0 else f"screen {out['display']}") +
+                  " (Harness Link switches within a few seconds)")
+            return 0
+        if cmd == "functions":
+            print(f"{dev['name']}: {devices.MODE_NAMES[devices.mode_of(dev)]} mode (maxxing devices mode ID view|power|control)")
+            for f in devices.FUNCTIONS:
+                st = devices.function_state(dev, None, f)
+                what = {"on": "on", "harness_off": "not in this mode",
+                        "device_off": f"turned off on the device (there: harness-link allow {f})",
+                        "unsupported": "the device's Harness Link is too old"}[st]
+                print(f"  {f:9} {what}")
+            return 0
+        if cmd == "access":
+            scope = ["*"] if a.all else [f"project:{p}" for p in a.project] + [f"agent:{p.strip('/')}" for p in a.agent]
+            out = store.update(dev["id"], scope=scope)
+            print(f"{dev['name']}: " + (", ".join(out["scope"]) or "nobody"))
+            return 0
+    except devices.DevicesError as e:
+        print(e.message, file=sys.stderr)
+        return 1
+    return 2
+
+
+cli.register("devices", "the person's devices Harness may use (computers, phones with Harness Link)", _configure, _handler)

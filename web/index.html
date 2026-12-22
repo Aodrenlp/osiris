@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en" class="dark" data-accent="blue" data-density="comfortable">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=iris8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#09090b" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+    <!-- PWA: installable app (manifest + service worker registered in src/pwa) and iOS home-screen mode. -->
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png?v=iris8" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Maxxing" />
+    <meta name="application-name" content="Iris" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Iris</title>
+    <script>
+      // Apply theme/accent/density before first paint (no flash). Mirrors src/stores/ui.ts.
+      (function () {
+        try {
+          var s = JSON.parse(localStorage.getItem('mx-ui') || '{}').state || {};
+          var t = s.theme || 'light';
+          var dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+          var r = document.documentElement;
+          r.classList.toggle('dark', dark);
+          // Accent in sRGB (copy of src/lib/accent.ts), available from the first paint.
+          var hex = {
+            light: { blue: '#3a6df0', clay: '#ea7e00', violet: '#a126d7', green: '#25931c', amber: '#e0bb00', rose: '#e62e1e' },
+            dark: { blue: '#6f93f5', clay: '#f8962d', violet: '#c25af3', green: '#55cc4b', amber: '#f1d025', rose: '#fc523a' }
+          };
+          var a = hex.dark[s.accent] ? s.accent : 'blue';
+          r.dataset.accent = a;
+          r.dataset.tint = s.tint === 'tinted' ? 'tinted' : 'neutral';
+          r.dataset.material = s.material === 'glass' ? 'glass' : 'solid';
+          // An installed theme (copy of src/lib/themes.ts applyThemeCss): its CSS, kept by the store.
+          var ct = s.customTheme;
+          if (ct && typeof ct.css === 'string' && /^[a-z0-9][a-z0-9-]{1,39}$/.test(ct.id)) {
+            r.dataset.themeId = ct.id;
+            if (ct.mode) { dark = ct.mode === 'dark'; r.classList.toggle('dark', dark); }
+            var st = document.createElement('style'); st.id = 'mx-theme'; st.textContent = ct.css; document.head.appendChild(st);
+          }
+          // Logo in the accent color (copy of src/lib/accent.ts applyAppIcons): tab icon, installed app
+          // (manifest icons and launch screen) and the iOS home-screen icon.
+          var icon = document.querySelector('link[rel="icon"]');
+          var tl = ct && ct.logo && ct.logo[dark ? 'dark' : 'light'];
+          if (icon) icon.href = '/icons/logo-' + a + '.svg?v=iris8';
+          // the theme's logo once it loads (signed out, theme files need a session: the product logo stays)
+          if (icon && typeof tl === 'string' && /^\/api\/themes\/[a-z0-9-]+\/file\/[A-Za-z0-9._-]+$/.test(tl)) { var im = new Image(); im.onload = function () { icon.removeAttribute('type'); icon.href = tl; }; im.src = tl; }
+          var manifest = document.querySelector('link[rel="manifest"]');
+          if (manifest) manifest.href = '/manifest-' + a + '.webmanifest';
+          var touch = document.querySelector('link[rel="apple-touch-icon"]');
+          if (touch) touch.href = '/icons/apple-touch-icon-' + a + '.png?v=iris8';
+          // Fonts (copy of src/lib/fonts.ts stacks).
+          var sans = {"geist": "'Geist Variable', ui-sans-serif, system-ui, sans-serif", "plex": "'IBM Plex Sans Variable', ui-sans-serif, system-ui, sans-serif", "dmsans": "'DM Sans Variable', ui-sans-serif, system-ui, sans-serif", "manrope": "'Manrope Variable', ui-sans-serif, system-ui, sans-serif", "jakarta": "'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif", "grotesk": "'Space Grotesk Variable', ui-sans-serif, system-ui, sans-serif", "outfit": "'Outfit Variable', ui-sans-serif, system-ui, sans-serif", "sora": "'Sora Variable', ui-sans-serif, system-ui, sans-serif", "nunito": "'Nunito Sans Variable', ui-sans-serif, system-ui, sans-serif", "quicksand": "'Quicksand Variable', ui-sans-serif, system-ui, sans-serif", "comfortaa": "'Comfortaa Variable', ui-sans-serif, system-ui, sans-serif", "rubik": "'Rubik Variable', ui-sans-serif, system-ui, sans-serif", "sourceserif": "'Source Serif 4 Variable', ui-serif, Georgia, 'Times New Roman', serif", "lora": "'Lora Variable', ui-serif, Georgia, 'Times New Roman', serif", "newsreader": "'Newsreader Variable', ui-serif, Georgia, 'Times New Roman', serif", "fraunces": "'Fraunces Variable', ui-serif, Georgia, 'Times New Roman', serif", "garamond": "'EB Garamond Variable', ui-serif, Georgia, 'Times New Roman', serif", "atkinson": "'Atkinson Hyperlegible Next Variable', ui-sans-serif, system-ui, sans-serif", "lexend": "'Lexend Variable', ui-sans-serif, system-ui, sans-serif", "jetbrainsui": "'JetBrains Mono Variable', ui-monospace, monospace", "martian": "'Martian Mono Variable', ui-monospace, monospace", "system": "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif"};
+          var mono = {"jetbrains": "'JetBrains Mono Variable', ui-monospace, monospace", "fira": "'Fira Code Variable', ui-monospace, monospace", "geist": "'Geist Mono Variable', ui-monospace, monospace", "cascadia": "'Cascadia Code Variable', ui-monospace, monospace", "sourcecode": "'Source Code Pro Variable', ui-monospace, monospace", "victor": "'Victor Mono Variable', ui-monospace, monospace", "martian": "'Martian Mono Variable', ui-monospace, monospace", "roboto": "'Roboto Mono Variable', ui-monospace, monospace", "redhat": "'Red Hat Mono Variable', ui-monospace, monospace", "atkinsonmono": "'Atkinson Hyperlegible Mono Variable', ui-monospace, monospace"};
+          if (sans[s.font]) r.style.setProperty('--mx-font-sans', sans[s.font]);
+          if (mono[s.monoFont]) r.style.setProperty('--mx-font-mono', mono[s.monoFont]);
+          r.style.setProperty('--mx-splash-accent', hex[dark ? 'dark' : 'light'][a]);
+          // The boot logo's gradient in the accent (copy of the stops of public/icons/logo-<accent>.svg).
+          window.__mxGrads = { blue: ['#2d6efd', '#0ec7f7'], clay: ['#fdbe2d', '#f7400e'], violet: ['#e82dfd', '#6f0ef7'], green: ['#2dfd38', '#72f70e'], amber: ['#f6fd2d', '#f78e0e'], rose: ['#fd682d', '#f70e3d'] };
+          r.dataset.density = s.density || 'comfortable';
+          // Touch layout (copy of src/stores/media.ts isCompact): phones, tablets and narrow windows.
+          var narrow = matchMedia('(max-width: 767px)').matches;
+          var touch = matchMedia('(pointer: coarse) and (hover: none)').matches;
+          if (narrow || s.layout === 'touch' || (touch && s.layout !== 'desktop')) r.dataset.compact = '';
+          if (s.language) r.lang = s.language;
+        } catch (e) {}
+        // First load: 'load' while the boot logo builds itself (the app renders underneath, its entrance paused),
+        // 'reveal' while the interface opens around the logo, then removed (the loader script below).
+        document.documentElement.dataset.boot = 'load';
+        // Start the auth check now, in parallel with the JS download (consumed once by fetchAuthState).
+        try {
+          window.__mxAuth = fetch('/api/auth/state', { credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' } })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (a) {
+              // A browser that never picked a theme shows the server's look at once (mirrors Root.tsx adoptLook).
+              var s = JSON.parse(localStorage.getItem('mx-ui') || '{}').state || {};
+              var own = s.lookChosen !== undefined ? s.lookChosen : s.theme !== undefined || s.accent !== undefined;
+              var l = a && a.look;
+              if (l && !own) {
+                var r = document.documentElement;
+                r.classList.toggle('dark', l.theme === 'dark' || (l.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches));
+                r.dataset.accent = l.accent;
+                r.dataset.tint = l.tint;
+                if (window.mxAccent) window.mxAccent(l.accent);
+              }
+              return a;
+            })
+            .catch(function () { return null; });
+        } catch (e) {}
+      })();
+    </script>
+    <style>
+      /* Iris boot screen, painted before any JS: the robot of the logo v7 (leaf, robot, eyes, sparkle) in separate
+         layers. Everything that moves is a plain box animating transform or opacity (no SVG child, no filter), so the
+         compositor keeps it smooth while the app's code is parsed and rendered (iPhone included). A key, a click or a
+         tap enters once the app is ready. Colours follow the light or dark theme (html.dark is set above). */
+      html { background: #fff; }
+      html.dark { background: #0b1e14; }
+      #mxb { position: fixed; inset: 0; z-index: 60; background: radial-gradient(circle at 50% 44%, #ffffff, #f2f4f1 72%); }
+      html.dark #mxb { background: radial-gradient(circle at 50% 44%, #163222, #0b1e14 72%); }
+      /* iPhone (app installée) : le bas de l'écran (zone de la barre d'accueil) peut rester hors de la page ; la couverture
+         descend jusqu'en bas de l'écran, et le fond de la page prend sa teinte tant qu'elle est là (plus de bande blanche). */
+      #mxb { bottom: auto; height: calc(max(100%, 100lvh) + env(safe-area-inset-bottom, 0px)); }
+      html:has(#mxb) { background: #f2f4f1; }
+      html.dark:has(#mxb) { background: #0b1e14; }
+      #mxl { position: fixed; z-index: 61; left: 50%; top: 44%; width: 156px; height: 156px; margin: -78px 0 0 -78px; pointer-events: none;
+        --h1: #3963a1; --h2: #1c3c6b; --f1: #ffffff; --f2: #e4e9f1; --v: #13294d; --ey: #f4f1ea; --lf1: #58b575; --lf2: #2a7a47; --lfv: #e9f7ee;
+        --s1: #ffc04a; --s2: #f2661c; --bgs: #fbfbfa; --glow: rgba(49,136,80,.20); --drop: rgba(28,60,107,.28); }
+      html.dark #mxl { --h1: #6ad18a; --h2: #237a4a; --f1: #eff0e4; --f2: #d3d8c4; --v: #091a11; --ey: #d9f7c4; --lf1: #c9d66e; --lf2: #6a8a2a; --lfv: #f4f6dc;
+        --s1: #ffd98a; --s2: #e9a23b; --bgs: #13291d; --glow: rgba(106,209,138,.22); --drop: rgba(0,0,0,.55); }
+      #mxl > div, #mxl .ly { position: absolute; inset: 0; }
+      #mxl svg { width: 100%; height: 100%; display: block; overflow: visible; }
+      /* origins in px of the 156px box (view-box x 156/512). The small leaf sprouts on top of the helmet, beside the sparkle,
+         after the robot; its sway starts and ends at rest (no jump). */
+      #mxl .halo { inset: -60px; border-radius: 50%; background: radial-gradient(closest-side, var(--glow), transparent); will-change: transform, opacity;
+        animation: mxb-halo 2.6s ease-in-out .3s infinite alternate backwards; }
+      #mxl .shd { left: 40px; right: 40px; top: 118px; bottom: 22px; border-radius: 50%; background: radial-gradient(closest-side, var(--drop), transparent);
+        will-change: transform, opacity; animation: mxb-shd .6s cubic-bezier(.22,1,.36,1) .15s backwards; }
+      #mxl .lf { transform-origin: 91px 38px; will-change: transform, opacity; animation: mxb-lf .7s cubic-bezier(.34,1.45,.64,1) .55s backwards; }
+      #mxl .lfs { transform-origin: 91px 38px; will-change: transform; animation: mxb-sway 4s ease-in-out 1.4s infinite; }
+      #mxl .bot { transform-origin: 78px 94px; will-change: transform, opacity; animation: mxb-in .6s cubic-bezier(.34,1.56,.64,1) .15s backwards; }
+      #mxl .eyes { transform-origin: 78px 82px; will-change: transform; animation: mxb-bl 3.2s ease-in-out 1s infinite; }
+      #mxl .sp { transform-origin: 119px 42px; will-change: transform, opacity; animation: mxb-sp-in .5s cubic-bezier(.34,1.56,.64,1) .85s backwards; }
+      #mxl .spt { transform-origin: 119px 42px; will-change: transform; animation: mxb-tw 2.4s ease-in-out 1.5s infinite; }
+      @keyframes mxb-halo { from { opacity: .55; transform: scale(.92); } to { opacity: 1; transform: scale(1.06); } }
+      @keyframes mxb-shd { from { opacity: 0; transform: scale(.5); } }
+      @keyframes mxb-lf { from { opacity: 0; transform: scale(0) rotate(-25deg); } 40% { opacity: 1; } }
+      @keyframes mxb-sway { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(7deg); } 70% { transform: rotate(-5deg); } }
+      @keyframes mxb-in { from { opacity: 0; transform: translateY(8px) scale(.72); } }
+      @keyframes mxb-bl { 0%, 84%, 92%, 100% { transform: scaleY(1); } 88% { transform: scaleY(.1); } }
+      @keyframes mxb-sp-in { from { opacity: 0; transform: scale(0) rotate(-90deg); } }
+      @keyframes mxb-tw { 0%, 70%, 100% { transform: scale(1) rotate(0); } 82% { transform: scale(1.22) rotate(20deg); } }
+      /* the name under the robot and, once the app is ready, "press any key" */
+      #mxt { position: fixed; z-index: 61; left: 0; right: 0; top: calc(44% + 104px); display: grid; justify-items: center; gap: 14px; pointer-events: none;
+        font: 500 15px/1.3 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif; color: #13294d; text-align: center; }
+      html.dark #mxt { color: #eff0e4; }
+      #mxt .nm { font-size: 30px; font-weight: 650; letter-spacing: -.025em; will-change: transform, opacity; animation: mxb-up .7s cubic-bezier(.22,1,.36,1) .35s backwards; }
+      #mxt .ht { font-size: 13px; font-weight: 500; letter-spacing: .01em; opacity: 0; transition: opacity .6s ease; }
+      #mxt.on .ht { opacity: .62; animation: mxb-pulse 2.4s ease-in-out .6s infinite; }
+      #mxt .ft { position: fixed; left: 0; right: 0; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); font-size: 11.5px; opacity: .42; animation: mxb-f .8s ease .6s backwards; }
+      @keyframes mxb-up { from { opacity: 0; transform: translateY(8px); } }
+      @keyframes mxb-pulse { 0%, 100% { opacity: .62; } 50% { opacity: .28; } }
+      @keyframes mxb-f { from { opacity: 0; } }
+      #mxb.wait { cursor: pointer; }
+      @media (prefers-reduced-motion: reduce) { #mxl *, #mxt * { animation: none !important; } }
+    </style>
+  </head>
+  <body>
+    <script>
+      // The theme's advanced CSS, only on the build it was checked with (copy of src/stores/ui.ts merge, uiBuild):
+      // after an update it waits for the server's word. Here the interface's stylesheet is known, before the first paint.
+      (function () {
+        try {
+          var s = JSON.parse(localStorage.getItem('mx-ui') || '{}').state || {};
+          var ct = s.customTheme, st = document.getElementById('mx-theme');
+          var l = document.querySelector('link[rel="stylesheet"][href^="/assets/"]');
+          if (st && ct && typeof ct.css === 'string' && typeof ct.extra === 'string' && ct.extra && s.themeCssOff !== true &&
+              typeof ct.ui === 'string' && ct.ui === ((l && l.getAttribute('href')) || '')) st.textContent = ct.css + '\n' + ct.extra;
+        } catch (e) {}
+      })();
+    </script>
+    <div id="root"></div>
+    <div id="mxb" aria-hidden="true"></div>
+    <div id="mxl" aria-hidden="true"></div>
+    <script>
+      // Iris boot screen (see the style above). window.mxStep(n): 1 = HTML parsed (below), 2 = app code running (main.tsx),
+      // 3 = first screen ready (src/lib/bootLoader.ts). The robot plays its entrance on its own (CSS, compositor); at
+      // step 3 (and once the entrance has played) the welcome screen waits for a key, a click or a tap, then the cover
+      // fades and the interface opens top to bottom (html[data-boot='reveal'], globals.css: each block waits --bd).
+      (function () {
+        var d = document, R = d.documentElement, box = d.getElementById('mxl'), ov = d.getElementById('mxb'),
+          rm = matchMedia('(prefers-reduced-motion: reduce)').matches, ended = 0, T0 = performance.now();
+        box.innerHTML = '<div class="halo"></div><div class="shd"></div><div class="lf"><div class="ly lfs"><svg viewBox="0 0 512 512"><defs><linearGradient id="ibl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--lf1)"/><stop offset="1" style="stop-color:var(--lf2)"/></linearGradient></defs><g transform="translate(300 126) rotate(-62) scale(.26) translate(243 -10)"><path d="M-205,0C-92,-96 113,-96 205,0C113,96 -92,96 -205,0Z" fill="url(#ibl)"/><path d="M-188,0Q0,-8 184,0" fill="none" style="stroke:var(--lfv)" stroke-opacity=".75" stroke-width="9" stroke-linecap="round"/><path d="M-243,10Q-219,4 -205,0" fill="none" style="stroke:var(--lf2)" stroke-width="14" stroke-linecap="round"/></g></svg></div></div><div class="bot"><svg viewBox="0 0 512 512"><defs><linearGradient id="ibh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--h1)"/><stop offset="1" style="stop-color:var(--h2)"/></linearGradient><linearGradient id="ibe" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--h1)"/><stop offset="1" style="stop-color:var(--h2)"/></linearGradient><linearGradient id="ibf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--f1)"/><stop offset="1" style="stop-color:var(--f2)"/></linearGradient></defs><path d="M140 250C140 150 200 118 260 118C330 118 376 160 376 250Z" fill="url(#ibh)"/><rect x="104" y="206" width="72" height="136" rx="36" fill="url(#ibe)"/><rect x="336" y="206" width="72" height="136" rx="36" fill="url(#ibe)"/><path d="M256 166C330 166 362 196 364 260C366 330 346 372 256 372C166 372 146 330 148 260C150 196 182 166 256 166Z" fill="url(#ibf)"/><rect x="172" y="214" width="168" height="110" rx="55" style="fill:var(--v)"/></svg><div class="ly eyes"><svg viewBox="0 0 512 512"><rect x="207" y="246" width="22" height="46" rx="11" style="fill:var(--ey)"/><rect x="283" y="246" width="22" height="46" rx="11" style="fill:var(--ey)"/></svg></div></div><div class="sp"><div class="ly spt"><svg viewBox="0 0 512 512"><defs><linearGradient id="ibs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--s1)"/><stop offset="1" style="stop-color:var(--s2)"/></linearGradient></defs><g transform="translate(392 138) scale(.85)"><path d="M0,-58C7,-14 12,-8 54,0C12,8 7,14 0,58C-7,14 -12,8 -54,0C-12,-8 -7,-14 0,-58Z" fill="url(#ibs)" style="stroke:var(--bgs)" stroke-width="10" stroke-linejoin="round" paint-order="stroke"/></g></svg></div></div>';
+        window.mxAccent = function () {}; // the robot keeps its own colours (called by the early auth check)
+        // Never stuck: the first screen gets 8 s once the app code runs, 8 s before it renders.
+        var safety = setTimeout(function () { window.mxStep(3); }, 8000), step2 = 0;
+        // The app code failed before its first render: drop the cover at once instead of blocking clicks.
+        function fail() { if (!step2) { window.mxStep(3); } }
+        addEventListener('error', fail); addEventListener('unhandledrejection', fail);
+        window.mxStep = function (n) {
+          if (ended) return;
+          if (n === 2) { step2 = 1; removeEventListener('error', fail); removeEventListener('unhandledrejection', fail); clearTimeout(safety); safety = setTimeout(function () { window.mxStep(3); }, 8000); }
+          if (n < 3) return;
+          ended = 1; clearTimeout(safety); removeEventListener('error', fail); removeEventListener('unhandledrejection', fail);
+          setTimeout(welcome, Math.max(0, 1100 - (performance.now() - T0)));
+        };
+        var tx = d.createElement('div'), coarse = matchMedia('(pointer: coarse)').matches;
+        tx.id = 'mxt'; tx.setAttribute('aria-hidden', 'true');
+        tx.innerHTML = '<div class="nm">Iris</div><div class="ht">' + (coarse ? 'Touchez l\u2019écran pour entrer' : 'Appuyez sur une touche pour entrer') + '</div><div class="ft">une version de Harness Maxxing</div>';
+        box.parentNode.insertBefore(tx, box.nextSibling);
+        // the entering key or tap never reaches the app underneath
+        function welcome() {
+          tx.className = 'on'; ov.className = 'wait';
+          var gone = 0;
+          function enter(e) {
+            if (e.type === 'keydown' && (e.metaKey || e.ctrlKey || e.altKey)) return; // the browser's shortcuts (reload...) stay theirs
+            e.preventDefault(); e.stopPropagation(); if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+            if (gone) return;
+            gone = 1;
+            removeEventListener('keydown', enter, true); ov.removeEventListener('pointerdown', enter);
+            ov.className = '';
+            if (rm) finish(); else requestAnimationFrame(finish);
+          }
+          addEventListener('keydown', enter, true);
+          ov.addEventListener('pointerdown', enter);
+        }
+        function over() { box.remove(); window.mxBooted = 1; dispatchEvent(new Event('mxbooted')); }
+        function fade(el, ms, done) {
+          var a = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: rm ? 1 : ms, easing: 'ease-out', fill: 'both' });
+          a.onfinish = done;
+        }
+        function finish() {
+          // Read everything first (one layout), then only write.
+          var els = d.querySelectorAll('.mx-boot-item,.mx-card-in,[data-boot-rv],.mx-rise,.mx-unfold,.mx-fade'), bd = [], side = d.querySelectorAll('#main,.mx-boot-side'), i;
+          for (i = 0; i < els.length; i++) {
+            var b = els[i].getBoundingClientRect();
+            bd.push(b.top > innerHeight ? 240 : Math.min(240, Math.round(20 + Math.max(b.top, 0) / 4 + Math.max(b.left, 0) / 40)));
+          }
+          // the robot and the cover fade first (alone in this frame), the page's restyle (heavy) in the next one
+          fade(tx, 260, function () { tx.remove(); });
+          fade(box, 300, over);
+          fade(ov, 280, function () { ov.remove(); });
+          var t0 = performance.now();
+          function reveal() {
+            var late = performance.now() - t0, ms = function (v) { return Math.max(0, Math.round(v - late)) + 'ms'; };
+            for (var i = 0; i < els.length; i++) els[i].style.setProperty('--bd', ms(40 + bd[i]));
+            for (i = 0; i < side.length; i++) side[i].style.setProperty('--bdm', ms(40));
+            R.dataset.boot = 'reveal';
+          }
+          if (rm) reveal(); else requestAnimationFrame(reveal);
+          // Once everything has played, on an idle moment: dropping the attribute restyles the page again.
+          setTimeout(function () {
+            (window.requestIdleCallback || setTimeout)(function () {
+              R.removeAttribute('data-boot');
+              for (var i = 0; i < els.length; i++) els[i].style.removeProperty('--bd');
+              for (i = 0; i < side.length; i++) side[i].style.removeProperty('--bdm');
+            }, { timeout: 1500 });
+          }, 1300);
+        }
+        window.mxStep(1);
+      })();
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

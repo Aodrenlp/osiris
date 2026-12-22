@@ -1,0 +1,214 @@
+# External components Harness Maxxing installs on a server - the ONE list of what they are, which version, where
+# they come from, how they are checked, where they go and how they are removed. Read by server/maxxing/deps.py
+# (`maxxing deps list|verify|update|remove|clean|check`) and by install.sh (its `dep` reader understands only the
+# subset used here: [name] sections, key = "string", key = ["a", "b"], key = { k = "v" } on ONE line, # comments).
+# Maintainers refresh versions and checksums with `scripts/bump-pins.sh` (every value checked, see docs/dev).
+#
+# Keys of a component:
+#   title      what it is (doctor, `maxxing deps list`)
+#   kind       how it is installed: archive (tarball checked, extracted) | binary (one file checked) | uv-python |
+#              venv (Python packages of a hash-locked requirements file) | playwright (browser of that venv) |
+#              npm (npm ci of a lockfile) | apt (system package from a repository whose key is pinned) | hf (models)
+#   version    pinned version: the installer installs it, `maxxing deps update` moves an install to it
+#   url        download URL template: {version}, {arch} (= arch.<machine>); fetched over HTTPS into a private work
+#              directory and checked against sha256.<machine> BEFORE anything runs or is extracted
+#   update     auto = `maxxing update` moves it to the version of the new release (installed side by side, checked,
+#              then switched; the old one is kept until the new one works) | self = updates itself (Claude Code:
+#              Settings -> Engine -> Claude Code), the pin is the first install | apt = security updates by unattended-upgrades |
+#              manual = installed on demand (`maxxing infra bucket install`), checked by `deps verify`
+#   osv        ecosystem/name for the weekly vulnerability check (`maxxing deps check`, api.osv.dev)
+#   lock       a lockfile pinning every package of the component with its hash (checked by the package manager)
+#   path       where it lives ({state} = the state directory, {home} = root's home)
+#   links      commands put in /usr/local/bin (wrappers or symlinks to the version in use)
+#   remove     what `maxxing deps remove <name>` / `maxxing uninstall --purge` deletes
+#   machines   the machines it exists for when not both (signal-cli: x86_64 only)
+#   owner      every file of it must belong to this user (`deps verify`, doctor): another owner could replace code
+#              that root runs
+# Machines: x86_64 and aarch64 (the names of `uname -m`).
+schema = 1
+
+[uv]
+title = "uv (Python toolchain)"
+kind = "archive"
+version = "0.13.15"
+url = "https://github.com/astral-sh/uv/releases/download/{version}/uv-{arch}-unknown-linux-gnu.tar.gz"
+url_darwin = "https://github.com/astral-sh/uv/releases/download/{version}/uv-{arch}-apple-darwin.tar.gz"
+arch = { x86_64 = "x86_64", aarch64 = "aarch64", darwin_x86_64 = "x86_64", darwin_aarch64 = "aarch64" }
+sha256 = { x86_64 = "0bfe1e1319fcf977189b2cae1e39de6525f9412714a580b5c6d209d03e7dceab", aarch64 = "9c7ffc5ef480251577f6388ef1c09b5d717a61df5b23bdbd03ebf63ee9102767", darwin_x86_64 = "75e3ab5a3697d6dcc63c1a164d22e1737b7f3d14f81ee0a139eae6727f95def5", darwin_aarch64 = "fd5de59c5e2bb987ee79ecfc4176973a0ad0befa8a8833e2dbf09a17678a6c21" }
+path = "/usr/local/bin/uv"
+files = ["uv", "uvx"]
+remove = ["/usr/local/bin/uv", "/usr/local/bin/uvx"]
+update = "auto"
+owner = "root"
+osv = { ecosystem = "PyPI", name = "uv" }
+source = "https://github.com/astral-sh/uv/releases (sha256.sum of the release)"
+
+[rcodesign]
+title = "rcodesign (signs the Mac app of Settings -> Devices)"
+kind = "archive"
+version = "0.29.0"
+url = "https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign/{version}/apple-codesign-{version}-{arch}-unknown-linux-musl.tar.gz"
+arch = { x86_64 = "x86_64", aarch64 = "aarch64" }
+sha256 = { x86_64 = "dbe85cedd8ee4217b64e9a0e4c2aef92ab8bcaaa41f20bde99781ff02e600002", aarch64 = "4af92c87ddf52f5f2d1258a3b4e56c7dcb8f1b2468df744976c5f139e031961f" }
+path = "/usr/local/bin/rcodesign"
+files = ["rcodesign"]
+remove = ["/usr/local/bin/rcodesign"]
+update = "auto"
+owner = "root"
+source = "https://github.com/indygreg/apple-platform-rs/releases (apple-codesign, MPL-2.0; the .sha256 of each archive matches the pins)"
+
+[python]
+title = "Python (managed by uv: the server and Scrapling)"
+kind = "uv-python"
+version = "3.12"
+path = "{state}/tools/python"
+remove = ["{state}/tools/python"]
+update = "auto"
+owner = "root"
+source = "python-build-standalone, downloaded and checked by the pinned uv (its checksums are built into uv)"
+
+[node]
+title = "Node.js (video rendering, PDFs)"
+kind = "archive"
+version = "22.24.0"
+url = "https://nodejs.org/dist/v{version}/node-v{version}-linux-{arch}.tar.xz"
+url_darwin = "https://nodejs.org/dist/v{version}/node-v{version}-darwin-{arch}.tar.xz"
+arch = { x86_64 = "x64", aarch64 = "arm64", darwin_x86_64 = "x64", darwin_aarch64 = "arm64" }
+sha256 = { x86_64 = "d97f6cf3dcda8aac8401ffc168b0e6b6debb387a10816752e40e4bc88de33fa2", aarch64 = "2c80687029b236cb3db838be270e061391b6cee0bf32ac9aa303a3f15c405152", darwin_x86_64 = "69056ebc84cffca68420333923a49f5add99040b42d3245d72d55f21b0f09322", darwin_aarch64 = "f9ae3f7a1f6b2824904a30a5c9bb0b9cd9ef0d8fbc1f1c9545adaa5bc8f071b8" }
+# one folder per version in {state}/tools/nodejs/<version>, "current" -> the one in use; /usr/local/bin/node, npm,
+# npx and corepack link to it unless the server has a Node.js of its own (then only Harness Maxxing's PATH has it)
+path = "{state}/tools/nodejs"
+links = ["node", "npm", "npx", "corepack"]
+remove = ["{state}/tools/nodejs"]
+update = "auto"
+owner = "root"
+source = "https://nodejs.org/dist/ (SHASUMS256.txt.asc, signed by a Node.js releaser)"
+
+[claude]
+title = "Claude Code"
+kind = "binary"
+version = "2.1.332"
+url = "https://downloads.claude.ai/claude-code-releases/{version}/linux-{arch}/claude"
+url_darwin = "https://downloads.claude.ai/claude-code-releases/{version}/darwin-{arch}/claude"
+arch = { x86_64 = "x64", aarch64 = "arm64", darwin_x86_64 = "x64", darwin_aarch64 = "arm64" }
+sha256 = { x86_64 = "a2df1f41bb00250992926420d0063f89b127cb81abdd284dbefb80c50ff1d026", aarch64 = "50c305fcb8912851ce774429131d94ed6f84edbe3d8d0ed7a59dade5d893acc0", darwin_x86_64 = "3ceb285194091d45b150561ac5d58ab5a58cddcdc6d086f883039a652c037cfa", darwin_aarch64 = "5b8214f8f082f3187420b27b4063b9b4f4d9412cd66ea436d6d1966ad582700f" }
+path = "{home}/.local/bin/claude"
+links = ["claude"]
+remove = ["{home}/.local/bin/claude", "{home}/.local/share/claude", "/usr/local/bin/claude"]
+update = "self"
+owner = "root"
+osv = { ecosystem = "npm", name = "@anthropic-ai/claude-code" }
+source = "Anthropic's release manifest (downloads.claude.ai/claude-code-releases/<version>/manifest.json)"
+
+[caddy]
+title = "Caddy (HTTPS for a domain)"
+kind = "apt"
+key_url = "https://dl.cloudsmith.io/public/caddy/stable/gpg.key"
+key_fingerprint = "65760C51EDEA2017CEA2CA15155B6D79CA56EA34"
+keyring = "/usr/share/keyrings/caddy-stable-archive-keyring.gpg"
+apt_source = "deb [signed-by=/usr/share/keyrings/caddy-stable-archive-keyring.gpg] https://dl.cloudsmith.io/public/caddy/stable/deb/debian any-version main"
+apt_list = "/etc/apt/sources.list.d/caddy-stable.list"
+package = "caddy"
+path = "/usr/bin/caddy"
+remove = ["/usr/share/keyrings/caddy-stable-archive-keyring.gpg", "/etc/apt/sources.list.d/caddy-stable.list"]
+update = "apt"
+osv = { ecosystem = "Go", name = "github.com/caddyserver/caddy/v2" }
+source = "Caddy's apt repository, key checked against its fingerprint, apt source written by the installer"
+
+[scrapling]
+title = "Scrapling (web scraping) with Playwright"
+kind = "venv"
+version = "0.5.4"
+lock = "templates/scrapling/requirements.txt"
+# one virtualenv per version + lock in {state}/tools/scrapling/<version>-<lock hash>, "current" -> the one in use
+path = "{state}/tools/scrapling"
+links = ["scrapling", "scrapling-python"]
+remove = ["{state}/tools/scrapling", "/usr/local/bin/scrapling", "/usr/local/bin/scrapling-python"]
+update = "auto"
+owner = "root"
+osv = { ecosystem = "PyPI", name = "scrapling" }
+source = "PyPI, every package pinned with its sha256 (uv pip install --require-hashes)"
+
+[chromium]
+title = "Chromium (Playwright's build: Scrapling, video rendering and PDFs share it)"
+kind = "playwright"
+# the version is the browser revision of the Playwright pinned in the Scrapling lock
+path = "{state}/tools/browsers"
+remove = ["{state}/tools/browsers"]
+update = "auto"
+owner = "root"
+source = "the build of the hash-locked Playwright of the Scrapling lock, over HTTPS from Playwright's CDN"
+
+[remotion]
+title = "Remotion (motion design videos)"
+kind = "npm"
+version = "4.0.549"
+lock = "templates/remotion/package-lock.json"
+path = "{state}/tools/remotion"
+remove = ["{state}/tools/remotion"]
+update = "auto"
+owner = "root"
+osv = { ecosystem = "npm", name = "remotion" }
+source = "npm, npm ci of the lockfile (integrity hashes); renders with the Chromium above (no second browser)"
+
+[frame-maxxing]
+title = "Frame Maxxing (videos, music and sound effects in code: the fm command)"
+kind = "git"
+# the commit of the latest vX.Y.Z release of https://github.com/makushingu/frame-maxxing (scripts/bump-pins.sh): cloned, then fetched and checked out on update
+# (no npm install: no dependency). Sessions run it through {state}/tools/commands/fm (Chromium and the feed set)
+version = "27e4607378a7d80008cc7f9a243a760f666a8b3a"
+repo = "https://github.com/makushingu/frame-maxxing"
+path = "{state}/tools/frame-maxxing"
+remove = ["{state}/tools/frame-maxxing", "{state}/tools/commands/fm"]
+update = "auto"
+owner = "root"
+source = "git over HTTPS, checked out at the pinned commit (the sha1 of its whole tree)"
+
+[whisper]
+title = "Whisper speech model (local voice messages)"
+kind = "hf"
+version = "faster-whisper (Systran)"
+path = "{state}/voice/models"
+remove = ["{state}/voice/models"]
+update = "auto"
+owner = "root"
+source = "Hugging Face, pinned revision of each model repository"
+revisions = { tiny = "d90ca5fe260221311c53c58e660288d3deb8d356", base = "ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66", small = "536b0662742c02347bc0e980a01041f333bce120", medium = "08e178d48790749d25932bbc082711ddcfdfbc4f" }
+
+[garage]
+title = "Garage (S3 buckets, installed by `maxxing infra bucket install`)"
+kind = "binary"
+# version, URL and per-machine sha256 live in server/maxxing/infra/actions.py (GARAGE_VERSION, GARAGE_URL,
+# GARAGE_SHA256: the one place that downloads it); deps.py reads them from there
+pins = "server/maxxing/infra/actions.py"
+path = "/usr/local/bin/garage"
+remove = ["/usr/local/bin/garage"]
+update = "manual"
+owner = "root"
+source = "garagehq.deuxfleurs.fr static musl build; no checksum is published, the pin is the sha256 checked by the maintainer"
+
+[signal-cli]
+title = "signal-cli (Signal in Settings -> Messaging, installed when Signal is set up)"
+kind = "archive"
+# version, URL and the x86_64 sha256 live in server/maxxing/messaging/channels/signal.py (SIGNAL_CLI_VERSION,
+# SIGNAL_CLI_URL, SIGNAL_CLI_SHA256: the one place that downloads it). Official GraalVM native build, x86_64 only:
+# signal-cli publishes none for aarch64 (Java 25 + a self-built libsignal there), so Signal is refused on arm64
+pins = "server/maxxing/messaging/channels/signal.py"
+machines = ["x86_64"]
+path = "{state}/tools/signal-cli"
+remove = ["{state}/tools/signal-cli"]
+update = "manual"
+owner = "root"
+source = "github.com/AsamK/signal-cli releases, signal-cli-<version>-Linux-native.tar.gz; the pin is the sha256 of the release asset (GitHub's asset digest), checked before extraction"
+
+[whatsapp-web]
+title = "WhatsApp QR code bridge (Baileys; Settings -> Messaging -> WhatsApp, QR code mode only)"
+kind = "npm"
+version = "6.7.24"
+lock = "server/maxxing/messaging/channels/whatsapp_web/package-lock.json"
+path = "{state}/messaging/whatsapp-web"
+remove = ["{state}/messaging/whatsapp-web/node_modules"]
+update = "manual"
+owner = "root"
+osv = { ecosystem = "npm", name = "@whiskeysockets/baileys" }
+source = "npm, `npm ci --ignore-scripts` of the shipped lockfile (integrity hashes), run with the Node.js above; installed when the QR code mode is chosen"

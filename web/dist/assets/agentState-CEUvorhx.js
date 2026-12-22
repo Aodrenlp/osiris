@@ -1,0 +1,1 @@
+var e=e=>e.last_run?.kind===`result`&&e.last_run.ok===!1&&!e.failed_seen;function t(t){return(t.waiting||0)>0?`waiting`:(t.thread_unread||0)>0?`unread`:(t.running_now||0)>0?`running`:t.enabled?e(t)?`failed`:`active`:`off`}export{e as n,t};
