@@ -32,7 +32,7 @@ export function useProjectActions(project: Project) {
       {
         onSuccess: () => {
           toast.success(`« ${label} » est rangé dans Archives.`)
-          navigate('/archives')
+          navigate('/settings/archives')
         },
         onError: (e) => toast.error(e instanceof Error ? e.message : String(e)),
       },

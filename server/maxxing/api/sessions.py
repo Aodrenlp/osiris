@@ -308,6 +308,12 @@ async def compact(sid: str):
     return {"ok": True}
 
 
+@router.post("/sessions/{sid}/checkpoint")
+async def checkpoint(sid: str):
+    await _call(service.checkpoint, sid)
+    return {"ok": True}
+
+
 @router.post("/sessions/{sid}/handoff")
 async def handoff(sid: str):
     return await _call(service.handoff, sid)

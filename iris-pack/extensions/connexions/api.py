@@ -234,7 +234,7 @@ def cerveau(ws: str) -> dict:
     """Réglages → Second cerveau : le coffre est-il joignable, et quel est le dernier contexte sauvegardé ?"""
     ob = C._obsidian()  # noqa: SLF001 - même bibliothèque, pas d'équivalent public
     root = Path(ws)
-    saves = sorted(p.name for p in root.glob("sauvegardes/[0-9][0-9][0-9] - *") if p.is_dir())  # la plus récente d'abord
+    saves = sorted((p.name for p in root.glob("sauvegardes/[0-9][0-9][0-9] - *") if p.is_dir()), reverse=True)  # la plus récente d'abord
     rep = _read(root / "memoire" / "report.json")
     return {"device": ob.get("device"), "online": ob.get("online"), "vault": ob.get("vault", ""),
             "on": "obsidian" not in C._state().get("off", []),  # noqa: SLF001

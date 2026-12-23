@@ -53,7 +53,7 @@ const routes: RouteObject[] = [
           { path: 'd', Component: DiscussionsMoved },
           // Iris: a connected app, with Iris beside it
           // Iris: the archived projects and conversations
-          { path: 'archives', lazy: page(() => import('./pages/archives'), ROUTE_GROUPS.projet) },
+          { path: 'archives', element: <Navigate to="/settings/archives" replace /> },
           { path: 'files/*', lazy: page(() => import('./pages/files'), ROUTE_GROUPS.files) },
           { path: 'tasks/*', lazy: page(() => import('./pages/tasks'), ROUTE_GROUPS.tasks) },
           // Crons moved into Settings (links in old notifications, Telegram reports and bookmarks keep working)

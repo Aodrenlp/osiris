@@ -1,5 +1,5 @@
 // Small column widgets: model picker (shows the model that ACTUALLY answered), compaction gauge, state badge.
-import { Check, ChevronDown, Cpu } from 'lucide-react'
+import { Check, ChevronDown, Cpu, Flag, Minimize2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useT } from '@/i18n'
 import { useChatModels, useClaudeStatus, useEngines, useSessionEngine } from '@/lib/queries'
@@ -240,7 +240,11 @@ export function ModelPicker({
  *  `setting`: the session's own threshold when it has one (Session.compact_tokens: Jarvis's conversation).
  *  Two looks from the toolbar's width (`@container` of the composer bar): a bar + "75 % · 188k / 250k" with room,
  *  a ring + "75 %" without. */
-export function CompactGauge({ tokens, window: reported, model, realModel, setting }: { tokens: number | null | undefined; window?: number | null; model?: string | null; realModel?: string | null; setting?: number | null }) {
+export function CompactGauge({ tokens, window: reported, model, realModel, setting, busy, onCheckpoint, onCompact }: {
+  tokens: number | null | undefined; window?: number | null; model?: string | null; realModel?: string | null; setting?: number | null
+  /** With the two actions, the gauge is a button: checkpoint and compact, or compact only. */
+  busy?: boolean; onCheckpoint?: () => void; onCompact?: () => void
+}) {
   const t = useT()
   const { data: claude } = useClaudeStatus()
   if (!tokens) return null
@@ -252,14 +256,10 @@ export function CompactGauge({ tokens, window: reported, model, realModel, setti
   const tip = at
     ? t('cgauge.tip', { at: fmtTokens(at), left: fmtTokens(Math.max(0, at - tokens)), used: fmtTokens(tokens), window: fmtTokens(win) })
     : t('cgauge.off', { used: fmtTokens(tokens), window: fmtTokens(win), pct })
-  return (
-    <Tooltip content={<span className="block max-w-72 whitespace-normal">{tip}</span>}>
-      <span
-        tabIndex={0}
-        className="inline-flex h-7 shrink-0 items-center gap-1.5 rounded px-1 text-[11px] text-muted-foreground tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        aria-label={t('sessions.context', { used: fmtTokens(tokens), max: fmtTokens(max), pct })}
-        data-testid="compact-gauge"
-      >
+  const label = t('sessions.context', { used: fmtTokens(tokens), max: fmtTokens(max), pct })
+  const look = 'inline-flex h-7 shrink-0 items-center gap-1.5 rounded px-1 text-[11px] text-muted-foreground tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-ring'
+  const drawing = (
+    <>
         {/* narrow: a ring that fills up (r = 6 -> circumference 37.7) */}
         <svg viewBox="0 0 16 16" className="size-3.5 -rotate-90 @md:hidden" aria-hidden>
           <circle cx="8" cy="8" r="6" fill="none" strokeWidth="2.5" className="stroke-muted" />
@@ -272,8 +272,34 @@ export function CompactGauge({ tokens, window: reported, model, realModel, setti
         <span>
           {pct} %<span className="hidden @md:inline"> · {fmtTokens(tokens)} / {fmtTokens(max)}</span>
         </span>
-      </span>
-    </Tooltip>
+    </>
+  )
+  if (!onCheckpoint || !onCompact)
+    return (
+      <Tooltip content={<span className="block max-w-72 whitespace-normal">{tip}</span>}>
+        <span tabIndex={0} className={look} aria-label={label} data-testid="compact-gauge">
+          {drawing}
+        </span>
+      </Tooltip>
+    )
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button type="button" className={cn(look, 'hover:bg-muted hover:text-foreground')} aria-label={label} title={tip} data-testid="compact-gauge">
+          {drawing}
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-64">
+        <DropdownMenuLabel className="text-xs font-normal whitespace-normal text-muted-foreground">{tip}</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem disabled={busy} onSelect={onCheckpoint}>
+          <Flag className="size-4" /> {t('sessions.menu.checkpoint')}
+        </DropdownMenuItem>
+        <DropdownMenuItem disabled={busy} onSelect={onCompact}>
+          <Minimize2 className="size-4" /> {t('sessions.menu.compact')}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }
 

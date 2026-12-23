@@ -619,7 +619,8 @@ class Runner:
     def _take(self, m: dict, q: list, cfg: dict, now: float) -> dict:
         """Pop the queue head (under the session lock), with the summary turn first when the return is worth it."""
         window = store.window_for(m, cfg)              # thresholds follow the model: 300k is out of reach on 200k
-        smart = resume.candidate(m, q[0], cfg, now, window)
+        # never summarize away a proposal that waits for its answer
+        smart = None if m.get("checkpoint") else resume.candidate(m, q[0], cfg, now, window)
         m.pop("warm_until", None)
         self.took = True
         item = q.pop(0)
@@ -925,6 +926,12 @@ class Runner:
             item = {**item, "preface": "\n\n".join(p for p in (meta["seed"], item.get("preface") or "") if p)}
         if catch:                                      # this engine's thread missed part of the session: it reads it
             item = {**item, "preface": "\n\n".join(p for p in (catch, item.get("preface") or "") if p)}
+
+        if item.get("kind") == "checkpoint":
+            if copied := safety_copy():
+                self.note(f"Avant de proposer : {copied}")
+        elif answers_checkpoint(item, meta.get("checkpoint")):
+            item = {**item, "preface": "\n\n".join(p for p in (item.get("preface") or "", checkpoint_reply()) if p)}
 
         def make_prompt(it: dict) -> str:
             t = (PLAN_PREFACE if plan else "") + build_prompt(it)
@@ -1268,7 +1275,8 @@ class Runner:
             return
         with store.edit(self.sid) as m:
             q = m.get("queue") or []
-            if store.unattended(m) or m.get("plan_ready") or any(x.get("kind") in ("compact", "handoff") for x in q):
+            if store.unattended(m) or m.get("plan_ready") or m.get("checkpoint") \
+                    or any(x.get("kind") in ("compact", "handoff", "checkpoint") for x in q):
                 return
             try:
                 base = int(m.get("base_tokens") or 0)  # what a fresh thread costs anyway (CLAUDE.md, memory...)
@@ -1276,9 +1284,14 @@ class Runner:
                 base = 0
             if base and a.context_tokens - base < limit // 2:
                 return                                 # mostly fixed context: a summary would save nothing
-            m["queue"] = [{"text": SUMMARY_PROMPT, "attachments": [], "source": "system", "kind": "compact",
-                           "auto": True, "at": time.time()}] + q
+            ask = bool(_checkpoint_parts()[0]) and not m.get("plan_mode")
+            m["queue"] = [{"text": CHECKPOINT_LABEL if ask else SUMMARY_PROMPT, "attachments": [], "source": "system",
+                           "kind": "checkpoint" if ask else "compact", "auto": True, "at": time.time()}] + q
         small = f" - this model's window is {window // 1000}k" if window and limit < asked else ""
+        if ask:
+            self.note(f"Le contexte atteint {a.context_tokens // 1000}k tokens : checkpoint avant de compacter. Rien "
+                      "n'est écrit ni compacté sans ta réponse.")
+            return
         self.note(f"The context reached {a.context_tokens // 1000}k tokens: Harness summarizes this session and "
                   f"continues in a fresh thread (automatic compaction, Settings -> Engine{small}). The history stays "
                   "displayed here.")
@@ -1882,17 +1895,41 @@ class Runner:
         return err
 
     # ---- compact / handoff ---------------------------------------------------------------
+    def _checkpoint_after(self, item: dict, a: Attempt, err: str | None) -> None:
+        """After the proposal, or after an answer to it: wait, or close and compact."""
+        if err is not None or a.stopped:
+            return
+        lines = a.final_text.strip().splitlines()
+        last = lines[-1].strip(" *_.") if lines else ""
+        done = last.startswith(CHECKPOINT_DONE)
+        if done or last.startswith(CHECKPOINT_CANCELLED):
+            copied = safety_copy() if done else ""
+            with store.edit(self.sid) as m:
+                m.pop("checkpoint", None)
+                if done:                               # before any message that waits
+                    m["queue"] = [{"text": SUMMARY_PROMPT, "attachments": [], "source": "system", "kind": "compact",
+                                   "auto": True, "at": time.time()}] + (m.get("queue") or [])
+            if done:
+                self.note(f"{copied + ' ' if copied else ''}Checkpoint réglé : la conversation est compactée.")
+        elif item.get("kind") == "checkpoint":
+            with store.edit(self.sid) as m:
+                m["checkpoint"] = {"at": time.time()}
+
     def _post(self, item: dict, a: Attempt, err: str | None) -> None:
         kind = item.get("kind")
         summary = a.final_text.strip()
-        if kind == "compact":
+        if kind == "checkpoint" or ((kind or "user") == "user"
+                                    and answers_checkpoint(item, (store.read(self.sid) or {}).get("checkpoint"))):
+            self._checkpoint_after(item, a, err)
+        elif kind == "compact":
             if err is None and summary and not a.stopped:
                 with store.edit(self.sid) as m:
                     m["csid"], m["fresh"] = self.driver.new_thread(self.sid), True
                     # No turn of its own (Claude would answer the summary with a second one): the next message
                     # of the session carries it (turn), the one that waited for an idle compaction included.
-                    m["seed"] = SEED_COMPACT.format(summary=summary) + after_checkpoint()
+                    m["seed"] = SEED_COMPACT.format(summary=summary)
                     m["context_tokens"] = m.get("base_tokens") or None   # the fresh thread, until its first call
+                    m.pop("checkpoint", None)          # compacted without it: its proposal left with the history
                 self.note("Context compacted: the next message starts a fresh thread seeded with the summary "
                           "above; the history stays displayed here.")
             else:
@@ -1908,7 +1945,7 @@ class Runner:
             return
         title = (store.read(self.sid) or {}).get("title") or self.sid[:8]
         self._carry_copy(target)
-        self._start_target(target, _seed(SEED_HANDOFF.format(title=title, summary=summary) + after_checkpoint()))
+        self._start_target(target, _seed(SEED_HANDOFF.format(title=title, summary=summary)))
         store.update(self.sid, archived=True)
         self.note(f"Summary handed over to session '{(store.read(target) or {}).get('title', '')}' - "
                   "this session is archived.")
@@ -1996,6 +2033,12 @@ def _stderr_tail(stream, chunks: collections.deque[str]) -> None:
 
 CHECKPOINT_FILE = "memoire/compactage.md"
 CHECKPOINT_MARK = "<!-- après -->"
+CHECKPOINT_LABEL = "Checkpoint et compactage"         # the message shown in the conversation
+CHECKPOINT_DONE = "✅ Checkpoint terminé"              # the answer ends with it: settled, compaction follows
+CHECKPOINT_CANCELLED = "✖ Checkpoint annulé"
+CHECKPOINT_DEFAULT = ("# Checkpoint\nReview this conversation before it is compacted: propose what to record in the "
+                      "project's files (memory.md, historique.md as a numbered milestone, a new file or folder if it "
+                      "helps) as **I keep** / **I leave out**. Nothing is written without the user's yes.")
 
 
 def _checkpoint_parts() -> tuple[str, str]:
@@ -2007,20 +2050,47 @@ def _checkpoint_parts() -> tuple[str, str]:
     return before.strip(), after.strip()
 
 
-def checkpoint(prompt: str) -> str:
-    """Every compaction (automatic, after a pause, from the menu, hand-off) goes through the workspace's checkpoint:
-    the user's own file says what the summary turn proposes to record, before anything is written."""
-    before = _checkpoint_parts()[0]
-    if not before:
-        return prompt
-    return (f"{before}\n\n---\n\nFollow the checkpoint above. Your answer is the summary asked below, then its "
-            f"checkpoint part:\n{prompt}")
+def checkpoint_prompt() -> str:
+    """The turn of "Checkpoint et compactage": a normal turn, with the whole conversation, that proposes and waits.
+    The rule is the user's own file; what Harness needs (write nothing yet, the closing line) comes from here."""
+    rule = _checkpoint_parts()[0] or CHECKPOINT_DEFAULT
+    return (f"{rule}\n\n---\n\n[Checkpoint requested before compacting this conversation. Follow the rule above: read "
+            "the files you need, write nothing yet, answer in the language of this conversation with your proposal and "
+            "end by asking: yes, no or a correction? Only if there is truly nothing worth recording, say so in one line "
+            f"and end with this exact line alone: {CHECKPOINT_DONE}]")
 
 
-def after_checkpoint() -> str:
-    """Carried with the summary into the fresh thread: how the user's answer to the proposal is handled."""
+def checkpoint_reply() -> str:
+    """Added, not displayed, to the user's messages while a proposal waits."""
     after = _checkpoint_parts()[1]
-    return f"\n\n{after}" if after else ""
+    return (f"{after}\n\n" if after else "") + (
+        "[A checkpoint is waiting for the user's approval (your proposal above). A yes: write exactly what was "
+        "proposed. A no: write nothing. A correction: show the corrected lines and ask again (nothing written yet). "
+        "Anything else: do what is asked, write nothing of the proposal, then remind in one line that the checkpoint "
+        f"waits. Once a yes or a no settles it, end your answer with this exact line alone: {CHECKPOINT_DONE} "
+        f"(the conversation is then compacted). If the user drops the whole checkpoint, end with: "
+        f"{CHECKPOINT_CANCELLED}]")
+
+
+def answers_checkpoint(item: dict, pending: object) -> bool:
+    """A message of the owner typed after the proposal was shown: only that one can approve it."""
+    if not isinstance(pending, dict) or (item.get("kind") or "user") != "user" or item.get("relay"):
+        return False
+    return item.get("source") not in ("system", "cron") and (item.get("at") or 0) >= (pending.get("at") or 0)
+
+
+def safety_copy() -> str:
+    """The dated copy of every project's files (extension Mémoire), before and after a checkpoint writes: its first
+    line of output, "" when this workspace has none."""
+    script = config.workspace() / "memoire" / "sauver.sh"
+    if not script.is_file():
+        return ""
+    try:
+        r = subprocess.run(["sh", str(script)], capture_output=True, text=True, timeout=180, check=False)
+    except (OSError, subprocess.SubprocessError):
+        return "Copie de sécurité impossible."
+    lines = (r.stdout or "").strip().splitlines()
+    return lines[0][:200] if r.returncode == 0 and lines else "Copie de sécurité impossible."
 
 
 def build_prompt(item: dict) -> str:
@@ -2035,8 +2105,8 @@ def build_prompt(item: dict) -> str:
         text = PLAN_APPROVED_PREFACE + text
     if item.get("steer"):
         text = STEER_PREFACE + text
-    if item.get("kind") in ("compact", "handoff"):    # the workspace saves before it summarizes
-        text = checkpoint(text)
+    if item.get("kind") == "checkpoint":              # shown as its label, sent as the rule
+        text = checkpoint_prompt()
     if item.get("preface"):                            # the summary of a compaction (not displayed)
         text = item["preface"] + "\n\n" + text
     if (item.get("relay") or {}).get("from") and not item["relay"].get("report"):   # a report says who sent it
@@ -2446,7 +2516,7 @@ def _idle_compact(m: dict, item: dict, cfg: dict, now: float, window: object = N
     if (item.get("kind") or "user") != "user" or item.get("source") in ("system", "cron") or item.get("steer") \
             or item.get("plan_approved"):
         return None
-    if m.get("fresh", True) or store.unattended(m) or m.get("plan_ready"):
+    if m.get("fresh", True) or store.unattended(m) or m.get("plan_ready") or m.get("checkpoint"):
         return None
     away = now - last
     hours = f"{away / 3600:.0f} h" if away >= 5400 else f"{away / 60:.0f} min"

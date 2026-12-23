@@ -1,13 +1,13 @@
-"""Point de contrôle (jalon) : l'IA propose ce qu'elle va garder, elle l'écrit après ton accord, pose un jalon dans
-l'historique, puis sauvegarde. Textes posés dans le workspace : à toi de les ajuster."""
+"""Checkpoint : l'IA propose ce qu'elle va garder, elle l'écrit après ton accord, pose un jalon dans l'historique,
+puis la conversation est compactée. Textes posés dans le workspace : à toi de les ajuster."""
 from __future__ import annotations
 
-PROTOCOLE = """# Point de contrôle : poser un jalon
+PROTOCOLE = """# Checkpoint : garder avant de compacter
 
-Lu avant de résumer une conversation (compactage automatique ou par le menu ⋯, après une pause, passage de relais), et
-à tout moment quand on demande un « jalon » ou un « checkpoint » : une étape du projet est atteinte.
-Tu peux le modifier : c'est lui qui fait la loi. Le vider désactive le point de contrôle.
-Ce qui est au-dessus de la ligne « après » est joué pendant le compactage, le reste après ta réponse.
+Suivi quand on appuie sur « Checkpoint et compactage » (jauge de contexte, menu de la session ou `/checkpoint`), quand
+le contexte est plein, et quand on écrit « checkpoint » ou « jalon » : une étape du projet est atteinte.
+Tu peux le modifier : c'est lui qui fait la loi. Ce qui est au-dessus de la ligne « après » sert à proposer, le reste à
+traiter ta réponse. Le vider : le contexte plein compacte sans rien demander.
 
 La conversation est jetable : ce qui n'est pas écrit dans un fichier sera perdu. Rien ne s'écrit sans accord.
 
@@ -18,27 +18,25 @@ Chaque arborescence est unique : elle grandit avec le projet. Quatre repères la
 - `historique.md`, le chemin : les jalons, et pourquoi on a changé d'avis. Jamais effacé.
 - `fiches/`, les thèmes qui durent : un fichier par thème.
 
-## Pendant le compactage : propose
-N'appelle aucun outil, n'écris aucun fichier. Pose-toi ces questions :
+## D'abord : propose
+Lis ce qu'il faut du projet (ses fichiers et dossiers), n'écris encore rien. Pose-toi ces questions :
 - Quelles décisions ont été prises, changées ou annulées, et pourquoi ?
 - Qu'est-ce qui a avancé : fait, en cours, bloqué ?
 - Une préférence ou une règle nouvelle ?
 - Une information qui resservira (chemin, adresse, nom, chiffre, échéance, piège) ?
 - Quelque chose contredit-il ce qui est déjà écrit ? Qu'est-ce qui a fait changer ?
 - Qu'est-ce qui reste ouvert, et quelle est la prochaine action ?
+- L'arborescence est-elle encore la bonne ? Un thème qui mérite sa fiche, un dossier à créer, un fichier devenu trop
+  gros, faux ou mal rangé ? Décide selon ce projet-ci, sans plan type.
 
-Ta réponse contient le résumé demandé plus bas, puis, hors de ses 15 lignes, « **Point de contrôle** » :
-- **Je garde** : fichier par fichier, le texte à écrire (court, complet : après le compactage tu n'auras plus que ce
-  message), et le jalon ;
-- **J'écarte** : en une ligne, ce que tu juges inutile à garder, pour qu'on puisse le repêcher ;
-- s'il y a lieu, une question « est-ce utile à garder ? » sur ce dont tu doutes, et la fiche ou le dossier que tu
-  proposes (deux au plus) ;
-- la dernière ligne : « Réponds **oui**, **non**, ou corrige. »
+Réponds court, lisible d'un coup d'œil, sous le titre « **Checkpoint** » :
+- **Je garde** : fichier par fichier, ce qui sera écrit, et le jalon ;
+- **Je change dans les fichiers** : ce que tu crées, déplaces, fusionnes ou réécris (« rien » s'il n'y a rien) ;
+- **J'écarte** : ce que tu ne prends pas en compte, pour qu'on puisse le repêcher ;
+- au plus une question, sur ce dont tu doutes vraiment ;
+- la dernière ligne : « **oui**, **non**, ou corrige. »
 
 Ne garde que ce qui changera une réponse plus tard : trop de contexte brouille autant que trop peu.
-
-Échange sans suite (une question, un bug réglé) et rien de nouveau : écris « Point de contrôle : rien à noter » et ne
-demande rien.
 
 ## Où ça se note
 | Quoi | Où | Comment |
@@ -68,25 +66,25 @@ aujourd'hui ; le jalon dit ce qu'on pensait avant et pourquoi. Devant une contra
 - Écrire une supposition comme un fait.
 
 <!-- après -->
-## Point de contrôle en attente
-Si le résumé se termine par une demande d'accord, elle se règle avant de continuer :
-- **oui** : écris exactement ce qui était proposé, puis `sh {sauver}`, dis en deux lignes ce qui est fait.
-- **correction** : applique-la, puis pareil. Une fiche acceptée : crée-la et ajoute-la à « Mémoire de ce projet ».
+## Checkpoint en attente
+- **oui** : écris exactement ce qui était proposé (une fiche créée s'ajoute à « Mémoire de ce projet »), puis
+  `sh {sauver}`, et dis en deux lignes ce qui est fait.
+- **correction** : montre seulement les lignes corrigées et redemande « oui ? ».
 - **non** : n'écris rien.
-- **autre chose** : repose d'abord la question en une ligne (« oui, non ou correction ? ») et traite la demande une
-  fois le point de contrôle réglé.
-En lecture seule (mode plan) : n'écris rien et dis-le. Lis seulement les fichiers que tu modifies, en une fois.
+- **autre chose** : traite la demande sans rien écrire de la proposition, puis rappelle en une ligne qu'elle attend.
+En lecture seule (mode plan) : n'écris rien et dis-le.
 
 ## Reporter dans le second cerveau (quand on te le demande)
 Le dossier des sauvegardes du coffre : `100 IA/101 Sauvegarde mémoire Osiris`.
 1. `sh {sauver} paquet` : prépare `memoire/export/derniere.zip` (la sauvegarde la plus récente).
 2. Avec les outils d'appareil : `send_file` de ce zip vers `/tmp/derniere.zip`, puis
    `unzip -n -q /tmp/derniere.zip -d "<coffre>/100 IA/101 Sauvegarde mémoire Osiris" && rm /tmp/derniere.zip`,
-   puis `sh {sauver} reporte` (la date s'affiche dans Réglages → Second cerveau).
+   puis `sh {sauver} reporte` (la date s'affiche dans Réglages → Mémoire).
 3. Ce qui change durablement la vie ou un projet de la personne, propose de le reporter dans la bonne note du coffre.
 
 ## Reprendre une ancienne version
-Les sauvegardes sont dans `sauvegardes/`, la plus récente en haut ; chaque jalon se retrouve dans celle de sa date.
+Les sauvegardes sont numérotées dans `sauvegardes/` (la liste : Réglages → Mémoire) ; chaque jalon se retrouve dans celle
+de sa date.
 Pour revenir à l'une : compare ses fichiers aux actuels, dis ce qui changerait, et ne recopie qu'après accord.
 """
 
@@ -94,13 +92,13 @@ SECTION = """
 ## Mémoire de ce projet
 - `memory.md` (projet et sujets) : où on en est, réécrit. `historique.md` : les jalons, ce qui a changé et pourquoi ;
   rien n'est effacé, lis-le quand deux informations se contredisent. `fiches/` : un thème durable par fiche.
-- Les conversations sont jetables, ces fichiers restent. « Jalon » ou « checkpoint » : suis `memoire/compactage.md`.
+- Les conversations sont jetables, ces fichiers restent. « Checkpoint » ou « jalon » : suis `memoire/compactage.md`.
 - Propre à ce projet : rien pour l'instant.
 """
 
 BASE = """
 ## La mémoire des projets
 Ce qui compte vit dans les fichiers, pas dans les conversations. Chaque `projects/<p>/CLAUDE.md` a sa section
-« Mémoire de ce projet » (ajoute-la à un nouveau projet). Au compactage, à une étape atteinte, ou quand on demande un
-« jalon », suis `memoire/compactage.md`. Une conversation = un sujet.
+« Mémoire de ce projet » (ajoute-la à un nouveau projet). Au checkpoint (avant de compacter, à une étape atteinte, ou
+quand on le demande), suis `memoire/compactage.md`. Une conversation = un sujet.
 """

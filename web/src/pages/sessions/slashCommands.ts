@@ -17,6 +17,7 @@ type SlashActions = {
   /** Why plan mode is not offered (the active engine has none): /plan stays listed with it, and says it when run. */
   planOff?: string
   onCompact?: () => void
+  onCheckpoint?: () => void
   onHandoff?: () => void
   onNew?: () => void
   /** `/new` starts a new conversation of an agent (not a session of the topic) */
@@ -97,6 +98,7 @@ export function useSlashCommands(path: string, a: SlashActions): SlashCommand[] 
       out.push({ name: 'plan', kind: 'action', description: t(a.plan ? 'slash.planOff' : 'slash.planOn'), run: () => live.current.onPlan?.() })
     else if (a.planOff) out.push({ name: 'plan', kind: 'action', description: `${t('slash.planOn')} · ${a.planOff}`, run: () => toast.info(live.current.planOff || '') })
     if (a.onCopy) out.push({ name: 'worktree', kind: 'action', description: t(a.copy ? 'slash.copyOff' : 'slash.copyOn'), run: () => live.current.onCopy?.() })
+    if (a.onCheckpoint) out.push({ name: 'checkpoint', kind: 'action', description: t('slash.checkpoint'), run: () => live.current.onCheckpoint?.() })
     if (a.onCompact) out.push({ name: 'compact', kind: 'action', description: t('slash.compact'), run: () => live.current.onCompact?.() })
     if (a.onHandoff) out.push({ name: 'handoff', kind: 'action', description: t('slash.handoff'), run: () => live.current.onHandoff?.() })
     if (a.onNew) out.push({ name: 'new', kind: 'action', description: t(a.newChat ? 'slash.newChat' : 'slash.new'), run: () => live.current.onNew?.() })
@@ -113,5 +115,5 @@ export function useSlashCommands(path: string, a: SlashActions): SlashCommand[] 
       out.push({ name: s.name, kind: 'skill', group: rank(s) < 2 ? 'here' : 'other', description: s.description })
     }
     return out
-  }, [t, models, def, levels, skills, a.model, a.effort, a.plan, !!a.onPlan, a.planOff, a.copy, !!a.onCopy, !!a.onCompact, !!a.onHandoff, !!a.onNew, !!a.newChat, !!a.onRename, !!a.onTerminal, a.defaultModel]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [t, models, def, levels, skills, a.model, a.effort, a.plan, !!a.onPlan, a.planOff, a.copy, !!a.onCopy, !!a.onCompact, !!a.onCheckpoint, !!a.onHandoff, !!a.onNew, !!a.newChat, !!a.onRename, !!a.onTerminal, a.defaultModel]) // eslint-disable-line react-hooks/exhaustive-deps
 }

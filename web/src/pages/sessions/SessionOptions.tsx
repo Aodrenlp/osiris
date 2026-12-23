@@ -2,7 +2,7 @@
 // (a bottom sheet on a phone). Switches apply at once and keep it open; an action runs and closes it.
 import * as React from 'react'
 import { Link } from 'react-router'
-import { Archive, ArchiveRestore, Bell, Smartphone, FolderOpen, ListChecks, Minimize2, Sparkles, SquareTerminal, Trash2, type LucideIcon } from 'lucide-react'
+import { Archive, ArchiveRestore, Bell, Smartphone, FolderOpen, ListChecks, Minimize2, Sparkles, SquareTerminal, Trash2, type LucideIcon, Flag } from 'lucide-react'
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog'
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover'
 import { useOnlyOneOpen } from '@/lib/oneOpen'
@@ -29,6 +29,7 @@ export function SessionOptions({
   onNotify,
   onPush,
   onCompact,
+  onCheckpoint,
   onHandoff,
   onFolder,
   onTerminal,
@@ -53,6 +54,7 @@ export function SessionOptions({
   /** Mobile notifications of this session on / off (shown once a device gets them). */
   onPush: () => void
   onCompact: () => void
+  onCheckpoint: () => void
   onHandoff: () => void
   onFolder?: () => void
   /** Open the terminal drawer (Settings -> Features -> Sessions -> Code mode on, not an agent). */
@@ -108,6 +110,7 @@ export function SessionOptions({
           )}
           {phones && <MiniToggle icon={Smartphone} label={t('sessions.options.push')} hint={t('sessions.options.pushHint')} checked={session.push !== false} onChange={onPush} />}
           <Label>{t('sessions.options.secConversation')}</Label>
+          <MiniRow icon={Flag} label={t('sessions.menu.checkpoint')} disabled={!idle} onClick={run(onCheckpoint)} />
           <MiniRow icon={Minimize2} label={t('sessions.menu.compact')} disabled={!idle} onClick={run(onCompact)} />
           <MiniRow icon={Sparkles} label={t('sessions.menu.handoff')} disabled={!idle} onClick={run(onHandoff)} />
           {onFolder && <MiniRow icon={FolderOpen} label={t('sessions.menu.openFolder')} onClick={run(onFolder)} />}
@@ -163,6 +166,7 @@ export function SessionOptions({
         </div>
 
         <div className="border-t px-2 py-2">
+          <Row icon={Flag} label={t('sessions.menu.checkpoint')} disabled={!idle} onClick={run(onCheckpoint)} />
           <Row icon={Minimize2} label={t('sessions.menu.compact')} disabled={!idle} onClick={run(onCompact)} />
           <Row icon={Sparkles} label={t('sessions.menu.handoff')} disabled={!idle} onClick={run(onHandoff)} />
           {onFolder && <Row icon={FolderOpen} label={t('sessions.menu.openFolder')} onClick={run(onFolder)} />}

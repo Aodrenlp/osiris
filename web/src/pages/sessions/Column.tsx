@@ -33,6 +33,7 @@ import { loadGroups, useT, withGroups, type TKey } from '@/i18n'
 import {
   useClaudeStatus,
   useClearQueue,
+  useCheckpointSession,
   useCompactSession,
   useCreateSession,
   useDeleteSession,
@@ -531,6 +532,7 @@ export function SessionColumn({ col, sid, variant, index, count, place, agentRun
     aside.start(r.messages.map((m) => [m.text, ...m.attachments.map((a) => `- ${a}`)].filter(Boolean).join('\n')).join('\n\n'), back)
   }
   const compact = useCompactSession()
+  const checkpoint = useCheckpointSession()
   const handoff = useHandoffSession()
   const del = useDeleteSession()
   const seen = useMarkSeen()
@@ -696,6 +698,7 @@ export function SessionColumn({ col, sid, variant, index, count, place, agentRun
         { onSuccess: (s) => toast.success(s.archived ? t('sessions.archived') : t('sessions.unarchived')) },
       ),
     compact: () => compact.mutate(sid, { onSuccess: () => toast.success(t('sessions.compacting')) }),
+    checkpoint: () => checkpoint.mutate(sid),
     handoff: async () => {
       if (!(await confirm({ title: t('sessions.handoff.title'), description: t('sessions.handoff.desc'), confirmText: t('sessions.handoff.confirm') }))) return
       handoff.mutate(sid, {
@@ -762,6 +765,7 @@ export function SessionColumn({ col, sid, variant, index, count, place, agentRun
     onPlan: session && (planOk || session.plan_mode) ? () => patch.mutate({ id: sid, plan_mode: !session.plan_mode }) : undefined,
     planOff: planOk ? undefined : notWith,
     onCompact: () => idleWithTurns() && actions.compact(),
+    onCheckpoint: () => idleWithTurns() && actions.checkpoint(),
     onHandoff: () => idleWithTurns() && void actions.handoff(),
     onNew: path ? () => navigate(`/sessions?path=${encodeURIComponent(path)}&new=1`, { state: { mxPushed: true } }) : undefined,
     onRename: actions.rename,
@@ -809,6 +813,7 @@ export function SessionColumn({ col, sid, variant, index, count, place, agentRun
       onNotify={actions.notify}
       onPush={() => patch.mutate({ id: sid, push: session.push === false })}
       onCompact={actions.compact}
+      onCheckpoint={actions.checkpoint}
       onHandoff={actions.handoff}
       onFolder={dir ? () => navigate(`/files?path=${encodeURIComponent(dir)}`) : undefined}
       onTerminal={termOn ? () => toggleTerm(true) : undefined}
@@ -1014,7 +1019,7 @@ export function SessionColumn({ col, sid, variant, index, count, place, agentRun
               session ? (
                 <>
                   <ModelPicker chosen={session.model} real={session.real_model} contextTokens={session.context_tokens} onChange={actions.model} effort={session.effort || ''} onEffort={actions.effort} engine={session.engine_choice || ''} onEngine={actions.engine} lastEngine={session.engine} />
-                  <CompactGauge tokens={session.context_tokens} window={session.context_window} model={session.model} realModel={session.real_model} setting={session.compact_tokens} />
+                  <CompactGauge tokens={session.context_tokens} window={session.context_window} model={session.model} realModel={session.real_model} setting={session.compact_tokens} busy={running} onCheckpoint={() => idleWithTurns() && actions.checkpoint()} onCompact={() => idleWithTurns() && actions.compact()} />
                   {session.plan_mode && <PlanChip session={session} />}
                   <VoiceCall sid={sid} running={running} queueCount={session.queue || 0} onSend={(text, atts, call) => onSend(text, atts, undefined, undefined, undefined, call)} onStop={onStop} />
                 </>

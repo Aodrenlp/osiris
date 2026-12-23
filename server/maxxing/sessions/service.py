@@ -22,7 +22,7 @@ from typing import Any, Callable
 
 from .. import bus, claude_models, config, engines, voice, workspace
 from . import clip, journal, limitretry, normalize, opened, spawn, store, titles, voicejobs, wake
-from .runner import SUMMARY_PROMPT  # noqa: F401  (also used by the runner's automatic compaction)
+from .runner import CHECKPOINT_LABEL, SUMMARY_PROMPT  # noqa: F401  (also used by the runner's automatic compaction)
 
 log = logging.getLogger("maxxing.sessions")
 
@@ -1189,6 +1189,12 @@ def compact(sid: str) -> None:
     """Summary turn, then the runner switches to a fresh Claude thread seeded with it."""
     _idle_with_history(sid)
     _enqueue(sid, _item(SUMMARY_PROMPT, [], "system", "compact"))
+
+
+def checkpoint(sid: str) -> None:
+    """A turn that proposes what to record; the user answers, it is written, then the session is compacted."""
+    _idle_with_history(sid)
+    _enqueue(sid, _item(CHECKPOINT_LABEL, [], "web", "checkpoint"), owner=True)
 
 
 def handoff(sid: str) -> dict:

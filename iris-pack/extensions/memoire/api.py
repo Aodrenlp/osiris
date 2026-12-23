@@ -476,18 +476,38 @@ def last_entry(path: Path) -> str:
     return clip(next((x for x in parts if x.startswith("## ")), "").strip().replace("## ", "#### ", 1), 1200)
 
 
+def number(p: Path) -> int:
+    m = re.match(r"(\d{3,}) - ", p.name)
+    return int(m.group(1)) if m else 0
+
+
 def folders() -> list[Path]:
-    """Les sauvegardes, la plus récente d'abord (le numéro descend : 999, 998… pour s'afficher en haut partout)."""
-    return sorted(p for p in (ws() / "sauvegardes").glob("*") if p.is_dir() and re.match(r"\d{3} - ", p.name))
+    """Les sauvegardes, la plus récente (le plus grand numéro) d'abord."""
+    return sorted((p for p in (ws() / "sauvegardes").glob("*") if p.is_dir() and number(p)), key=number, reverse=True)
 
 
 def next_name(now: dt.datetime) -> str:
-    numbers = [int(p.name[:3]) for p in folders()]
-    return f"{min(numbers, default=1000) - 1:03d} - {now.strftime('%d-%m-%Y %Hh%M')}"
+    n = max((number(p) for p in folders()), default=0) + 1
+    when = now.strftime("%d-%m-%Y %Hh%M")
+    return f"001 - Première sauvegarde ({when})" if n == 1 else f"{n:03d} - Sauvegarde du {when}"
+
+
+def milestones() -> list[str]:
+    """Les jalons de tous les historiques : « projet : titre »."""
+    out = []
+    for p in sorted(ws().glob("projects/*/historique.md")):
+        for line in p.read_text(encoding="utf-8", errors="replace").splitlines():
+            if line.startswith("## ") and "Jalon" in line:
+                out.append(f"{p.parent.name} : {line[3:].strip()}")
+    return out
+
+
+def project_of(name: str) -> str:
+    return name.split("/")[0]
 
 
 def snapshot() -> str:
-    """sauvegardes/<n> - <date heure>/ quand quelque chose a bougé depuis la précédente, sinon ''."""
+    """sauvegardes/<numéro> - …/ quand quelque chose a bougé depuis la précédente, sinon ''."""
     before = state("sauvegarde.json")
     files = snapshot_files()
     data = {name: p.read_text(encoding="utf-8", errors="replace") for name, p in files.items()}
@@ -507,7 +527,17 @@ def snapshot() -> str:
         src = ws() / c["file"]
         project = c["path"].split("/")[1] if c["path"].startswith("projects/") else "Général"
         write(folder / project / "Conversations" / src.name, src.read_text(encoding="utf-8", errors="replace"))
-    out = [f"# Sauvegarde du {now.strftime('%d/%m/%Y à %Hh%M')}", "", "## Ce qui a changé depuis la précédente", ""]
+    all_milestones = milestones()
+    new_milestones = [m for m in all_milestones if m not in (before.get("jalons") or [])]
+    info = {"n": number(folder), "ts": now.timestamp(), "jalons": new_milestones,
+            "projets": sorted({project_of(x) for x in changed}) if old else sorted({project_of(x) for x in marks}),
+            "fichiers": len(changed), "conversations": len(convs), "premiere": not old}
+    write(folder / "resume.json", json.dumps(info, ensure_ascii=False, indent=1) + "\n")
+    title = "Première sauvegarde" if info["n"] == 1 else f"Sauvegarde n° {info['n']}"
+    out = [f"# {title} : {now.strftime('%d/%m/%Y à %Hh%M')}", ""]
+    if new_milestones:
+        out += ["## Jalons", ""] + [f"- {m}" for m in new_milestones] + [""]
+    out += ["## Ce qui a changé depuis la précédente", ""]
     out += [f"- {x}" for x in changed] if old else ["- Première sauvegarde : tout est là."]
     if old and not changed:
         out.append("- Aucun fichier de contexte, seulement des conversations.")
@@ -521,8 +551,25 @@ def snapshot() -> str:
             out += ["", entry]
         out.append("")
     write(folder / "Revue.md", "\n".join(out))
-    keep("sauvegarde.json", {"fichiers": marks, "depuis_ts": max([c["ts"] for c in convs] + [since])})
+    keep("sauvegarde.json", {"fichiers": marks, "depuis_ts": max([c["ts"] for c in convs] + [since]), "jalons": all_milestones})
     return name
+
+
+def saves() -> list[dict]:
+    """La liste de Réglages → Mémoire : numéro, date, ce que la sauvegarde contient."""
+    out = []
+    for f in folders():
+        try:
+            info = json.loads((f / "resume.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            info = {}
+        when = re.search(r"(\d{2})-(\d{2})-(\d{4}) (\d{2})h(\d{2})", f.name)
+        out.append({"n": number(f), "name": f.name, "folder": str(f), "review": str(f / "Revue.md"),
+                    "date": f"{when[1]}/{when[2]}/{when[3]}" if when else "", "time": f"{when[4]}h{when[5]}" if when else "",
+                    "milestones": info.get("jalons") or [], "projects": info.get("projets") or [],
+                    "files": info.get("fichiers"), "conversations": info.get("conversations"),
+                    "first": number(f) == 1})
+    return out
 
 
 def pack() -> str:
@@ -548,8 +595,10 @@ def save() -> dict:
 
 
 def report(r: dict) -> str:
-    return "\n".join([f"Sauvegarde : sauvegardes/{r['snapshot']}" if r["snapshot"] else "Rien de neuf depuis la dernière sauvegarde.",
-                      "GitHub : envoyé." if r["github"] else f"GitHub : PAS envoyé ({str(r['error'])[:300]})"])
+    last = number(next(iter(folders()), Path("x")))
+    first = (f"Sauvegarde n° {last} faite." if r["snapshot"] else
+             f"Rien de neuf depuis la sauvegarde n° {last}." if last else "Rien à sauvegarder pour le moment.")
+    return "\n".join([first, "GitHub : envoyé." if r["github"] else f"GitHub : PAS envoyé ({str(r['error'])[:300]})"])
 
 
 # ---- branchements : sauvegarde et archivage de nuit --------------------------------------------
@@ -589,6 +638,10 @@ def handle(ctx, method, path, query, body):
     try:
         if method == "GET" and path in ("", "etat"):
             return _view()
+        if method == "GET" and path == "sauvegardes":
+            ensure()
+            return {"saves": saves(), "root": str(ws() / "sauvegardes"), "rule": str(home() / "compactage.md"),
+                    "memory": str(ws() / "memory.md"), "projects": str(ws() / "projects")}
         if method == "POST" and path == "reprendre":
             f = inside(body.get("file", ""))
             m = read_front(f)

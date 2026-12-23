@@ -12,7 +12,7 @@ Meta (`<id>.json`, internal - service.public() turns it into the API.md Session)
   pid (runner), unit, spawned_at, finished_at, seen_at, marked_unread ("Mark as unread", until read), cache_at (last side question: it warmed the
   thread's prompt cache too), env {..}, timeout_s, budget_usd (a scheduled job's cap per run), handoff_pending (continuation waiting for its hand-off
   summary: when it was created; queued messages wait behind the seed, service.HANDOFF_HOLD_S at most)
-QueueItem = {text, attachments:[path], source, at, kind:"user"|"compact"|"handoff"|"seed", target?, auto?, idle?}
+QueueItem = {text, attachments:[path], source, at, kind:"user"|"compact"|"checkpoint"|"handoff"|"seed", target?, auto?, idle?}
 
 Every read-modify-write goes through `edit(sid)` which holds an flock on `<id>.lock`, so the
 server and the runner (separate processes) never lose each other's updates. Writes are atomic

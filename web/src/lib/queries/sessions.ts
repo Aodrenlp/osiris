@@ -192,6 +192,9 @@ export function useStopSession() {
 export function useCompactSession() {
   return useMut((id: string) => api.post<Ok>(`/api/sessions/${seg(id)}/compact`), { invalidate: invSessions })
 }
+export function useCheckpointSession() {
+  return useMut((id: string) => api.post<Ok>(`/api/sessions/${seg(id)}/checkpoint`), { invalidate: invSessions })
+}
 export function useHandoffSession() {
   const qc = useQueryClient()
   return useMut((id: string) => api.post<Session>(`/api/sessions/${seg(id)}/handoff`), { onSuccess: (s) => placeSession(qc, s), invalidate: inv })

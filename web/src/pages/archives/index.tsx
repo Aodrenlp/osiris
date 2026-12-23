@@ -12,8 +12,8 @@ import type { Session } from '@/lib/types'
 const day = (sec: number) => new Date(sec * 1000).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
 const act = 'flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground'
 
-export default function ArchivesPage() {
-  useDocumentTitle('Archives')
+export default function ArchivesPage({ embedded }: { embedded?: boolean }) {
+  useDocumentTitle(embedded ? undefined : 'Archives')
   const navigate = useNavigate()
   const { data: ws } = useWorkspace()
   const { data: all } = useSessions(null)
@@ -45,12 +45,14 @@ export default function ArchivesPage() {
 
   const empty = !projects.length && !discussions.length
   return (
-    <div className="h-full min-h-0 overflow-y-auto" data-iris-archives>
-      <div className="mx-auto w-full max-w-[680px] px-6 pt-10 pb-16 max-md:px-5 max-md:pt-5">
+    <div className={embedded ? undefined : 'h-full min-h-0 overflow-y-auto'} data-iris-archives>
+      <div className={embedded ? undefined : 'mx-auto w-full max-w-[680px] px-6 pt-10 pb-16 max-md:px-5 max-md:pt-5'}>
+        {!embedded && (
         <header className="flex items-center gap-2.5 pb-4">
           <Archive className="size-[22px] text-muted-foreground" strokeWidth={1.8} />
           <h1 className="iris-display min-w-0 flex-1 truncate text-[24px] leading-tight">Archives</h1>
         </header>
+        )}
         {empty && <p className="py-16 text-center text-sm text-muted-foreground">Rien d'archivé pour l'instant.</p>}
 
         {projects.length > 0 && (
