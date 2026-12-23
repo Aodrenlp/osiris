@@ -419,6 +419,30 @@ def switch_skills(ws: str, family: str, on: bool) -> dict:
     return skills(ws)
 
 
+def remove_skills(ws: str, family: str = "", path: str = "") -> dict:
+    """Un skill (son dossier est mis de côté, récupérable) ou toute une famille (désinstallée). Ceux du harnais restent."""
+    import shutil
+    import subprocess
+    import time
+    now = skills(ws)
+    if path:
+        known = {s["path"] for s in now["mine"]} | {s["path"] for f in now["families"] for s in f["skills"]}
+        folder = Path(path).parent
+        if path not in known or folder.name == "skills":
+            return {"error": "not_found", "message": "Skill inconnu."}
+        dest = CLAUDE_DIR / "skills-retires" / f"{time.strftime('%Y%m%d-%H%M%S')}-{folder.name}"
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(folder), str(dest))
+        return skills(ws)
+    if not any(f["id"] == family for f in now["families"]):
+        return {"error": "not_found", "message": "Famille inconnue."}
+    r = subprocess.run([shutil.which("claude") or "claude", "plugin", "uninstall", family + MARCHE],
+                       env={**os.environ, "CLAUDE_CONFIG_DIR": str(CLAUDE_DIR)}, capture_output=True, text=True, timeout=60)
+    if r.returncode != 0:
+        return {"error": "failed", "message": (r.stderr or r.stdout).strip()[-200:]}
+    return skills(ws)
+
+
 LOGO_MAX = 3 * 1024 * 1024
 LOGO_SYSTEM = """Tu dessines des icônes d'application. Tu réponds UNIQUEMENT par le code d'un fichier SVG complet,
 de <svg à </svg>, sans texte autour ni bloc de code."""
@@ -588,6 +612,8 @@ def handle(ctx, method, path, query, body):
         return skills(ctx["workspace"])
     if method == "POST" and path == "skills":
         return switch_skills(ctx["workspace"], str(body.get("family", "")), bool(body.get("on")))
+    if method == "POST" and path == "skills/supprimer":
+        return remove_skills(ctx["workspace"], str(body.get("family", "")), str(body.get("skill", "")))
     if method == "GET" and path == "rangement":
         return _rangement()
     if method == "POST" and path == "rangement":

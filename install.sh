@@ -7,7 +7,7 @@
 #  of the system is touched (USERMODE below).
 #
 #  Install from the public git repository (no key needed; updates come from git):
-#    curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/Aodrenlp/iris-harnais/main/install.sh | bash
+#    curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/Aodrenlp/osiris/main/install.sh | bash
 #  From a private fork or mirror (read token): GH_TOKEN=$T REPO=owner/name bash install.sh
 #  Install from a local copy of the code (an unpacked archive or a clone, web/dist built), no network
 #  for the code itself (updates then come from a new copy: SOURCE_DIR=... bash install.sh again):
@@ -21,9 +21,9 @@
 #    -h, --help
 #
 #  Unattended: answer with variables and ASSUME_YES=1, e.g.
-#    curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/Aodrenlp/iris-harnais/main/install.sh | ACCESS=domain DOMAIN=ui.example.com ASSUME_YES=1 bash
+#    curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/Aodrenlp/osiris/main/install.sh | ACCESS=domain DOMAIN=ui.example.com ASSUME_YES=1 bash
 #  Variables (default):
-#    REPO (Aodrenlp/iris-harnais)  BRANCH (stable)  GH_TOKEN (private fork or mirror only)  INSTALL_DIR (/opt/claude-maxxing)
+#    REPO (Aodrenlp/osiris)  BRANCH (stable)  GH_TOKEN (private fork or mirror only)  INSTALL_DIR (/opt/claude-maxxing)
 #    WORKSPACE (/root/maxxing)  STATE_DIR (/var/lib/claude-maxxing)  PORT (8787)
 #    ACCESS (domain|tailscale|local)  DOMAIN  ASSUME_YES (0)
 #    TIMEZONE (system zone - also chosen later in the web onboarding, which switches the system clock)
@@ -61,7 +61,7 @@ if [ "$(uname -s 2>/dev/null)" = Darwin ] && [ "${MAXXING_INSTALL_LIB:-0}" != 1 
   [ -z "${BASH_SOURCE[0]:-}" ] || _mac="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd)/install-macos.sh"
   if [ -z "$_mac" ] || [ ! -f "$_mac" ]; then
     _mac=$(mktemp "${TMPDIR:-/tmp}/hm-install-macos.XXXXXX")
-    curl --proto '=https' --tlsv1.2 -fsSL "https://raw.githubusercontent.com/${REPO:-Aodrenlp/iris-harnais}/${BRANCH:-main}/install-macos.sh" -o "$_mac" \
+    curl --proto '=https' --tlsv1.2 -fsSL "https://raw.githubusercontent.com/${REPO:-Aodrenlp/osiris}/${BRANCH:-main}/install-macos.sh" -o "$_mac" \
       || { echo "could not download the macOS installer (branch ${BRANCH:-main})" >&2; exit 1; }
   fi
   exec bash "$_mac" "$@" </dev/null
@@ -77,7 +77,7 @@ cd /                          # never run from a directory another user controls
 unset BASH_ENV ENV CDPATH PYTHONPATH PYTHONHOME PYTHONSTARTUP LD_PRELOAD LD_LIBRARY_PATH NODE_OPTIONS GIT_DIR GIT_WORK_TREE \
   GIT_CONFIG_PARAMETERS GIT_CONFIG_COUNT 2>/dev/null || true
 
-REPO="${REPO:-Aodrenlp/iris-harnais}"
+REPO="${REPO:-Aodrenlp/osiris}"
 # every install follows `stable` (published versions)
 BRANCH="${BRANCH:-main}"
 GH_TOKEN="${GH_TOKEN:-}"
@@ -555,14 +555,14 @@ mx() { MAXXING_STATE="$STATE_DIR" "$BIN" "$@"; }
 usage() {
   cat <<'USAGE'
 Harness Maxxing installer
-  curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/Aodrenlp/iris-harnais/main/install.sh | bash   install or repair from the public git repository (re-runnable)
+  curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/Aodrenlp/osiris/main/install.sh | bash   install or repair from the public git repository (re-runnable)
   GH_TOKEN=<token> REPO=owner/name bash install.sh         from a private fork or mirror
   bash /opt/claude-maxxing/install.sh --update              update (= maxxing update)
   bash /opt/claude-maxxing/install.sh --uninstall [--purge] [--purge-workspace]
   bash /opt/claude-maxxing/install.sh --tools               (re)install Node.js, Chromium, Remotion, Scrapling (= maxxing deps update)
   bash ./install.sh                                          from an unpacked copy of the code (or SOURCE_DIR=DIR)
   bash /opt/claude-maxxing/install.sh --secure              security updates, SSH by key, fail2ban, firewall (FIREWALL=0, SSH_HARDEN=0)
-  curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/Aodrenlp/iris-harnais/main/install.sh | bash -s -- --check   look at this server first, change nothing
+  curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/Aodrenlp/osiris/main/install.sh | bash -s -- --check   look at this server first, change nothing
 Variables: REPO BRANCH GH_TOKEN INSTALL_DIR WORKSPACE STATE_DIR PORT ACCESS(domain|tailscale|local)
            FIREWALL(auto|1|0) SSH_HARDEN(auto|1|0) SYSTEM_CLOCK(auto|follow|keep) DOMAIN TIMEZONE ASSUME_YES=1 RESTORE_FROM RESTORE_TOKEN
            ENGINE(claude-code|codex|opencode|kimi|deepseek-harness|qwen|copilot|vibe|grok|antigravity) CLAUDE_TOKEN ANTHROPIC_API_KEY CLAUDE_DIR (own Claude Code folder, default ~/.claude) VOICE TOOLS SWAP SOURCE_DIR CACHE_DIR

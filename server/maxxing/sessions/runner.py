@@ -1891,7 +1891,7 @@ class Runner:
                     m["csid"], m["fresh"] = self.driver.new_thread(self.sid), True
                     # No turn of its own (Claude would answer the summary with a second one): the next message
                     # of the session carries it (turn), the one that waited for an idle compaction included.
-                    m["seed"] = SEED_COMPACT.format(summary=summary)
+                    m["seed"] = SEED_COMPACT.format(summary=summary) + after_checkpoint()
                     m["context_tokens"] = m.get("base_tokens") or None   # the fresh thread, until its first call
                 self.note("Context compacted: the next message starts a fresh thread seeded with the summary "
                           "above; the history stays displayed here.")
@@ -1908,7 +1908,7 @@ class Runner:
             return
         title = (store.read(self.sid) or {}).get("title") or self.sid[:8]
         self._carry_copy(target)
-        self._start_target(target, _seed(SEED_HANDOFF.format(title=title, summary=summary)))
+        self._start_target(target, _seed(SEED_HANDOFF.format(title=title, summary=summary) + after_checkpoint()))
         store.update(self.sid, archived=True)
         self.note(f"Summary handed over to session '{(store.read(target) or {}).get('title', '')}' - "
                   "this session is archived.")
@@ -1994,6 +1994,35 @@ def _stderr_tail(stream, chunks: collections.deque[str]) -> None:
         while keep > most and len(chunks) > 1:
             keep -= len(chunks.popleft())
 
+CHECKPOINT_FILE = "memoire/compactage.md"
+CHECKPOINT_MARK = "<!-- après -->"
+
+
+def _checkpoint_parts() -> tuple[str, str]:
+    try:
+        text = (config.workspace() / CHECKPOINT_FILE).read_text(encoding="utf-8")
+    except (OSError, UnicodeError):
+        return "", ""
+    before, _, after = text.partition(CHECKPOINT_MARK)
+    return before.strip(), after.strip()
+
+
+def checkpoint(prompt: str) -> str:
+    """Every compaction (automatic, after a pause, from the menu, hand-off) goes through the workspace's checkpoint:
+    the user's own file says what the summary turn proposes to record, before anything is written."""
+    before = _checkpoint_parts()[0]
+    if not before:
+        return prompt
+    return (f"{before}\n\n---\n\nFollow the checkpoint above. Your answer is the summary asked below, then its "
+            f"checkpoint part:\n{prompt}")
+
+
+def after_checkpoint() -> str:
+    """Carried with the summary into the fresh thread: how the user's answer to the proposal is handled."""
+    after = _checkpoint_parts()[1]
+    return f"\n\n{after}" if after else ""
+
+
 def build_prompt(item: dict) -> str:
     """User text + absolute paths of the attachments (Claude reads them with its Read tool)."""
     text = item.get("text") or ""
@@ -2006,6 +2035,8 @@ def build_prompt(item: dict) -> str:
         text = PLAN_APPROVED_PREFACE + text
     if item.get("steer"):
         text = STEER_PREFACE + text
+    if item.get("kind") in ("compact", "handoff"):    # the workspace saves before it summarizes
+        text = checkpoint(text)
     if item.get("preface"):                            # the summary of a compaction (not displayed)
         text = item["preface"] + "\n\n" + text
     if (item.get("relay") or {}).get("from") and not item["relay"].get("report"):   # a report says who sent it

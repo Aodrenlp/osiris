@@ -10,9 +10,12 @@ Tout est en Markdown dans le workspace :
 - `projects/<p>/topics/<t>/conversations/*.md` : une conversation par fichier.
 - `memoire/contextes/*.md` : les fusions. `memoire/importes/` : ChatGPT et Claude. `memoire/historique/` : les anciens états des memory.md.
 
+Chaque projet a aussi `historique.md` (ce qui s'est passé, les décisions) et parfois `fiches/`.
+Pour sauvegarder (« sauvegarde », « garde ça », fin d'un sujet) : suis `memoire/compactage.md`.
+
 Cherche avec `grep -ril "mot" projects/*/topics/*/conversations memoire` puis ne lis que ce qui sert.
 
-Commandes (le dossier `extensions/memoire` est à la racine du workspace ; `PY` = le Python d'Osiris :
+Commandes (le dossier `extensions/memoire` est à la racine du workspace ; `PY` = le Python du serveur :
 `PY="$(dirname "$(readlink -f "$(command -v maxxing)")")/python"`, avec `MAXXING_STATE` du serveur et sans `PYTHONPATH`) :
 
     $PY extensions/memoire/api.py archive                          # met les fichiers à jour

@@ -1,6 +1,6 @@
 #!/bin/bash
 # Harness Maxxing on macOS. Started by install.sh when it runs on a Mac (the same command as on Linux):
-#   curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/Aodrenlp/iris-harnais/main/install-macos.sh | bash
+#   curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/Aodrenlp/osiris/main/install-macos.sh | bash
 # or directly, from a copy of the code:  bash install-macos.sh
 #
 # Always installed by you, without sudo, in your home folder - like "Install without root" on Linux:
@@ -21,7 +21,7 @@ set -euo pipefail
 PORT_GIVEN="${PORT:+1}"   # not set: a re-run keeps the port of the installed config.json
 PORT="${PORT:-8787}"
 BRANCH="${BRANCH:-main}"
-REPO="${REPO:-Aodrenlp/iris-harnais}"
+REPO="${REPO:-Aodrenlp/osiris}"
 SOURCE_DIR="${SOURCE_DIR:-}"
 TOOLS="${TOOLS:-1}"
 CLAUDE_TOKEN="${CLAUDE_TOKEN:-}"

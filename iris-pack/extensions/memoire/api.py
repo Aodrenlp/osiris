@@ -7,11 +7,17 @@ Tout est du Markdown dans le workspace, donc sauvegardé, restauré sur un serve
   memoire/historique/…                         les états successifs de chaque memory.md
   memoire/contexte-global.md                   la carte d'ensemble
 
+  memoire/compactage.md                       le point de contrôle de chaque compactage
+  projects/<p>/historique.md, fiches/         ce qui s'est passé, et les thèmes durables
+  sauvegardes/<n> - <date heure>/             une copie datée de tous les projets, la plus récente en haut
+
 En ligne de commande : python api.py brancher | archive | liste | fusion ID ID [--titre T] | importer [FICHIER] | index
+                       | sauver | paquet
 """
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
 import json
 import os
 import re
@@ -21,14 +27,17 @@ import unicodedata
 import zipfile
 from pathlib import Path
 
+import maxxing
 from maxxing import backup, config, crons, workspace
 from maxxing.sessions import service
 
 MSG_MAX = 20_000            # caractères d'un message gardés
 FILE_MAX = 1_500_000        # caractères d'un fichier (la sauvegarde ignore au-delà de 5 Mo)
 FUSION_MAX = 300_000        # caractères d'un super contexte : au-delà l'IA ne le lit plus d'un trait
-INCLUDE = ["projects/**/conversations/*.md", "memoire/**/*.md"]
+INCLUDE = ["projects/**/conversations/*.md", "memoire/**/*.md", "projects/*/historique.md",
+           "projects/*/fiches/**/*.md", "sauvegardes/**/*.md"]
 CRON_NAME = "Mémoire : archiver les conversations"
+SANS_SECTION = {"system", "jarvis", "moi"}     # projets internes : pas de section mémoire à eux
 
 
 def ws() -> Path:
@@ -377,8 +386,170 @@ def export() -> str:
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as z:
         for p in sorted(files):
             if p.is_file() and not p.is_symlink():
-                z.writestr("Osiris/" + rel(p), redact(p.read_text(encoding="utf-8", errors="replace")))
+                z.writestr("Memoire/" + rel(p), redact(p.read_text(encoding="utf-8", errors="replace")))
     return rel(target)
+
+
+# ---- le point de contrôle avant compactage -----------------------------------------------------
+def texts():
+    """protocole.py, à côté de ce fichier (l'extension n'est pas un paquet Python)."""
+    ns: dict = {}
+    exec(compile((Path(__file__).resolve().parent / "protocole.py").read_text(encoding="utf-8"), "protocole.py", "exec"), ns)
+    return ns
+
+
+def state(name: str) -> dict:
+    try:
+        return json.loads((home() / name).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def keep(name: str, data: dict) -> None:
+    write(home() / name, json.dumps(data, ensure_ascii=False, indent=1) + "\n")
+
+
+def append_once(path: Path, mark: str, text: str) -> None:
+    if path.is_file() and not path.is_symlink():
+        old = path.read_text(encoding="utf-8")
+        if mark not in old:
+            write(path, old.rstrip("\n") + "\n" + text)
+
+
+def wrapper() -> Path:
+    """sauver.sh : le même Python et le même état que le serveur, quel que soit le terminal qui le lance."""
+    pkg = Path(maxxing.__file__).resolve().parents[1]
+    dirs = Path(config.state_dir("backup")).parent
+    target = home() / "sauver.sh"
+    write(target, "#!/bin/sh\n# écrit par l'extension Mémoire : sauver (défaut) ou paquet\n"
+          f"exec env -u MAXXING_SESSION PYTHONPATH={shlex.quote(str(pkg))} MAXXING_STATE={shlex.quote(str(dirs))} "
+          f"{shlex.quote(sys.executable)} {shlex.quote(str(Path(__file__).resolve()))} \"${{1:-sauver}}\"\n")
+    return target
+
+
+def protocole() -> None:
+    """Posé une fois : un fichier que tu effaces ou une section que tu retires ne reviennent pas."""
+    t, done = texts(), state("protocole.json")
+    sh = wrapper()
+    if not done.get("fichier"):
+        if not (home() / "compactage.md").exists():
+            write(home() / "compactage.md", t["PROTOCOLE"].replace("{sauver}", shlex.quote(str(sh))))
+        append_once(ws() / "CLAUDE.md", "## La mémoire des projets", t["BASE"])
+        done["fichier"] = True
+    projects = set(done.get("projets") or [])
+    for name in workspace.project_names():
+        if name not in projects and name not in SANS_SECTION and (ws() / "projects" / name / "CLAUDE.md").is_file():
+            append_once(ws() / "projects" / name / "CLAUDE.md", "## Mémoire de ce projet", t["SECTION"])
+            projects.add(name)
+    keep("protocole.json", {**done, "projets": sorted(projects)})
+
+
+# ---- la copie datée ----------------------------------------------------------------------------
+def snapshot_files() -> dict[str, Path]:
+    """Nom lisible dans la copie -> fichier d'origine : tout le contexte de tous les projets."""
+    root, out = ws(), {}
+
+    def add(name: str, p: Path) -> None:
+        if p.is_file() and not p.is_symlink():
+            out[name] = p
+
+    add("Général/Contexte.md", root / "CLAUDE.md")
+    add("Général/Mémoire.md", root / "memory.md")
+    for project in workspace.project_names():
+        base = root / "projects" / project
+        add(f"{project}/Contexte.md", base / "CLAUDE.md")
+        add(f"{project}/Mémoire.md", base / "memory.md")
+        add(f"{project}/Historique.md", base / "historique.md")
+        for p in sorted((base / "fiches").glob("**/*.md")):
+            add(f"{project}/Fiches/{p.relative_to(base / 'fiches').as_posix()}", p)
+        for topic in sorted((base / "topics").glob("*")):
+            add(f"{project}/Sujets/{topic.name} - Contexte.md", topic / "CLAUDE.md")
+            add(f"{project}/Sujets/{topic.name} - Mémoire.md", topic / "memory.md")
+    return out
+
+
+def last_entry(path: Path) -> str:
+    try:
+        parts = re.split(r"(?m)^(?=## )", path.read_text(encoding="utf-8", errors="replace"))
+    except OSError:
+        return ""
+    return clip(next((x for x in parts if x.startswith("## ")), "").strip().replace("## ", "#### ", 1), 1200)
+
+
+def folders() -> list[Path]:
+    """Les sauvegardes, la plus récente d'abord (le numéro descend : 999, 998… pour s'afficher en haut partout)."""
+    return sorted(p for p in (ws() / "sauvegardes").glob("*") if p.is_dir() and re.match(r"\d{3} - ", p.name))
+
+
+def next_name(now: dt.datetime) -> str:
+    numbers = [int(p.name[:3]) for p in folders()]
+    return f"{min(numbers, default=1000) - 1:03d} - {now.strftime('%d-%m-%Y %Hh%M')}"
+
+
+def snapshot() -> str:
+    """sauvegardes/<n> - <date heure>/ quand quelque chose a bougé depuis la précédente, sinon ''."""
+    before = state("sauvegarde.json")
+    files = snapshot_files()
+    data = {name: p.read_text(encoding="utf-8", errors="replace") for name, p in files.items()}
+    marks = {name: hashlib.sha256(text.encode("utf-8", "replace")).hexdigest()[:16] for name, text in data.items()}
+    old = before.get("fichiers") or {}
+    changed = [n for n in marks if marks[n] != old.get(n)]
+    since = before.get("depuis_ts") or 0
+    convs = [c for c in listing() if c["ts"] > since and "/agents/" not in c["path"]]
+    if not changed and not convs:
+        return ""
+    now = dt.datetime.now()
+    name = next_name(now)
+    folder = ws() / "sauvegardes" / name
+    for target, text in data.items():
+        write(folder / target, text)
+    for c in convs:
+        src = ws() / c["file"]
+        project = c["path"].split("/")[1] if c["path"].startswith("projects/") else "Général"
+        write(folder / project / "Conversations" / src.name, src.read_text(encoding="utf-8", errors="replace"))
+    out = [f"# Sauvegarde du {now.strftime('%d/%m/%Y à %Hh%M')}", "", "## Ce qui a changé depuis la précédente", ""]
+    out += [f"- {x}" for x in changed] if old else ["- Première sauvegarde : tout est là."]
+    if old and not changed:
+        out.append("- Aucun fichier de contexte, seulement des conversations.")
+    out += ["", f"{len(convs)} conversation(s) depuis la précédente, dans les dossiers `Conversations/`.", "", "## Projets", ""]
+    for project in workspace.project_names():
+        base = ws() / "projects" / project
+        out.append(f"### {project}")
+        if s := summary(base / "CLAUDE.md"):
+            out.append(s)
+        if entry := last_entry(base / "historique.md"):
+            out += ["", entry]
+        out.append("")
+    write(folder / "Revue.md", "\n".join(out))
+    keep("sauvegarde.json", {"fichiers": marks, "depuis_ts": max([c["ts"] for c in convs] + [since])})
+    return name
+
+
+def pack() -> str:
+    """La sauvegarde la plus récente en zip, pour la reporter dans le coffre Obsidian."""
+    newest = next(iter(folders()), None)
+    if newest is None:
+        raise ValueError("Aucune sauvegarde pour le moment.")
+    target = home() / "export" / "derniere.zip"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as z:
+        for p in sorted(newest.glob("**/*.md")):
+            if not p.is_symlink():
+                z.write(p, p.relative_to(newest.parent).as_posix())
+    return newest.name
+
+
+def save() -> dict:
+    ensure()
+    archive()
+    name = snapshot()
+    git = backup.run()
+    return {"snapshot": name, "github": bool(git.get("ok")), "error": git.get("error")}
+
+
+def report(r: dict) -> str:
+    return "\n".join([f"Sauvegarde : sauvegardes/{r['snapshot']}" if r["snapshot"] else "Rien de neuf depuis la dernière sauvegarde.",
+                      "GitHub : envoyé." if r["github"] else f"GitHub : PAS envoyé ({str(r['error'])[:300]})"])
 
 
 # ---- branchements : sauvegarde et archivage de nuit --------------------------------------------
@@ -391,6 +562,7 @@ def ensure() -> dict:
         state = str(Path(config.state_dir("backup")).parent)
         cmd = f"MAXXING_STATE={shlex.quote(state)} {shlex.quote(sys.executable)} {shlex.quote(str(Path(__file__).resolve()))} archive"
         crons.create_job({"name": CRON_NAME, "schedule": "10 4 * * *", "kind": "shell", "command": cmd})
+    protocole()
     return {"backup": bool((config.load_config().get("backup") or {}).get("repo"))}
 
 
@@ -408,6 +580,7 @@ def _view() -> dict:
     links = ensure()
     archive()
     return {"conversations": [c for c in listing() if "/agents/" not in c["path"]][:600], "fusions": fusions(), "backup": links["backup"],
+            "protocol": str(home() / "compactage.md"), "saves": str(ws() / "sauvegardes"),
             "global": str(home() / "contexte-global.md"), "inbox": str(inbox()), "root": str(ws())}
 
 
@@ -430,6 +603,8 @@ def handle(ctx, method, path, query, body):
             msg = (f"Lis `{ws() / target}` en entier. Remplace le texte sous « Synthèse » par une vraie synthèse : où on en "
                    "est, ce qui est décidé, ce qui reste ouvert, ce qui se contredit. Puis résume-la moi en cinq lignes.")
             return {"file": target, "session": _start(str(read_front(inside(files[0])).get("sujet") or ""), msg, str(m.get("titre")))}
+        if method == "POST" and path == "sauver":
+            return save()
         if method == "POST" and path == "importer":
             return import_exports()
         if method == "POST" and path == "exporter":
@@ -455,6 +630,10 @@ def main(argv: list[str]) -> None:
         print(ws() / fuse(args, title))
     elif cmd == "importer":
         print(import_exports(args[0] if args else ""))
+    elif cmd == "sauver":
+        print(report(save()))
+    elif cmd == "paquet":
+        print(f"memoire/export/derniere.zip : {pack()}")
     elif cmd == "brancher":            # à l'installation : les conversations sont sauvegardées et restaurées
         ensure()
     elif cmd == "index":

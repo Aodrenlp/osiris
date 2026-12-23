@@ -45,9 +45,12 @@ const CSS = `
 .icx .fam{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;flex:1;min-width:0;font-weight:600}
 .icx .fam span{font-weight:400;color:var(--muted-foreground);font-size:12.5px}
 .icx .chev{font-style:normal;width:12px;text-align:center;color:var(--muted-foreground);transition:transform .15s}.icx .chev.on{transform:rotate(90deg)}
-.icx .sk{display:block;padding:5px 10px 5px 30px;cursor:pointer;border-radius:8px}
+.icx .del{all:unset;cursor:pointer;flex:none;width:26px;height:26px;border-radius:8px;text-align:center;line-height:25px;font-size:17px;color:var(--muted-foreground);opacity:.55}
+.icx .del:hover,.icx .del:focus-visible{opacity:1;background:var(--muted);color:var(--destructive,#d33)}
+.icx .skt{flex:1;min-width:0}
+.icx .sk{display:flex;align-items:center;gap:8px;padding:5px 10px 5px 30px;cursor:pointer;border-radius:8px}
 .icx .sk:hover{background:color-mix(in oklab,var(--muted) 55%,transparent)}
-.icx .sk b{font-weight:500}.icx .sk div{color:var(--muted-foreground);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.icx .sk b{font-weight:500}.icx .skt div{color:var(--muted-foreground);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .icx .guide{margin:2px 10px 12px 52px;padding:14px 16px 16px;border:1px solid var(--border);border-radius:12px;font-size:13px;line-height:1.5}
 .icx .guide ol{margin:10px 0 0;padding:0;list-style:none;counter-reset:n}
 .icx .guide li{counter-increment:n;position:relative;padding:0 0 14px 30px}
@@ -222,13 +225,21 @@ export function mount(el, ctx) {
     try { sk = await ctx.api("skills", { method: "POST", body: { family: f.id, on: !f.on } }); } catch (e) { error = String(e && e.message || e); }
     busy = false; render();
   };
-  const skillLine = (s) => h("div", { class: "sk", onclick: () => ctx.openFile(s.path, [s.path]) }, h("b", null, s.name), h("div", { title: s.desc }, s.desc));
+  const drop = async (body, question) => {
+    if (busy || !confirm(question)) return; busy = true;
+    try { const r = await ctx.api("skills/supprimer", { method: "POST", body }); if (r.error) error = r.message; else sk = r; } catch (e) { error = String(e && e.message || e); }
+    busy = false; render();
+  };
+  const cross = (label, body, question) => h("button", { class: "del", type: "button", title: label, "aria-label": label, onclick: (e) => { e.stopPropagation(); drop(body, question); } }, "×");
+  const skillLine = (s, mayDrop) => h("div", { class: "sk", onclick: () => ctx.openFile(s.path, [s.path]) }, h("div", { class: "skt" }, h("b", null, s.name), h("div", { title: s.desc }, s.desc)),
+    mayDrop ? cross("Supprimer " + s.name, { skill: s.path }, "Supprimer le skill « " + s.name + " » ?") : null);
   const family = (id, name, skills, f) => {
     const isOpen = opened.has(id) || (!!find.trim() && skills.length > 0);
     return [h("div", { class: "row min" },
       h("button", { class: "fam", type: "button", "aria-expanded": String(isOpen), onclick: () => { if (opened.has(id)) opened.delete(id); else opened.add(id); render(); } }, h("i", { class: "chev" + (isOpen ? " on" : "") }, "›"), name, h("span", null, skills.length)),
+      f ? cross("Supprimer la catégorie " + name, { family: f.id }, "Supprimer la catégorie « " + name + " » et ses " + f.skills.length + " skills ?") : null,
       f ? h("button", { class: "sw" + (f.on ? " on" : ""), type: "button", role: "switch", "aria-checked": String(f.on), title: f.on ? "Osiris s'en sert : couper" : "Coupée : rallumer", onclick: () => flip(f) }) : null),
-      isOpen ? skills.map(skillLine) : null];
+      isOpen ? skills.map((s) => skillLine(s, id !== "base")) : null];
   };
   const renderSkills = () => {
     const list = h("div");
@@ -243,7 +254,7 @@ export function mount(el, ctx) {
       list.append(h("div", { class: "grp" }, "Familles de Claude desktop"));
       for (const f of sk.families) put(f.id, f.id, f.skills, f);
     };
-    root.append(h("p", { class: "sub" }, "Un skill est un mode d'emploi qu'Osiris ouvre quand la demande s'y prête. Couper une famille allège chaque message."),
+    root.append(h("p", { class: "sub" }, "Un skill est un mode d'emploi qu'Osiris ouvre quand la demande s'y prête. Garde peu : supprime ce qui ne te sert pas. Il te manque un savoir-faire ? Demande-le, Osiris cherche sur GitHub et t'en écrit un à ta mesure."),
       h("input", { class: "find", type: "search", placeholder: "Chercher un skill…", "aria-label": "Chercher un skill", value: find, oninput: (e) => { find = e.target.value; fill(); } }), list);
     fill();
   };
