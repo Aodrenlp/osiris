@@ -2318,7 +2318,7 @@ banner() {
   echo
   box_rule ╭ ╮
   box_row ""
-  box_row "$C_G$C_B✔  Harness Maxxing is installed$C_0  $C_D($took)$C_0"
+  box_row "$C_G$C_B✔  Osiris is installed$C_0  $C_D($took)$C_0"
   box_row ""
   if [ "$ACCESS" = local ] && is_wsl && ! ssh_connection >/dev/null 2>&1; then
     box_row "Open it in the browser of this PC (Windows reaches it at"

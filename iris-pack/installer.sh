@@ -13,4 +13,4 @@ done
 cp -r "$HERE/skills/." "$WS/.claude/skills/"
 [ ! -f "$C/bin/contexte_lib.py" ] || cp -p "$C/bin/contexte_lib.py" "$C/bin/contexte_lib.py.avant-$(date +%Y%m%d-%H%M%S)"
 cp "$HERE/bin/"* "$C/bin/"; chmod +x "$C/bin/iris-google"
-echo "Fait. Recharge Osiris : « Connexions » est dans la barre."
+echo "Osiris est prêt. Ouvre le lien affiché par l’installation (perdu ? maxxing setup-link)."
