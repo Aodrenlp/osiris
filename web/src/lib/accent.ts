@@ -9,12 +9,12 @@ export const ACCENT_HEX: Record<'light' | 'dark', Record<Accent, string>> = {
 
 /** The product logo in the accent color, vector (public/icons/logo-<accent>.svg - sharp at any size; made by
  *  web/scripts/gen-icons.py with the PNG versions). */
-export const logoSrc = (accent: Accent) => `/icons/logo-${ACCENT_HEX.dark[accent] ? accent : 'blue'}.svg?v=iris8`
+export const logoSrc = (accent: Accent) => `/icons/logo-${ACCENT_HEX.dark[accent] ? accent : 'blue'}.svg?v=iris10`
 
 const known = (accent: Accent) => (ACCENT_HEX.dark[accent] ? accent : 'blue')
 
 /** App icon in the accent color (installed app, notifications): public/icons/icon-<accent>-192.png. */
-export const appIconSrc = (accent: Accent) => `/icons/icon-${known(accent)}-192.png?v=iris8`
+export const appIconSrc = (accent: Accent) => `/icons/icon-${known(accent)}-192.png?v=iris10`
 
 function setLink(rel: string, href: string, type?: string) {
   let link = document.querySelector<HTMLLinkElement>(`link[rel="${rel}"]`)
@@ -63,5 +63,5 @@ export function applyFavicon(accent: Accent, logo?: string | null) {
     img.src = logo
   }
   setLink('manifest', `/manifest-${known(accent)}.webmanifest`)
-  setLink('apple-touch-icon', `/icons/apple-touch-icon-${known(accent)}.png?v=iris8`)
+  setLink('apple-touch-icon', `/icons/apple-touch-icon-${known(accent)}.png?v=iris10`)
 }

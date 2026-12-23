@@ -39,12 +39,12 @@ STEPS: dict[str, str | None] = {
     "nav": None,
     "tree": None,
     "first-prompt": "Their first real request. Goal: a visible result in under a minute (a file written in the "
-                    "topic, a short summary of one of their projects, a plan) that proves Iris works on their "
+                    "topic, a short summary of one of their projects, a plan) that proves Osiris works on their "
                     "server, in a topic of theirs. Beginner with nothing yet: something universal and useful "
                     "(e.g. a first project for what they do, a note). After an import: something about what was "
                     "imported.",
-    "memory": "Memory: each topic has a memory.md Iris reads in every session (plus the project's and the "
-              "global one). The prompt asks Iris to remember a fact useful to the user, so a new session of the "
+    "memory": "Memory: each topic has a memory.md Osiris reads in every session (plus the project's and the "
+              "global one). The prompt asks Osiris to remember a fact useful to the user, so a new session of the "
               "same topic knows it.",
     "view-switch": None,
     "palette": None,
@@ -58,17 +58,17 @@ STEPS: dict[str, str | None] = {
     "crons": "Scheduled jobs: something at set times (every morning, once in 10 minutes). The prompt creates a "
              "harmless, useful job (a reminder in 10 minutes, a daily summary at 8:00) - prefer one the user can "
              "see run during the guide.",
-    "tasks": "The task board, read and written by Iris. The prompt turns something of theirs into 3 tasks.",
+    "tasks": "The task board, read and written by Osiris. The prompt turns something of theirs into 3 tasks.",
     "telegram": None,
-    "code": "Coding: Iris works in their git repositories, the Changes view shows the diff of a turn, "
+    "code": "Coding: Osiris works in their git repositories, the Changes view shows the diff of a turn, "
             "'Revert to before this message' undoes it. The prompt asks for a small, safe change or an "
             "explanation of a repository of theirs (never a push).",
     "sites": "Infra: sites, databases, buckets on this server. The prompt asks where things are or puts a tiny "
              "static test page online on this server (never on a paid service).",
-    "mail": "E-mail: Iris reads, sorts and drafts answers (drafts wait for the user). The prompt sorts or "
+    "mail": "E-mail: Osiris reads, sorts and drafts answers (drafts wait for the user). The prompt sorts or "
             "summarizes the inbox, never sends.",
     "team": None,
-    "content": "Files and documents: Iris makes PDFs, images, videos and documents, all opened from the Files "
+    "content": "Files and documents: Osiris makes PDFs, images, videos and documents, all opened from the Files "
                "page. The prompt makes one short document useful to them (a one-page PDF, a resized image).",
     "tools": None,
     "safety": None,
@@ -77,7 +77,7 @@ STEPS: dict[str, str | None] = {
     "final": "The last card: 2 or 3 next things worth doing for THIS user (not covered by the guide, or to go "
              "further), each as a prompt.",
 }
-RULES = """You write the cards of the Iris getting-started guide. Iris is a web control room for
+RULES = """You write the cards of the Osiris getting-started guide. Osiris is a web control room for
 Claude Code on the user's own server: projects split into topics (folders with a memory.md), sessions (conversations)
 in topics, agents, scheduled jobs, files, tasks, Telegram.
 Answer with ONE JSON object, nothing else: {"intro": "...", "prompts": [{"label": "...", "text": "...", "topic": "..."}]}

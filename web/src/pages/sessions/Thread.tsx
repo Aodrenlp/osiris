@@ -4,6 +4,10 @@
 //   is shown, the same sentinel/button fetches the previous page from the server (`onLoadEarlier`);
 // - sticks to the bottom only while the user is at the bottom (ResizeObserver keeps it pinned
 //   while markdown/images settle); otherwise a "jump to latest" pill appears.
+import { MascotHello } from '@/features/iris/MascotHello'
+import { MascotWorking } from '@/features/iris/MascotWorking'
+import { useMascotOn } from '@/features/iris/useMascotOn'
+import type { ToolKind } from '@/lib/types'
 import * as React from 'react'
 import { ArrowDown, MessageSquareDashed, RotateCw } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -13,7 +17,7 @@ import { errorMessage } from '@/lib/api'
 import { hideMessage } from '@/lib/queries'
 import { reducedMotion } from '@/lib/presence'
 import type { SentItem, Session } from '@/lib/types'
-import { groupable, GROUP_MIN, ItemRow, ToolGroup, UserMessage } from './Items'
+import { ItemRow, Trace, traceable, UserMessage } from './Items'
 import { onThreadDragEnd, onThreadDragStart } from './contentDrag'
 import { ErrorBoundary } from '@/components/ui/error-boundary'
 import { endingCut, setHiddenLocal, turnKeys, unanswered, withoutHidden, type Item, type LogState } from './log'
@@ -350,14 +354,22 @@ export const Thread = React.forwardRef<ThreadHandle, {
                   </Button>
                 </div>
               )}
-              {items.length === 0 && optimistic.length === 0 && !running && (empty ?? <div className="flex flex-1 items-center justify-center text-sm text-muted-foreground">{t('sessions.emptyThread')}</div>)}
+              {items.length === 0 && optimistic.length === 0 && !running ? (
+                // Iris: the mascot greets a conversation that begins
+                <div className="flex flex-1 flex-col items-center justify-center gap-3">
+                  <MascotHello big />
+                  {empty ?? <div className="text-sm text-muted-foreground">{t('sessions.emptyThread')}</div>}
+                </div>
+              ) : (
+                from <= 0 && !moreOnServer && <MascotHello />
+              )}
               {rows.map((row, r) => {
                 const anim = rowAnim(row.key, rows.length - 1 - r)
                 if (row.group)
                   return (
                     <div key={row.key} style={anim.style} className={anim.className}>
                       <ErrorBoundary>
-                        <ToolGroup items={row.group as Extract<Item, { kind: 'tool' }>[]} live={row.group.map((it, k) => isLive(it, row.i0 + k))} />
+                        <Trace items={row.group} live={row.group.map((it, k) => isLive(it, row.i0 + k))} active={running && r === rows.length - 1} />
                       </ErrorBoundary>
                     </div>
                   )
@@ -405,14 +417,14 @@ export const Thread = React.forwardRef<ThreadHandle, {
 
 type Row = { key: string; group: Item[]; i0: number; it?: undefined; i?: undefined } | { key: string; group?: undefined; it: Item; i: number }
 
-/** The rows of the thread: an item each, except read-only tool calls in a row (GROUP_MIN or more), kept together under
- *  the key of the first one (the group grows as calls come, its row stays). */
+/** The rows of the thread: an item each, except the thinking and tool calls in a row, kept together as one trace
+ *  under the key of the first one (the trace grows as calls come, its row stays). */
 function groupRows(visible: Item[]): Row[] {
   const rows: Row[] = []
   for (let i = 0; i < visible.length; ) {
     let j = i
-    while (j < visible.length && groupable(visible[j])) j++
-    if (j - i >= GROUP_MIN) {
+    while (j < visible.length && traceable(visible[j])) j++
+    if (j > i) {
       rows.push({ key: visible[i].key, group: visible.slice(i, j), i0: i })
       i = j
     } else {
@@ -446,6 +458,11 @@ export function RunningRow({ session, log, tasks = true }: { session: Session; l
   // Current activity: the last tool still waiting for its result, if any.
   let activity = t('sessions.working')
   let pending: string | undefined
+  // Iris: the mascot takes the shape of the step; big while nothing has come yet
+  const mascot = useMascotOn()
+  let step: ToolKind | undefined
+  let fresh = true
+  for (let i = log.items.length - 1; i >= 0 && log.items[i].kind !== 'user'; i--) if (log.items[i].kind === 'tool' || log.items[i].kind === 'assistant') fresh = false
   for (let i = log.items.length - 1; i >= 0; i--) {
     const it = log.items[i]
     if (it.kind === 'user' || it.kind === 'result') break
@@ -460,6 +477,7 @@ export function RunningRow({ session, log, tasks = true }: { session: Session; l
         const l = toolLabel(it.use.name, kindOf(it.use), (it.use.input && typeof it.use.input === 'object' ? it.use.input : {}) as Record<string, unknown>, t, baseName)
         activity = l.title ? (l.detail && kindOf(it.use) !== 'shell' ? `${l.title} ${l.detail}` : l.title) : it.use.summary
         pending = it.use.id
+        step = kindOf(it.use)
       }
       break
     }
@@ -469,8 +487,8 @@ export function RunningRow({ session, log, tasks = true }: { session: Session; l
   const lead = bg.length > 0 && (activity === t('sessions.working') || bg.some((tk) => tk.tool_use_id === pending))
   const since = log.lastUserAt || session.updated
   return (
-    <div className="flex h-7 items-center gap-2 text-xs text-muted-foreground pointer-coarse:h-10" aria-live="polite">
-      <Spinner className="size-3.5 shrink-0 text-primary" />
+    <div className={cn('flex items-center gap-2 text-xs text-muted-foreground', mascot ? (fresh ? 'h-16' : 'h-11') : 'h-7 pointer-coarse:h-10')} aria-live="polite">
+      {mascot ? <MascotWorking kind={step} big={fresh} /> : <Spinner className="size-3.5 shrink-0 text-primary" />}
       {!lead && <span className="truncate">{activity}</span>}
       <TasksRunning tasks={bg} lead={lead} />
       <Elapsed since={since} />

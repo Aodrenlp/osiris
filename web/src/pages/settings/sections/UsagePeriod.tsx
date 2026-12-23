@@ -59,7 +59,7 @@ export function usePeriod(): [Period, (p: Period) => void] {
     } catch {
       /* a broken value: the default */
     }
-    return { p: '30' }
+    return { p: 'all' }
   })
   const save = React.useCallback((v: Period) => {
     set(v)

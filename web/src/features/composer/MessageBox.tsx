@@ -3,6 +3,7 @@
 // to"...), a floating menu ("/", "@"), the attached files, the text that grows, and the bottom bar - attach, the
 // page's tools (model, compaction gauge, poll...), its actions (Stop...), the microphone, Send. Each page keeps its
 // own logic (sending, draft, menus) and fills the slots.
+import { Companion } from '@/features/iris/Companion'
 import * as React from 'react'
 import { ArrowUp, Paperclip, Square, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -125,7 +126,9 @@ export function MessageBox(p: MessageBoxProps) {
   }, [n])
   return (
     <div className={cn('shrink-0', p.compact ? 'p-2' : 'px-3 pt-1 pb-3 max-md:pb-[calc(0.5rem+var(--safe-bottom-ui))]', p.className)}>
-      <div className={cn('mx-auto w-full', !p.compact && (p.widthClassName || 'max-w-(--mx-read,860px)'))}>
+      <div data-messagebox className={cn('mx-auto w-full', !p.compact && (p.widthClassName || 'max-w-(--mx-read,860px)'))}>
+        {/* Iris: the mascot stands on the box and moves with it */}
+        {!p.compact && <Companion />}
         {p.above}
         <div
           {...boxRest}

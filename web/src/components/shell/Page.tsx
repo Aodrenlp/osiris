@@ -8,7 +8,7 @@ import { TouchListButton } from './TouchNav'
 
 export function useDocumentTitle(title?: string) {
   React.useEffect(() => {
-    document.title = title ? `${title} · Iris` : 'Iris'
+    document.title = title ? `${title} · Osiris` : 'Osiris'
   }, [title])
 }
 

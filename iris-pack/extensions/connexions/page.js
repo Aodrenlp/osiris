@@ -38,6 +38,16 @@ const CSS = `
 .icx .note svg{width:16px;height:16px;color:var(--muted-foreground);flex:none}
 .icx .note .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .icx .note .d{font-size:12px;color:var(--muted-foreground)}
+.icx .find{box-sizing:border-box;width:100%;font:inherit;font-size:14px;padding:8px 12px;border-radius:9px;border:1px solid var(--border);background:var(--background);color:var(--foreground);outline:none}
+.icx .find:focus{border-color:var(--primary)}
+.icx .row.min{padding:7px 10px}
+.icx .mono{width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;flex:none;font-size:12px;font-weight:700;background:var(--muted);color:var(--foreground)}
+.icx .fam{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;flex:1;min-width:0;font-weight:600}
+.icx .fam span{font-weight:400;color:var(--muted-foreground);font-size:12.5px}
+.icx .chev{font-style:normal;width:12px;text-align:center;color:var(--muted-foreground);transition:transform .15s}.icx .chev.on{transform:rotate(90deg)}
+.icx .sk{display:block;padding:5px 10px 5px 30px;cursor:pointer;border-radius:8px}
+.icx .sk:hover{background:color-mix(in oklab,var(--muted) 55%,transparent)}
+.icx .sk b{font-weight:500}.icx .sk div{color:var(--muted-foreground);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 `;
 
 const STATE = { on: "Branché", offline: "Hors ligne", off: "À brancher", soon: "Bientôt", paused: "En pause" };
@@ -50,7 +60,11 @@ export function mount(el, ctx) {
   root.className = "icx";
   el.appendChild(root);
   let data = null, error = "", busy = false, notes = null;
-  let tab = new URLSearchParams(location.search).get("tab") === "notes" ? "notes" : "main";
+  const TABS = [["main", "Connexions"], ["catalogue", "Catalogue"], ["skills", "Skills"], ["notes", "Notes"]];
+  const asked = new URLSearchParams(location.search).get("tab");
+  let tab = TABS.some(([t]) => t === asked) ? asked : "main";
+  let cat = null, sk = null, find = "";
+  const opened = new Set();
 
   const h = (tag, attrs, ...kids) => {
     const n = document.createElement(tag);
@@ -88,7 +102,7 @@ export function mount(el, ctx) {
     else if (c.link && c.state !== "on") act.push(h("button", { class: "btn", type: "button", onclick: () => ctx.navigate(c.link) }, "Brancher"));
     else if (c.open) act.push(h("button", { class: "btn", type: "button", onclick: () => ctx.navigate(c.open) }, "Ouvrir"));
     else if (c.link) act.push(h("button", { class: "btn ghost", type: "button", onclick: () => ctx.navigate(c.link) }, "Ouvrir"));
-    if (c.toggle) act.push(h("button", { class: "sw" + (c.enabled ? " on" : ""), type: "button", role: "switch", "aria-checked": c.enabled ? "true" : "false", title: c.enabled ? "Iris s'en sert : couper" : "Iris ne s'en sert pas : rallumer", onclick: () => toggle(c) }));
+    if (c.toggle) act.push(h("button", { class: "sw" + (c.enabled ? " on" : ""), type: "button", role: "switch", "aria-checked": c.enabled ? "true" : "false", title: c.enabled ? "Osiris s'en sert : couper" : "Osiris ne s'en sert pas : rallumer", onclick: () => toggle(c) }));
     // une app connectée s'ouvre dans Iris, avec Iris à côté : toute la ligne est cliquable
     const go = c.state === "on" ? c.open || null : null;
     return h("div", { class: "row" + (go ? " go" : ""), "data-cx": c.id, onclick: go ? (e) => { if (!e.target.closest("button")) ctx.navigate(go); } : null },
@@ -101,14 +115,85 @@ export function mount(el, ctx) {
   };
 
   const day = (t) => { const d = new Date(t * 1000), n = new Date(); return d.toDateString() === n.toDateString() ? d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) : d.toLocaleDateString("fr-FR", { day: "numeric", month: "short" }); };
-  const setTab = (t) => { tab = t; const u = new URL(location.href); if (t === "notes") u.searchParams.set("tab", "notes"); else u.searchParams.delete("tab"); history.replaceState(history.state, "", u.pathname + u.search); render(); };
+  const setTab = (t) => { tab = t; find = ""; const u = new URL(location.href); if (t !== "main") u.searchParams.set("tab", t); else u.searchParams.delete("tab"); history.replaceState(history.state, "", u.pathname + u.search); render(); loadTab(); };
+  const loadTab = async () => {
+    try {
+      if (tab === "catalogue") { cat = (await ctx.api("catalogue")).items; render(); }
+      if (tab === "skills") { sk = await ctx.api("skills"); render(); }
+    } catch (e) { error = "Lecture impossible : " + (e && e.message ? e.message : e); render(); }
+  };
+
+  // ajouter un connecteur : le même geste que Réglages -> Outils MCP, puis sa connexion au compte se fait là-bas
+  const add = async (c) => {
+    if (busy) return; busy = true;
+    try {
+      const r = await fetch("/api/mcp", { method: "POST", headers: { "Content-Type": "application/json", "X-Maxxing": "1" }, body: JSON.stringify({ name: c.id, type: "http", url: c.url }) });
+      if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error((j.detail && j.detail.message) || j.message || r.status); }
+      busy = false; ctx.navigate("/settings/mcp");
+    } catch (e) { busy = false; error = "Ajout impossible : " + (e && e.message ? e.message : e); render(); }
+  };
+  const HOW = { clic: "Connexion en un clic", libre: "Sans compte", cle: "Demande une clé développeur" };
+  const connector = (c) => h("div", { class: "row min", "data-mcp": c.id },
+    h("span", { class: "mono" }, c.name[0].toUpperCase()),
+    h("div", { class: "txt" }, h("div", { class: "nm" }, c.name), h("div", { class: "ds" }, HOW[c.mode])),
+    h("div", { class: "act" }, c.added
+      ? h("button", { class: "btn ghost", type: "button", onclick: () => ctx.navigate("/settings/mcp") }, "Ajouté")
+      : h("button", { class: "btn" + (c.mode === "cle" ? " ghost" : ""), type: "button", onclick: () => add(c) }, "Ajouter")));
+
+  const renderCatalogue = () => {
+    const list = h("div");
+    const fill = () => {
+      list.replaceChildren();
+      const q = find.trim().toLowerCase();
+      let group = "";
+      for (const c of cat || []) {
+        if (q && !(c.name + " " + c.group).toLowerCase().includes(q)) continue;
+        if (c.group !== group) list.append(h("div", { class: "grp" }, (group = c.group)));
+        list.append(connector(c));
+      }
+      if (cat && !list.childNodes.length) list.append(h("p", { class: "sub" }, "Rien à ce nom. Un autre connecteur s'ajoute dans Outils MCP, avec son adresse."));
+    };
+    root.append(h("input", { class: "find", type: "search", placeholder: "Chercher un connecteur…", "aria-label": "Chercher un connecteur", value: find, oninput: (e) => { find = e.target.value; fill(); } }), list);
+    fill();
+    root.append(h("nav", { class: "liens" }, h("button", { type: "button", onclick: () => ctx.navigate("/settings/mcp") }, "Ajouter par son adresse (Outils MCP)")));
+  };
+
+  const flip = async (f) => {
+    if (busy) return; busy = true;
+    try { sk = await ctx.api("skills", { method: "POST", body: { family: f.id, on: !f.on } }); } catch (e) { error = String(e && e.message || e); }
+    busy = false; render();
+  };
+  const skillLine = (s) => h("div", { class: "sk", onclick: () => ctx.openFile(s.path, [s.path]) }, h("b", null, s.name), h("div", { title: s.desc }, s.desc));
+  const family = (id, name, skills, f) => {
+    const isOpen = opened.has(id) || (!!find.trim() && skills.length > 0);
+    return [h("div", { class: "row min" },
+      h("button", { class: "fam", type: "button", "aria-expanded": String(isOpen), onclick: () => { if (opened.has(id)) opened.delete(id); else opened.add(id); render(); } }, h("i", { class: "chev" + (isOpen ? " on" : "") }, "›"), name, h("span", null, skills.length)),
+      f ? h("button", { class: "sw" + (f.on ? " on" : ""), type: "button", role: "switch", "aria-checked": String(f.on), title: f.on ? "Osiris s'en sert : couper" : "Coupée : rallumer", onclick: () => flip(f) }) : null),
+      isOpen ? skills.map(skillLine) : null];
+  };
+  const renderSkills = () => {
+    const list = h("div");
+    const fill = () => {
+      list.replaceChildren();
+      if (!sk) return;
+      const q = find.trim().toLowerCase();
+      const keep = (xs) => (q ? xs.filter((s) => (s.name + " " + s.desc).toLowerCase().includes(q)) : xs);
+      const put = (id, name, xs, f) => { const k = keep(xs); if (!q || k.length) list.append(...family(id, name, k, f).flat().filter(Boolean)); };
+      put("mine", "Les tiens", sk.mine);
+      put("base", "Ceux du harnais", sk.base);
+      list.append(h("div", { class: "grp" }, "Familles de Claude desktop"));
+      for (const f of sk.families) put(f.id, f.id, f.skills, f);
+    };
+    root.append(h("p", { class: "sub" }, "Un skill est un mode d'emploi qu'Osiris ouvre quand la demande s'y prête. Couper une famille allège chaque message."),
+      h("input", { class: "find", type: "search", placeholder: "Chercher un skill…", "aria-label": "Chercher un skill", value: find, oninput: (e) => { find = e.target.value; fill(); } }), list);
+    fill();
+  };
 
   const render = () => {
     root.replaceChildren();
     const nNotes = notes ? notes.total : 0;
-    root.append(h("div", { class: "tabs" }, h("div", { role: "tablist" },
-      h("button", { type: "button", class: tab === "main" ? "on" : "", onclick: () => setTab("main") }, "Connexions"),
-      h("button", { type: "button", class: tab === "notes" ? "on" : "", onclick: () => setTab("notes") }, "Notes", nNotes ? h("span", { class: "n" }, nNotes) : null))));
+    root.append(h("div", { class: "tabs" }, h("div", { role: "tablist" }, TABS.map(([t, label]) =>
+      h("button", { type: "button", class: tab === t ? "on" : "", "data-tab": t, onclick: () => setTab(t) }, label, t === "notes" && nNotes ? h("span", { class: "n" }, nNotes) : null)))));
     if (error) root.append(h("div", { class: "err" }, error));
     if (tab === "notes") {
       if (!notes) return;
@@ -117,18 +202,31 @@ export function mount(el, ctx) {
         h("button", { class: "note", type: "button", onclick: () => ctx.openFile(n.path, all) }, ic("file-text"), h("span", { class: "t" }, n.name), h("span", { class: "d" }, day(n.mtime)))));
       return;
     }
-    root.append(h("p", { class: "sub" }, "Plus Iris est branchée, mieux elle te connaît. Ce qui est branché nourrit ton Contexte et tes projets."));
+    if (tab === "catalogue") return renderCatalogue();
+    if (tab === "skills") return renderSkills();
+    root.append(h("p", { class: "sub" }, "Plus Osiris est branchée, mieux elle te connaît. Ce qui est branché nourrit ton Contexte et tes projets."));
     if (!data) return;
     const groups = [];
-    for (const c of data.connexions) { let g = groups.find((x) => x.name === c.group); if (!g) groups.push(g = { name: c.group, items: [] }); g.items.push(c); }
+    for (const c of data.connexions.filter((x) => x.id !== "mcp")) { let g = groups.find((x) => x.name === c.group); if (!g) groups.push(g = { name: c.group, items: [] }); g.items.push(c); }
     for (const g of groups) root.append(h("div", { class: "grp" }, g.name), ...g.items.map(row));
-    // le reste des branchements vit dans les réglages : une ligne discrète y mène
-    root.append(h("nav", { class: "liens", "aria-label": "Autres branchements" }, [["Outils MCP", "/settings/mcp"], ["Clés", "/settings/keys"], ["Webhooks", "/settings/webhooks"], ["Telegram", "/settings/telegram"], ["Appareils", "/settings/devices"]]
-      .map(([t, to]) => h("button", { type: "button", onclick: () => ctx.navigate(to) }, t))));
+    const link = (name, desc, icon, color, to, label = "Ouvrir") => h("div", { class: "row go", onclick: () => ctx.navigate(to) },
+      h("span", { class: "ico", style: `background:${color}` }, ic(icon)),
+      h("div", { class: "txt" }, h("div", { class: "nm" }, name), h("div", { class: "ds" }, desc)),
+      h("div", { class: "act" }, h("button", { class: "btn ghost", type: "button", onclick: (e) => { e.stopPropagation(); ctx.navigate(to); } }, label)));
+    root.append(h("div", { class: "grp" }, "Ton Mac et le web"),
+      link("Navigateur", "Osiris ouvre des sites, se connecte et remplit des formulaires ; tu regardes et tu reprends la main.", "globe", "#0090ff", "/settings/browser"),
+      link("Ton Mac (Harness Link)", "Écran, Chrome, terminal et applications du Mac : Blender, Affinity, fichiers.", "monitor", "#64748b", "/settings/devices"));
+    root.append(h("div", { class: "grp" }, "Tes accès"),
+      link("Outils MCP", "Les connecteurs ajoutés et leur connexion à tes comptes.", "plug", "#30a46c", "/settings/mcp"),
+      h("div", { class: "row go", onclick: () => setTab("skills") }, h("span", { class: "ico", style: "background:#8e4ec6" }, ic("sparkles")), h("div", { class: "txt" }, h("div", { class: "nm" }, "Skills"), h("div", { class: "ds" }, "Les modes d'emploi d'Osiris, à toi et par famille.")), h("div", { class: "act" }, h("button", { class: "btn ghost", type: "button", onclick: (e) => { e.stopPropagation(); setTab("skills"); } }, "Ouvrir"))),
+      link("Clés", "Mots de passe et jetons, dans le coffre : Osiris s'en sert sans les afficher.", "key-round", "#f5a524", "/settings/keys"),
+      link("Webhooks", "Une adresse que d'autres services appellent.", "webhook", "#e5484d", "/settings/webhooks"),
+      link("Telegram", "Parler à Osiris depuis le téléphone.", "send", "#0090ff", "/settings/telegram"));
   };
 
   render();
   load();
+  loadTab();
   const timer = setInterval(load, 30000);
   return () => clearInterval(timer);
 }

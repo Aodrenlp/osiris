@@ -13,6 +13,7 @@ import re
 import threading
 import time
 
+from . import eco
 from .sessions import journal, store
 
 _DAY = re.compile(r"\d{4}-\d{2}-\d{2}", re.ASCII)
@@ -138,12 +139,13 @@ def _where_label(path: str) -> dict:
     return {"label": rel, "agent": None}
 
 
-def _add(acc: dict, tk: dict, cost: float, turns: int) -> None:
+def _add(acc: dict, tk: dict, cost: float, turns: int, co2: float = 0.0) -> None:
     for k in tk:
         acc[k] = acc.get(k, 0) + tk[k]
     acc["total"] = acc.get("total", 0) + sum(tk.values())
     acc["cost_usd"] = round(acc.get("cost_usd", 0.0) + cost, 6)
     acc["turns"] = acc.get("turns", 0) + turns
+    acc["co2_g"] = round(acc.get("co2_g", 0.0) + co2, 6)
     acc["sessions"] = acc.get("sessions", 0) + 1
 
 
@@ -254,6 +256,7 @@ def _slice(m, tk, filters, facets, since, until, models):
     selected = store.empty_tokens()
     days, engines, billing = {}, {}, {}
     cost = turns = 0
+    co2 = 0.0
     known = store.empty_tokens()
     known_cost = known_turns = 0
     legacy = {d: {"tokens": _int(v.get("tokens")), "cost": _float(v.get("cost"))}
@@ -266,7 +269,7 @@ def _slice(m, tk, filters, facets, since, until, models):
         return all(dim[k] == v for k, v in filters.items())
 
     def add(day, counts, usd, count, dim):
-        nonlocal cost, turns
+        nonlocal cost, turns, co2
         n = sum(counts.values())
         if day:
             d = days.setdefault(day, {"tokens": 0, "cost": 0.0})
@@ -278,7 +281,9 @@ def _slice(m, tk, filters, facets, since, until, models):
             selected[k] += v
         cost += usd
         turns += count
-        _add(models.setdefault(dim["model"], {"model": dim["model"]}), counts, usd, count)
+        g = eco.grams(m.get("model") if dim["model"] == "unknown" else dim["model"], counts)
+        co2 += g
+        _add(models.setdefault(dim["model"], {"model": dim["model"]}), counts, usd, count, g)
         refs.setdefault(dim["provider"], set()).add(dim["key"])
         for group, field in ((engines, "engine"), (billing, "provider")):
             part = group.setdefault(dim[field], {"tokens": 0, "cost": 0.0})
@@ -325,7 +330,7 @@ def _slice(m, tk, filters, facets, since, until, models):
         # Already restricted to the period. Do not count the same dates twice.
         if sum(rest.values()) or rest_cost > 1e-9 or rest_turns:
             add(None, rest, max(0, rest_cost), rest_turns, unknown)
-    return {**m, "tokens": selected, "cost_usd": round(cost, 6), "turns": turns, "days": days,
+    return {**m, "tokens": selected, "co2_g": co2, "cost_usd": round(cost, 6), "turns": turns, "days": days,
             "engine_usage": engines, "billing": billing, "latency": [] if filters else m.get("latency"), "_refs": refs}
 
 
@@ -412,18 +417,19 @@ def compute(full: bool = False, since: str | None = None, until: str | None = No
             tk = _share(tk, min(p_tok, all_tok) if all_tok else p_tok)
             cost = min(p_cost, all_cost) if all_cost > 0 else p_cost
             turns = max(1, round(turns * st)) if turns and p_tok else 0
+        co2 = m["co2_g"] if exact else eco.grams(m.get("model"), tk)
         if not exact:
-            _add(models.setdefault("unknown", {"model": "unknown"}), tk, cost, turns)
-        _add(totals, tk, cost, turns)
-        _add(projects.setdefault(_project_of(path), {"name": _project_of(path)}), tk, cost, turns)
-        _add(topics.setdefault(path, {"path": path}), tk, cost, turns)
+            _add(models.setdefault("unknown", {"model": "unknown"}), tk, cost, turns, co2)
+        _add(totals, tk, cost, turns, co2)
+        _add(projects.setdefault(_project_of(path), {"name": _project_of(path)}), tk, cost, turns, co2)
+        _add(topics.setdefault(path, {"path": path}), tk, cost, turns, co2)
         # Lifetime engine and payer counters predate the joint dimensions. Preserve them on upgrade.
         _by_engine(by_engine, original if not filters and not period else m, all_tok, all_cost, st, sc)
         _by_billing(by_billing, original if not filters and not period else m, all_tok, all_cost, guess, st, sc)
         title = _text(m.get("title"))
         sessions.append({"id": sid, "title": title or "Untitled", "path": path,
                          "archived": bool(m.get("archived")), "updated": _when(m.get("updated")) or _when(m.get("created")),
-                         **tk, "total": sum(tk.values()), "cost_usd": round(cost, 6), "turns": turns})
+                         **tk, "total": sum(tk.values()), "cost_usd": round(cost, 6), "turns": turns, "co2_g": round(co2, 6)})
     for row in topics.values():
         row.update(_where_label(row["path"]))
     # one row per agent folder: what `topics` counts for it, with its own days (the agent page draws them)

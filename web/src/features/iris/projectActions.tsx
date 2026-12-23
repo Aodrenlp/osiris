@@ -5,7 +5,7 @@
 import * as React from 'react'
 import { useNavigate } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
-import { Archive, Folder, Pencil, FolderPlus, ImageUp, ListTree, MessageSquarePlus, Paintbrush, Sparkles, Trash2, X } from 'lucide-react'
+import { Archive, Folder, Leaf, Pencil, FolderPlus, ImageUp, ListTree, MessageSquarePlus, Paintbrush, Sparkles, Trash2, X } from 'lucide-react'
 import { useDeleteProject } from '@/lib/queries'
 import { qk } from '@/lib/queries/keys'
 import { api } from '@/lib/api'
@@ -13,6 +13,7 @@ import { Button, Dialog, DialogContent, DialogDescription, DialogTitle, Dropdown
 import { ProjectIcon, projectLabel, useArchiveProject } from '@/components/shell/IrisSidebar'
 import type { Project } from '@/lib/types'
 import { openRename } from './rename'
+import { ProjectFootprint } from '@/features/eco/ProjectFootprint'
 
 const StructureDialog = React.lazy(() => import('./structure').then((m) => ({ default: m.StructureDialog })))
 const NewTopicDialog = React.lazy(() => import('@/pages/sessions/Tree').then((m) => ({ default: m.NewTopicDialog })))
@@ -22,7 +23,7 @@ export function useProjectActions(project: Project) {
   const navigate = useNavigate()
   const archive = useArchiveProject()
   const del = useDeleteProject()
-  const [open, setOpen] = React.useState<'logo' | 'topic' | 'structure' | null>(null)
+  const [open, setOpen] = React.useState<'logo' | 'topic' | 'structure' | 'footprint' | null>(null)
   const label = projectLabel(project.name)
   const proj = `/p/${encodeURIComponent(project.name)}`
   const toArchive = () =>
@@ -48,7 +49,7 @@ export function useProjectActions(project: Project) {
       onSuccess: () => {
         archive.mutate({ project: project.name, archived: false })
         toast.success(`« ${label} » est dans la Corbeille.`)
-        navigate('/d')
+        navigate('/p/general')
       },
     })
   }
@@ -72,6 +73,9 @@ export function useProjectActions(project: Project) {
       <DropdownMenuItem onSelect={() => setOpen('logo')}>
         <Paintbrush /> Logo du projet…
       </DropdownMenuItem>
+      <DropdownMenuItem onSelect={() => setOpen('footprint')}>
+        <Leaf /> Consommation
+      </DropdownMenuItem>
       <DropdownMenuSeparator />
       <DropdownMenuItem onSelect={toArchive}>
         <Archive /> Archiver le projet
@@ -88,6 +92,7 @@ export function useProjectActions(project: Project) {
           <StructureDialog project={project} onClose={() => setOpen(null)} />
         </React.Suspense>
       )}
+      {open === 'footprint' && <ProjectFootprint name={project.name} label={label} onClose={() => setOpen(null)} />}
       {open === 'logo' && <LogoDialog project={project} onClose={() => setOpen(null)} />}
       {open === 'topic' && (
         <React.Suspense fallback={null}>
@@ -189,7 +194,7 @@ function LogoDialog({ project, onClose }: { project: Project; onClose: () => voi
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-md" data-iris-logo-dialog>
         <DialogTitle>Logo du projet</DialogTitle>
-        <DialogDescription>Le logo de « {label} », affiché dans la barre et en haut du projet. Pas celui d'Iris.</DialogDescription>
+        <DialogDescription>Le logo de « {label} », affiché dans la barre et en haut du projet. Pas celui d'Osiris.</DialogDescription>
         <div className="flex items-center gap-4 py-2">
           <div className="relative">
             <ProjectIcon p={project} size={64} className="rounded-[14px]" />
@@ -213,7 +218,7 @@ function LogoDialog({ project, onClose }: { project: Project; onClose: () => voi
         </div>
 
         <div className="grid gap-2 border-t pt-4">
-          <div className="text-sm font-medium">Ou laisser Iris le dessiner</div>
+          <div className="text-sm font-medium">Ou laisser Osiris le dessiner</div>
           <Textarea value={idea} onChange={(e) => setIdea(e.target.value)} rows={2} placeholder="Ton idée (facultatif) : une chaussure de course verte, un style minimal…" disabled={drawing} />
           <div className="flex items-center gap-2">
             <Button variant="ghost" size="sm" onClick={() => pickBase.current?.click()} disabled={drawing} className="text-muted-foreground">
@@ -227,7 +232,7 @@ function LogoDialog({ project, onClose }: { project: Project; onClose: () => voi
             <input ref={pickBase} type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden onChange={(e) => setBase(e.target.files?.[0] || null)} />
           </div>
           <Button onClick={generate} loading={drawing} disabled={!!busy && !drawing}>
-            <Sparkles /> {drawing ? 'Iris dessine… (tu peux fermer)' : project.logo ? 'Redessiner le logo' : 'Générer le logo'}
+            <Sparkles /> {drawing ? 'Osiris dessine… (tu peux fermer)' : project.logo ? 'Redessiner le logo' : 'Générer le logo'}
           </Button>
         </div>
       </DialogContent>

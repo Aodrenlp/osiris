@@ -34,6 +34,9 @@ type UIState = {
   theme: Theme
   accent: Accent
   density: Density
+  /** Iris: the mascot living on the screen */
+  mascot: boolean
+  setMascot: (on: boolean) => void
   tint: Tint
   material: Material
   /** An installed theme in use (<workspace>/themes, lib/themes.ts) on top of `material` (its base); null = the
@@ -119,6 +122,7 @@ export const useUI = create<UIState>()(
       theme: 'light',
       accent: 'blue',
       density: 'comfortable',
+      mascot: true,
       tint: 'neutral',
       material: 'solid',
       customTheme: null,
@@ -148,6 +152,7 @@ export const useUI = create<UIState>()(
       setTheme: (theme) => set({ theme, lookChosen: true }),
       setAccent: (accent) => set({ accent, lookChosen: true }),
       setDensity: (density) => set({ density }),
+      setMascot: (mascot) => set({ mascot }),
       setTint: (tint) => set({ tint, lookChosen: true }),
       setMaterial: (material) => set({ material, customTheme: null }),
       pickTheme: (t) => {

@@ -192,8 +192,8 @@ export function TopBar({ area }: { area: { w: number; h: number } }) {
   const navigate = useNavigate()
   return (
     <header className="mx-desk-top" data-testid="desk-top">
-      <button type="button" className={item} aria-label="Iris" onClick={() => navigate('/')}>
-        <Logo boot className="[&_img]:size-6" nameClassName="text-sm max-xl:hidden" />
+      <button type="button" className={item} aria-label="Osiris" onClick={() => navigate('/')}>
+        <Logo boot className="[&_.mx-logo]:size-6" nameClassName="text-sm max-xl:hidden" />
       </button>
       <Spaces />
       <button type="button" onClick={openPalette} data-tour="palette" aria-label={t('palette.open')} className="flex h-8 w-56 shrink-0 items-center gap-2 rounded-md border bg-fill-1 px-2.5 text-sm text-muted-foreground transition hover:border-ring/40 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring max-lg:w-auto">

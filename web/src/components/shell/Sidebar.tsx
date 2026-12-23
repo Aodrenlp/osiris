@@ -386,7 +386,7 @@ export const Sidebar = React.memo(function Sidebar() {
                   'flex h-11 items-center rounded-md px-1.5 outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring',
                   collapsed ? 'w-10 flex-none' : 'min-w-0 flex-1',
                 )}
-                aria-label="Iris"
+                aria-label="Osiris"
               >
                 <Logo collapsed={collapsed} boot />
               </NavLink>

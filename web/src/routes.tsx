@@ -49,10 +49,10 @@ const routes: RouteObject[] = [
           { path: 'sessions/*', lazy: page(() => import('./pages/sessions'), ROUTE_GROUPS.sessions) },
           // Iris: a project (Conversation · Tâches · Notes)
           { path: 'p/:name', lazy: page(() => import('./pages/projet'), ROUTE_GROUPS.projet) },
-          // Iris: the discussions, with no project (projects/general)
-          { path: 'd', lazy: page(() => import('./pages/discussions'), ROUTE_GROUPS.projet) },
+          // Iris: the old Discussions page, now the conversations of Général (old links keep working)
+          { path: 'd', Component: DiscussionsMoved },
           // Iris: a connected app, with Iris beside it
-          // Iris: the archived projects and discussions
+          // Iris: the archived projects and conversations
           { path: 'archives', lazy: page(() => import('./pages/archives'), ROUTE_GROUPS.projet) },
           { path: 'files/*', lazy: page(() => import('./pages/files'), ROUTE_GROUPS.files) },
           { path: 'tasks/*', lazy: page(() => import('./pages/tasks'), ROUTE_GROUPS.tasks) },
@@ -91,6 +91,11 @@ function BrowserMoved() {
 }
 
 /** /crons?job=<id> (before Crons moved into Settings) -> /settings/crons?job=<id>. */
+function DiscussionsMoved() {
+  const { search } = useLocation()
+  return <Navigate to={`/p/general${search || '?tab=conversation'}`} replace />
+}
+
 function CronsMoved() {
   const { search } = useLocation()
   return <Navigate to={`/settings/crons${search}`} replace />

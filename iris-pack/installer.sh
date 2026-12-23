@@ -1,16 +1,16 @@
 #!/bin/bash
-# Ajoute à une Iris installée les applications « Moi » et « Connexions » (à lancer en root, depuis ce dossier).
+# Ajoute à un Osiris installé l'application « Connexions » et le skill du coffre (à lancer en root).
 #   bash installer.sh [dossier de travail, par défaut /root/maxxing]
 set -eu
 HERE="$(cd "$(dirname "$0")" && pwd)"; WS="${1:-/root/maxxing}"
 [ -d "$WS/projects" ] || { echo "Dossier de travail introuvable : $WS"; exit 1; }
 C="${CONTEXTE_DIR:-/root/contexte}"
-mkdir -p "$WS/extensions" "$WS/.claude/skills" "$C/bin" "$C/profil" "$WS/projects/moi/topics/contexte"
-cp -r "$HERE/extensions/." "$WS/extensions/"
+mkdir -p "$WS/extensions/connexions" "$WS/.claude/skills" "$C/bin"
+for f in "$HERE"/extensions/connexions/*; do
+  [ "$(basename "$f")" = archives.json ] && [ -f "$WS/extensions/connexions/archives.json" ] && continue   # garde tes archives
+  cp "$f" "$WS/extensions/connexions/"
+done
 cp -r "$HERE/skills/." "$WS/.claude/skills/"
-[ -z "$(ls "$C/bin")" ] || cp -rp "$C/bin" "$C/bin.avant-$(date +%Y%m%d-%H%M%S)"   # garde l’ancienne version
-cp -rp "$HERE/bin/." "$C/bin/"
-[ -f "$WS/projects/moi/CLAUDE.md" ] || printf '# Moi\nL’app « Moi » : psychographie et conversations personnelles.\n\n@memory.md\n' > "$WS/projects/moi/CLAUDE.md"
-for d in "$WS/projects/moi" "$WS/projects/moi/topics/contexte"; do [ -f "$d/memory.md" ] || echo "# memory" > "$d/memory.md"; done
-[ -f "$WS/projects/moi/topics/contexte/CLAUDE.md" ] || cp "$HERE/moi/CLAUDE.md" "$WS/projects/moi/topics/contexte/CLAUDE.md"
-echo "Fait. Recharge Iris : « Connexions » et « Moi » sont dans la barre."
+[ ! -f "$C/bin/contexte_lib.py" ] || cp -p "$C/bin/contexte_lib.py" "$C/bin/contexte_lib.py.avant-$(date +%Y%m%d-%H%M%S)"
+cp "$HERE/bin/contexte_lib.py" "$C/bin/"
+echo "Fait. Recharge Osiris : « Connexions » est dans la barre."

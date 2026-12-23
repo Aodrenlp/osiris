@@ -1,13 +1,4 @@
-"""Contexte de l’utilisateur : les sources branchées, ce que l'IA sait de lui, le travail en cours.
-
-Trois étages (vision du 2026-12-20) :
-1. les sources, branchées comme des plugins (chacune : un id, un nom, un dossier, un état on/off) ;
-2. ce qu'Iris sait de lui : moi.md, casquettes.md, profil/ ;
-3. le travail en cours : les projets (lus dans les mémoires des sources), les listes et le board.
-
-Utilisé par la page Contexte d'Iris (/root/iris-workspace/extensions/contexte) et par le CLI `iris-contexte`.
-On ne fait que LIRE les sources ; l'état on/off est dans _iris/sources.json.
-"""
+"""Les sources de contexte d’Osiris (page Connexions) : on ne fait que les LIRE ; l’état on/off est dans _iris/sources.json."""
 from __future__ import annotations
 
 import json
@@ -21,14 +12,12 @@ STATE = ROOT / "_iris" / "sources.json"
 
 # Le catalogue des sources. `kind` dit comment la lire ; `path` où. Une source « a_venir » est montrée sans être lue.
 CATALOG = [
-    {"id": "harness", "name": "Mémoires Harness Maxxing", "kind": "workspace", "path": "/root/maxxing",
-     "desc": "Les memory.md de tous mes projets et topics dans Harness : décisions, état, préférences."},
-    {"id": "iris", "name": "Mémoires d'Iris", "kind": "workspace", "path": "/root/iris-workspace",
-     "desc": "Les memory.md des projets ouverts dans Iris."},
-    {"id": "conversations", "name": "Mes conversations avec les IA", "kind": "conversations",
-     "path": "/root/.claude/projects", "desc": "Ce que je dicte à Claude dans Harness et Iris : là où je pense à voix haute. Lu par la carte."},
-    {"id": "obsidian", "name": "Coffre Obsidian IRIS", "kind": "obsidian",
-     "desc": "Lu en direct sur le Mac (SSD), sans copie, quand Harness Link est ouvert. Lecture seule, jamais le dossier Coffre/."},
+    {"id": "harness", "name": "Mémoires de l’espace de travail", "kind": "workspace", "path": "/root/maxxing",
+     "desc": "Les memory.md de tous tes projets et topics : décisions, état, préférences."},
+    {"id": "conversations", "name": "Conversations avec les IA", "kind": "conversations",
+     "path": "/root/.claude/projects", "desc": "Tes échanges avec Claude sur ce serveur."},
+    {"id": "obsidian", "name": "Coffre Obsidian", "kind": "obsidian",
+     "desc": "Lu en direct sur ton Mac, sans copie, quand Harness Link est ouvert. Lecture seule, jamais le dossier Coffre/."},
     {"id": "granola", "name": "Granola", "kind": "a_venir", "desc": "Notes de réunions et d'appels."},
 ]
 SKIP_PROJECTS = {"system"}   # Harness lui-même : pas un sujet de vie
@@ -133,12 +122,12 @@ def sources() -> list[dict]:
     return out
 
 
-VAULT = os.environ.get("COFFRE") or (ROOT / "coffre.txt").read_text().strip() if (ROOT / "coffre.txt").exists() else os.environ.get("COFFRE", "")
+VAULT = os.environ.get("COFFRE") or ((ROOT / "coffre.txt").read_text().strip() if (ROOT / "coffre.txt").exists() else "")
 
 
 def _obsidian() -> dict:
     """Le Mac qui porte le coffre est-il joignable ? (appareil Harness Link macOS confirmé)."""
-    devs_file = Path(os.environ.get("MAXXING_STATE", "/var/lib/iris")) / "devices" / "devices.json"
+    devs_file = Path(os.environ.get("MAXXING_STATE", "/var/lib/claude-maxxing")) / "devices" / "devices.json"
     try:
         devs = json.loads(devs_file.read_text()).get("devices", [])
     except Exception:   # noqa: BLE001

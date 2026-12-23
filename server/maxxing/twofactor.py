@@ -53,7 +53,7 @@ _CODE_RE = re.compile(r"[0-9]{6}")
 TOTP_STEP = 30
 TOTP_PENDING_S = 900           # an enrolment not confirmed within this is dropped
 RECOVERY_N = 10
-ISSUER = "Iris"
+ISSUER = "Osiris"
 _B32 = "abcdefghijklmnopqrstuvwxyz234567"
 _DEVICE_RE = re.compile(r"[0-9]{1,12}\.[0-9a-f]{16}\.[0-9a-f]{64}")
 

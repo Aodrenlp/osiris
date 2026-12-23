@@ -1,13 +1,14 @@
-"""Connexions d'Iris : tout ce qui donne du contexte à Iris, branché ou à brancher, au même endroit.
+"""Connexions d'Osiris : tout ce qui donne du contexte à Osiris, branché ou à brancher, au même endroit.
 
-Aussi deux petits services pour l'interface d'Iris (barre latérale, page d'un projet) :
+Aussi deux petits services pour l'interface d'Osiris (barre latérale, page d'un projet) :
 - GET status            -> {"daylist": bool, "daylist_url": str}  (Listes / Agenda grisés sans Daylist)
 - GET notes?project=X   -> les notes et documents du dossier d'un projet
-- GET tree?project=X&dir=a/b -> un dossier du projet (Iris + Harness fusionnés)
+- GET tree?project=X&dir=a/b -> un dossier du projet (Osiris + Harness fusionnés)
+- GET/POST rangement    -> {folders:[{id,name,projects}], top:["f:id","p:nom"]}  (dossiers de projets, ordre)
 - GET archives          -> {"projects": [noms]}  (projets archivés : cachés de la barre, listés dans Archives)
 - POST archive {project, archived} -> la même liste, mise à jour
 - POST logo {project, action: upload|generate|remove, data?, type?, idea?} -> {ok, logo}  (le logo d'un PROJET, jamais
-  celui d'Iris ; « generate » dessine un SVG par un appel direct au modèle, sans ouvrir de conversation)
+  celui d'Osiris ; « generate » dessine un SVG par un appel direct au modèle, sans ouvrir de conversation)
 Les sources elles-mêmes (catalogue, interrupteurs) restent dans /root/contexte/bin/contexte_lib.py.
 """
 import json
@@ -33,7 +34,7 @@ def _daylist() -> dict:
 
 
 def _mail_accounts() -> list[dict]:
-    state = os.environ.get("MAXXING_STATE", "/var/lib/iris")
+    state = os.environ.get("MAXXING_STATE", "/var/lib/claude-maxxing")
     try:
         d = json.loads((Path(state) / "mail" / "accounts.json").read_text())
     except (OSError, ValueError):
@@ -43,9 +44,9 @@ def _mail_accounts() -> list[dict]:
 
 
 def _mcp_servers() -> list[str]:
-    """Les serveurs MCP d'Iris (outils branchés pour toutes les sessions)."""
+    """Les serveurs MCP d'Osiris (outils branchés pour toutes les sessions)."""
     names: list[str] = []
-    for f in (Path("/root/.claude-iris/.claude.json"), Path("/root/.claude-iris/settings.json")):
+    for f in (Path("/root/.claude/.claude.json"), Path("/root/.claude/settings.json")):
         try:
             d = json.loads(f.read_text())
         except (OSError, ValueError):
@@ -61,12 +62,12 @@ def connexions() -> dict:
     mails = _mail_accounts()
     out = [
         {"id": "obsidian", "name": "Second cerveau", "group": "Organisation", "icon": "brain", "color": "#8e4ec6",
-         "desc": "Le coffre Obsidian IRIS, lu en direct sur le Mac par Harness Link, sans copie. Jamais le dossier Coffre/.",
+         "desc": "Ton coffre Obsidian, lu en direct sur ton Mac par Harness Link, sans copie. Jamais le dossier Coffre/.",
          "state": ("on" if ob.get("online") else "offline") if ob.get("device") else "off",
-         "detail": (ob.get("device") or "") if ob.get("device") else "Ouvre Harness Link sur le Mac, relié à Iris.",
+         "detail": (ob.get("device") or "") if ob.get("device") else "Ouvre Harness Link sur le Mac, relié à Osiris.",
          "toggle": True, "enabled": ob.get("on", False)},
         {"id": "mail", "name": "Boîte mail", "group": "Échanges", "icon": "mail", "color": "#0090ff",
-         "desc": "Tes e-mails : Iris les lit, les trie et prépare des réponses (rien n'est envoyé sans toi).",
+         "desc": "Tes e-mails, plusieurs boîtes possibles (Gmail compris) : Osiris les lit, les trie et prépare des réponses (rien n'est envoyé sans toi).",
          "state": "on" if mails else "off", "detail": ", ".join(a.get("address") or a.get("email") or a.get("name") or "" for a in mails),
          "link": "/mail", "toggle": False},
         {"id": "granola", "name": "Réunions (Granola)", "group": "Échanges", "icon": "mic", "color": "#e5484d",
@@ -75,17 +76,14 @@ def connexions() -> dict:
          "desc": src.get("conversations", {}).get("desc", ""), "state": "on" if src.get("conversations", {}).get("on") else "paused",
          "detail": f"{src.get('conversations', {}).get('files', 0)} conversations", "toggle": True,
          "enabled": src.get("conversations", {}).get("on", False)},
-        {"id": "harness", "name": "Mémoires Harness Maxxing", "group": "Mémoire", "icon": "database", "color": "#6e56cf",
+        {"id": "harness", "name": "Mémoires de l’espace de travail", "group": "Mémoire", "icon": "database", "color": "#6e56cf",
          "desc": src.get("harness", {}).get("desc", ""), "state": "on" if src.get("harness", {}).get("on") else "paused",
          "detail": f"{src.get('harness', {}).get('facts', 0)} faits", "toggle": True, "enabled": src.get("harness", {}).get("on", False)},
-        {"id": "iris", "name": "Mémoires d'Iris", "group": "Mémoire", "icon": "sparkles", "color": "#3a6df0",
-         "desc": src.get("iris", {}).get("desc", ""), "state": "on" if src.get("iris", {}).get("on") else "paused",
-         "detail": f"{src.get('iris', {}).get('facts', 0)} faits", "toggle": True, "enabled": src.get("iris", {}).get("on", False)},
-    ]
+        ]
     mcp = _mcp_servers()
     if mcp:
         out.append({"id": "mcp", "name": "Outils branchés (MCP)", "group": "Outils", "icon": "plug", "color": "#30a46c",
-                    "desc": "Les services que les sessions d'Iris peuvent utiliser.", "state": "on", "detail": ", ".join(mcp),
+                    "desc": "Les services que les sessions d'Osiris peuvent utiliser.", "state": "on", "detail": ", ".join(mcp),
                     "link": "/settings/mcp", "toggle": False})
     return {"connexions": out}
 
@@ -102,7 +100,7 @@ def _scan(root: Path, origin: str, items: list) -> None:
             if f.startswith(".") or p.suffix.lower() not in DOC_EXT:
                 continue
             if f in ("CLAUDE.md", "memory.md", "memory-archive.md"):
-                continue   # consignes et mémoire : épinglées à part (racine) ou lues par Iris (sujets)
+                continue   # consignes et mémoire : épinglées à part (racine) ou lues par Osiris (sujets)
             try:
                 st = p.stat()
             except OSError:
@@ -126,10 +124,10 @@ def notes(ws: str, project: str) -> dict:
         return {"error": "not_found", "message": "Projet introuvable."}
     pinned, items = [], []
     for root, origin in roots:
-        for name, label in (("CLAUDE.md", "À propos du projet"), ("memory.md", "Ce qu'Iris retient")):
+        for name, label in (("CLAUDE.md", "À propos du projet"), ("memory.md", "Ce qu'Osiris retient")):
             f = root / name
             if f.is_file() and f.stat().st_size > 40:
-                lab = label if origin == "iris" else label.replace("Ce qu'Iris retient", "Ce que Harness retient").replace("À propos du projet", "À propos (Harness)")
+                lab = label if origin == "iris" else label.replace("Ce qu'Osiris retient", "Ce que Harness retient").replace("À propos du projet", "À propos (Harness)")
                 pinned.append({"path": str(f), "name": lab, "mtime": f.stat().st_mtime})
         _scan(root, origin, items)
     items.sort(key=lambda x: -x["mtime"])
@@ -141,7 +139,7 @@ TREE_MAX = 800
 
 
 def tree(ws: str, project: str, rel: str) -> dict:
-    """Un dossier du projet, vu comme un seul dossier : celui d'Iris et celui du même projet côté Harness fusionnés
+    """Un dossier du projet, vu comme un seul dossier : celui d'Osiris et celui du même projet côté Harness fusionnés
     (mêmes chemins relatifs). Dossiers d'abord ; caches et dépendances (node_modules, .git...) masqués."""
     if not project or "/" in project or project.startswith("."):
         return {"error": "bad_project", "message": "Projet inconnu."}
@@ -180,15 +178,15 @@ SCOPES = {
         ("Moi", ["moi.md", "casquettes.md"], False),
         ("Ma carte", ["profil/portrait.md", "profil/noyau.md", "profil/carte.md", "profil/a-explorer.md"], False),
         ("Mes listes", ["listes/*.md"], False),
-        ("Passes d'Iris", ["profil/passes/*.md"], True),
-        ("Atelier d'Iris", ["skills/carte-integrale/*.md"], False),
+        ("Passes d'Osiris", ["profil/passes/*.md"], True),
+        ("Atelier d'Osiris", ["skills/carte-integrale/*.md"], False),
     ],
     "connexions": [
-        ("Comment c'est branché", ["README.md", "profil/README.md", "/root/iris-workspace/CLAUDE.md"], False),
-        ("Ce qu'Iris a lu", ["profil/coffre-lu.md"], False),
+        ("Comment c'est branché", ["README.md", "profil/README.md", "/root/maxxing/CLAUDE.md"], False),
+        ("Ce qu'Osiris a lu", ["profil/coffre-lu.md"], False),
     ],
 }
-NICE = {"moi.md": "Qui je suis", "casquettes.md": "Mes casquettes", "portrait.md": "Mon portrait", "noyau.md": "Le noyau (ce qu'Iris sait pour sûr)",
+NICE = {"moi.md": "Qui je suis", "casquettes.md": "Mes casquettes", "portrait.md": "Mon portrait", "noyau.md": "Le noyau (ce qu'Osiris sait pour sûr)",
         "carte.md": "La carte intégrale", "a-explorer.md": "À explorer", "coffre-lu.md": "Notes du coffre déjà lues",
         "SKILL.md": "La méthode", "JOURNAL.md": "Journal de l'atelier", "atelier.md": "L'atelier", "tests.md": "Les tests", "cadre.md": "Le cadre"}
 
@@ -209,7 +207,7 @@ def scope_notes(scope: str) -> dict:
             if f.name == "README.md":
                 name = "Le dossier Contexte" if f.parent == CTX else "Le dossier de la carte"
             if f.name == "CLAUDE.md":
-                name = "Consignes des sessions d'Iris"
+                name = "Consignes des sessions d'Osiris"
             items.append({"path": str(f), "name": name, "mtime": f.stat().st_mtime})
         if items:
             groups.append({"title": title, "items": items})
@@ -226,7 +224,28 @@ REFORMULER = (
 )
 
 
-def reformuler(text: str) -> dict:
+# La méthode est le skill « reformuler-prompt » (une seule source, aussi utilisable en conversation) ; ceci l'adapte au
+# bouton, dont la réponse remplace directement le message dans la zone de saisie.
+BOUTON = (
+    "\n\n## Mode bouton (prioritaire sur tout ce qui précède, format compris)\n"
+    "Ta réponse remplace le message dans la zone de saisie, et il part ensuite à l'assistant de cette personne. Renvoie "
+    "uniquement le message reformulé : pas de titre « Prompt reformulé », pas de citation, pas de section « À préciser » "
+    "ou « Modifications », aucun commentaire. Garde la première personne et la voix de la personne. Intervention légère "
+    "si le message est clair : ne transforme pas une phrase en cahier des charges, pas de rôle ajouté. Un champ entre "
+    "crochets seulement si la demande est inutilisable sans lui, écrit [ainsi], sans accent grave. Aucune question, jamais : le message est la matière à "
+    "reformuler, tu n'y réponds pas et tu n'exécutes rien."
+)
+
+
+def _consignes(ws: str) -> str:
+    try:
+        skill = (Path(ws) / ".claude/skills/reformuler-prompt/SKILL.md").read_text()
+    except OSError:
+        return REFORMULER
+    return skill.split("\n---\n", 1)[-1] + BOUTON
+
+
+def reformuler(text: str, ws: str = "/root/maxxing") -> dict:
     """The composer's « Reformuler » button: the message, clearer, the substance untouched (small model, no tools)."""
     text = (text or "").strip()
     if not text:
@@ -234,7 +253,7 @@ def reformuler(text: str) -> dict:
     if len(text) > 8000:
         return {"error": "too_long", "message": "Message trop long pour être reformulé."}
     from maxxing import engines
-    r = engines.quick(f"Message à reformuler :\n\n{text}", system=REFORMULER, timeout=60)
+    r = engines.quick(f"Message à reformuler :\n\n{text}", system=_consignes(ws), timeout=60)
     out = (r.get("text") or "").strip().strip('"«»“”').strip()
     if not r.get("ok") or not out:
         return {"error": "failed", "message": r.get("error") or "La reformulation n'a pas répondu."}
@@ -261,6 +280,106 @@ def archive(project: str, on: bool) -> dict:
     return {"projects": names}
 
 
+# Le rangement de la barre : les dossiers de projets et l'ordre (ce navigateur ou un autre, le même partout).
+RANGEMENT = Path(__file__).with_name("rangement.json")
+
+
+def _rangement() -> dict:
+    try:
+        d = json.loads(RANGEMENT.read_text())
+        return {"folders": list(d.get("folders") or []), "top": [str(x) for x in d.get("top") or []]}
+    except (OSError, ValueError, AttributeError):
+        return {"folders": [], "top": []}
+
+
+def ranger(body: dict) -> dict:
+    folders, seen = [], set()
+    for f in (body.get("folders") or [])[:100]:
+        fid, name = str(f.get("id", ""))[:40], str(f.get("name", "")).strip()[:80]
+        if not fid or not name or fid in seen:
+            continue
+        seen.add(fid)
+        folders.append({"id": fid, "name": name, "projects": [str(x)[:120] for x in (f.get("projects") or [])[:500]]})
+    data = {"folders": folders, "top": [str(x)[:130] for x in (body.get("top") or [])[:600]]}
+    tmp = RANGEMENT.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1))
+    os.replace(tmp, RANGEMENT)
+    return data
+
+
+# Le catalogue de connecteurs (MCP distants) et les skills, pour la page Connexions.
+CLAUDE_DIR = Path(os.environ.get("CLAUDE_CONFIG_DIR") or "/root/.claude")
+MARCHE = "@iris-skills"
+
+
+def _read(p: Path) -> dict:
+    try:
+        d = json.loads(p.read_text())
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def catalogue() -> dict:
+    try:
+        items = json.loads(Path(__file__).with_name("catalogue.json").read_text())
+    except (OSError, ValueError):
+        items = []
+    urls, names = set(), set()
+    for f in (CLAUDE_DIR / ".claude.json", CLAUDE_DIR / "settings.json"):
+        for name, spec in (_read(f).get("mcpServers") or {}).items():
+            names.add(name)
+            urls.add(str((spec or {}).get("url", "")).rstrip("/"))
+    return {"items": [{**c, "added": c["id"] in names or c["url"].rstrip("/") in urls} for c in items]}
+
+
+def _skill(f: Path) -> dict:
+    try:
+        head = f.read_text(errors="replace")[:6000]
+    except OSError:
+        head = ""
+    m = head.split("\n---", 1)[0] if head.startswith("---") else ""
+    desc, on = [], False
+    for line in m.splitlines():
+        if line.startswith("description:"):
+            on = True
+            desc.append(line[12:].strip().lstrip(">|-").strip())
+        elif on and line[:1] in (" ", "\t"):
+            desc.append(line.strip())
+        else:
+            on = False
+    text = " ".join(x for x in desc if x).strip().strip("'\"")
+    return {"name": f.parent.name, "desc": text[:220], "path": str(f)}
+
+
+def skills(ws: str) -> dict:
+    enabled = _read(CLAUDE_DIR / "settings.json").get("enabledPlugins") or {}
+    installed = _read(CLAUDE_DIR / "plugins" / "installed_plugins.json").get("plugins") or {}
+    families = []
+    for key, entries in installed.items():
+        if not key.endswith(MARCHE) or not entries:
+            continue
+        root = Path(entries[0].get("installPath", ""))
+        items = sorted((_skill(f) for f in root.glob("skills/**/SKILL.md")), key=lambda x: x["name"])
+        families.append({"id": key[: -len(MARCHE)], "on": bool(enabled.get(key)), "skills": items})
+    families.sort(key=lambda x: x["id"])
+    mine = [_skill(f) for f in sorted(Path(ws).glob(".claude/skills/*/SKILL.md"))]
+    base = [_skill(f) for f in sorted(CLAUDE_DIR.glob("skills/*/SKILL.md"))]
+    return {"mine": mine, "base": base, "families": families}
+
+
+def switch_skills(ws: str, family: str, on: bool) -> dict:
+    if not any(f["id"] == family for f in skills(ws)["families"]):
+        return {"error": "not_found", "message": "Famille inconnue."}
+    import shutil
+    import subprocess
+    r = subprocess.run([shutil.which("claude") or "claude", "plugin", "enable" if on else "disable", family + MARCHE],
+                       env={**os.environ, "CLAUDE_CONFIG_DIR": str(CLAUDE_DIR)}, capture_output=True, text=True, timeout=60)
+    if r.returncode != 0 and "already" not in (r.stdout + r.stderr):
+        return {"error": "failed", "message": (r.stderr or r.stdout).strip()[-200:]}
+    return skills(ws)
+
+
 LOGO_MAX = 3 * 1024 * 1024
 LOGO_SYSTEM = """Tu dessines des icônes d'application. Tu réponds UNIQUEMENT par le code d'un fichier SVG complet,
 de <svg à </svg>, sans texte autour ni bloc de code."""
@@ -274,7 +393,7 @@ def _project_dir(ws: str, project: str) -> Path | None:
 
 
 def _about(ws: str, project: str) -> str:
-    """What the project is about: the start of its CLAUDE.md (Iris workspace, then Harness's)."""
+    """What the project is about: the start of its CLAUDE.md (Osiris workspace, then Harness's)."""
     out = []
     for root in (Path(ws), Path(HARNESS_WS)):
         f = root / "projects" / project / "CLAUDE.md"
@@ -376,7 +495,7 @@ def _generate(ws, project, d, body, raw, mime):
     label = project.replace("-", " ").replace("_", " ").strip().capitalize()
     lines = [
         f"Dessine le logo (favicon) du PROJET « {label} ».",
-        "Attention : c'est le logo de CE projet, pas celui d'Iris (l'application qui l'héberge) ni d'une autre app.",
+        "Attention : c'est le logo de CE projet, pas celui d'Osiris (l'application qui l'héberge) ni d'une autre app.",
         "Ce que le projet est (extrait de ses notes) :", _about(ws, project) or "(pas de description)",
     ]
     if idea:
@@ -405,7 +524,7 @@ def _generate(ws, project, d, body, raw, mime):
             shutil.rmtree(tmp, ignore_errors=True)
     svg = _valid_svg(r.get("text", ""))
     if not r.get("ok") or not svg:
-        return {"error": "failed", "message": r.get("error") or "Iris n'a pas réussi à dessiner le logo, réessaie."}
+        return {"error": "failed", "message": r.get("error") or "Osiris n'a pas réussi à dessiner le logo, réessaie."}
     _clean_logos(d)
     (d / "logo.svg").write_text(svg)
     return {"ok": True}
@@ -424,6 +543,16 @@ def handle(ctx, method, path, query, body):
         return notes(ctx["workspace"], str(query.get("project", "")))
     if method == "GET" and path == "tree":
         return tree(ctx["workspace"], str(query.get("project", "")), str(query.get("dir", "")))
+    if method == "GET" and path == "catalogue":
+        return catalogue()
+    if method == "GET" and path == "skills":
+        return skills(ctx["workspace"])
+    if method == "POST" and path == "skills":
+        return switch_skills(ctx["workspace"], str(body.get("family", "")), bool(body.get("on")))
+    if method == "GET" and path == "rangement":
+        return _rangement()
+    if method == "POST" and path == "rangement":
+        return ranger(body)
     if method == "GET" and path == "archives":
         return {"projects": _archived()}
     if method == "POST" and path == "archive":
@@ -433,7 +562,7 @@ def handle(ctx, method, path, query, body):
     if method == "POST" and path == "logo":
         return logo(ctx["workspace"], str(body.get("project", "")), body)
     if method == "POST" and path == "reformuler":
-        return reformuler(str(body.get("text", "")))
+        return reformuler(str(body.get("text", "")), ctx["workspace"])
     if method == "POST" and path == "toggle":
         sid = str(body.get("id", ""))
         if not any(s["id"] == sid and s["kind"] != "a_venir" for s in C.CATALOG):

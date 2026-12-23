@@ -308,6 +308,11 @@ export function McpSection() {
             <Button size="sm" variant="outline" onClick={() => check.mutate()} disabled={checking || !servers.length}>
               <RefreshCw className={checking ? 'animate-spin' : undefined} /> {checking ? t('mcp.checking') : t('mcp.check')}
             </Button>
+            <Button size="sm" variant="outline" asChild>
+              <Link to="/x/connexions?tab=catalogue">
+                <Plug /> Catalogue
+              </Link>
+            </Button>
             <Button size="sm" onClick={() => setAdding(true)}>
               <Plus /> {t('mcp.add')}
             </Button>

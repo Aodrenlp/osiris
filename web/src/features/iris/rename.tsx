@@ -4,6 +4,7 @@
 // A project or a topic is a folder: its name becomes a slug ("Course à pied" -> course-a-pied, shown "Course a pied");
 // the server moves the folder and remaps its conversations (refused while one of them is running). A conversation's
 // title is free text.
+import { renameInLayout } from './rangement'
 import * as React from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { usePatchProject, usePatchSession, usePatchTopic } from '@/lib/queries'
@@ -96,6 +97,7 @@ function RenameDialog({ t, onClose }: { t: RenameTarget; onClose: () => void }) 
       else {
         await patchProject.mutateAsync({ project: t.project, name: value })
         keepUnfolded(t.project, value)
+        void renameInLayout(t.project, value).catch(() => undefined)
         const here = `/p/${encodeURIComponent(t.project)}`
         if (pathname === here) navigate(`/p/${encodeURIComponent(value)}${search}`, { replace: true })
       }

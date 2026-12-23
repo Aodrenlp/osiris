@@ -103,7 +103,7 @@ export type Topic = {
   /** Agents of the topic (Settings -> Features -> agents_page), without their status fields. */
   agents?: Agent[]
 }
-export type Project = { name: string; path: string; description: string; /** "" when none. */ emoji: string; /** Sidebar color, "hue/chroma" in OKLCH ("" when none). */ color: string; topics: Topic[]; session_count: number; /** Iris: "<abs path of logo.svg/png>?v=<mtime>", "" when none */ logo?: string }
+export type Project = { name: string; path: string; description: string; /** "" when none. */ emoji: string; /** Sidebar color, "hue/chroma" in OKLCH ("" when none). */ color: string; topics: Topic[]; session_count: number; /** Osiris: "<abs path of logo.svg/png>?v=<mtime>", "" when none */ logo?: string }
 export type WorkspaceTree = { root: string; projects: Project[] }
 
 /* ---------------------------------------------------------------- Agents (Settings -> Features -> agents_page) */
@@ -1166,7 +1166,7 @@ export type MemoryReviewItem = {
 }
 export type MemoryReview = { mode: 'auto' | 'ask' | 'off'; items: MemoryReviewItem[] }
 export type MemoryInfo = { max_lines: number; max_bytes?: number; files: MemoryFile[] }
-export type TokenCounts = { input: number; output: number; cache_read: number; cache_write: number; total: number; cost_usd: number; turns: number; sessions: number }
+export type TokenCounts = { input: number; output: number; cache_read: number; cache_write: number; total: number; cost_usd: number; turns: number; sessions: number; co2_g?: number }
 export type TokenStats = {
   facets?: Record<string, string[]>
   models?: (TokenCounts & { model: string })[]

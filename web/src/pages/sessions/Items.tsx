@@ -3,7 +3,7 @@
 import { METHOD, fmtEuros, fmtGrams, footprint } from '@/features/eco/estimate'
 import * as React from 'react'
 import { authServer as authServerOf, legacyKind } from '@/engines'
-import { AlertTriangle, Brain, Leaf, FolderSearch, Check, ChevronRight, CircleAlert, Copy, FileText, FileX2, GripVertical, History, Info, MessageSquarePlus, Mic, MicOff, Paperclip, Pause, Pencil, Play, ScrollText, Trash2, X } from 'lucide-react'
+import { AlertTriangle, Brain, Leaf, Sparkles, Check, ChevronRight, CircleAlert, Copy, FileText, FileX2, GripVertical, History, Info, MessageSquarePlus, Mic, MicOff, Paperclip, Pause, Pencil, Play, ScrollText, Trash2, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useT, useLang, withGroups } from '@/i18n'
 import { fmtDate } from '@/lib/format'
@@ -26,7 +26,7 @@ import { useRevert } from '@/features/code/useRevert'
 import { SendToDialog, SendToSub, type SendTarget } from '@/features/team/SendTo'
 import { gripRef } from './contentDrag'
 import { ListenItem } from '@/features/voice/listen'
-import { toolKind, toolLabel } from './toolLabel'
+import { toolLabel } from './toolLabel'
 import { McpAuthButton } from '@/features/mcp/AuthButton'
 import { artifactPaths, audioPaths, claudeArtifactFile, claudeArtifactLink, baseName, diffStats, FILE_HREF, fileHrefPath, fmtMs, fmtTokens, isAudio, isImage, isVideo, kindOf, lineDiff, linkifyMarkdown, mediaPaths, modelLabel, noteOf, scopeOf, quotedFile, QUOTE_BAR, relPath, relPaths, splitQuotes, toolIcon, toolName, type DiffLine } from './util'
 
@@ -743,11 +743,11 @@ function MaskedLines() {
   )
 }
 
-function Thinking({ text }: { text: string }) {
+function Thinking({ text, bare }: { text: string; bare?: boolean }) {
   const t = useT()
   const [open, setOpen] = React.useState(false)
   return (
-    <div className="min-w-0">
+    <div className={cn('min-w-0', bare && 'px-2.5')}>
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="relative inline-flex items-center gap-1.5 rounded-md py-0.5 pr-1.5 text-xs text-muted-foreground hover:text-foreground pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:-inset-y-2.5 pointer-coarse:before:content-['']">
         <Brain className="size-3.5" /> {t('sessions.thinking')}
         <ChevronRight className={cn('size-3 transition-transform', open && 'rotate-90')} />
@@ -765,7 +765,7 @@ function Thinking({ text }: { text: string }) {
 const OUT_PREVIEW = 1600
 const FILE_KINDS = new Set<ToolKind>(['read', 'write', 'edit'])
 
-/** Tool cards the user opened (by call id), outside the card: a 3rd read in a row turns the row into a ToolGroup and
+/** Tool cards the user opened (by call id), outside the card: the trace around a card
  *  mounts its cards again - the open one, and the group around it, open again. */
 const openCards = new Set<string>()
 const OPEN_CARDS_MAX = 200
@@ -782,7 +782,7 @@ function useCardOpen(id: string): [boolean, React.Dispatch<React.SetStateAction<
   return [open, setOpen]
 }
 
-function ToolCard({ item, live }: { item: Extract<Item, { kind: 'tool' }>; live: boolean }) {
+function ToolCard({ item, live, bare }: { item: Extract<Item, { kind: 'tool' }>; live: boolean; bare?: boolean }) {
   const t = useT()
   const { use, result } = item
   const [open, setOpen] = useCardOpen(use.id)
@@ -814,17 +814,17 @@ function ToolCard({ item, live }: { item: Extract<Item, { kind: 'tool' }>; live:
   const label = toolLabel(use.name, kind, input, t, (p) => relPath(p, bases))
   const detail = label.title && label.detail ? (file && FILE_KINDS.has(kind) ? label.detail : relPaths(label.detail, bases)) : ''
   return (
-    <div ref={root} className={cn('min-w-0 overflow-hidden rounded-lg border bg-card text-[13px]', err && 'border-destructive/40')}>
+    <div ref={root} className={cn('min-w-0 overflow-hidden rounded-lg text-[13px]', bare ? open && 'border bg-card' : 'border bg-card', err && !bare && 'border-destructive/40')}>
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="flex h-8 w-full min-w-0 items-center gap-2 px-2.5 text-left hover:bg-muted focus-visible:bg-accent focus-visible:outline-none max-md:h-10"
+        className={cn('group/step flex w-full min-w-0 items-center gap-2 px-2.5 text-left focus-visible:bg-accent focus-visible:outline-none max-md:h-10', bare ? 'h-7 rounded-md text-muted-foreground hover:text-foreground' : 'h-8 hover:bg-muted')}
       >
         <Icon className={cn('size-3.5 shrink-0', err ? 'text-destructive' : 'text-muted-foreground')} />
         {label.title ? (
           <>
-            <span className="max-w-[75%] shrink-0 truncate font-medium">
+            <span className={cn('truncate', bare ? 'min-w-0' : 'max-w-[75%] shrink-0 font-medium')}>
               <Sensitive length={14}>{label.title}</Sensitive>
             </span>
             {label.danger && (
@@ -833,14 +833,14 @@ function ToolCard({ item, live }: { item: Extract<Item, { kind: 'tool' }>; live:
               </span>
             )}
             <span className="min-w-0 flex-1 truncate font-mono text-[12px] text-muted-foreground/80">
-              <Sensitive length={14}>{detail}</Sensitive>
+              <Sensitive length={14}>{bare ? '' : detail}</Sensitive>
             </span>
           </>
         ) : (
           <>
-            <span className="shrink-0 font-medium">{name}</span>
+            <span className={cn('shrink-0', !bare && 'font-medium')}>{name}</span>
             <span className="min-w-0 flex-1 truncate font-mono text-[12px] text-muted-foreground">
-              <Sensitive length={14}>{summary}</Sensitive>
+              <Sensitive length={14}>{bare ? '' : summary}</Sensitive>
             </span>
           </>
         )}
@@ -851,9 +851,9 @@ function ToolCard({ item, live }: { item: Extract<Item, { kind: 'tool' }>; live:
         )}
         {task && status && <TaskElapsed task={task} status={status} />}
         <span className="flex size-4 shrink-0 items-center justify-center">
-          {status ? <TaskStatusIcon status={status} /> : pendingNow ? <Spinner className="size-3.5" /> : err ? <CircleAlert className="size-3.5 text-destructive" /> : result ? <Check className="size-3.5 text-success" /> : <X className="size-3.5 text-muted-foreground" />}
+          {status ? <TaskStatusIcon status={status} /> : pendingNow ? <Spinner className="size-3.5" /> : err ? <CircleAlert className="size-3.5 text-destructive" /> : result ? (bare ? null : <Check className="size-3.5 text-success" />) : <X className="size-3.5 text-muted-foreground" />}
         </span>
-        <ChevronRight className={cn('size-3.5 shrink-0 text-muted-foreground transition-transform', open && 'rotate-90')} />
+        <ChevronRight className={cn('size-3.5 shrink-0 text-muted-foreground transition-[transform,opacity]', open && 'rotate-90', bare && !open && 'opacity-0 group-hover/step:opacity-70 pointer-coarse:opacity-70')} />
       </button>
       {authServer && <McpAuthButton server={authServer} folder={sessionPath} />}
       {open && (
@@ -873,51 +873,42 @@ function ToolCard({ item, live }: { item: Extract<Item, { kind: 'tool' }>; live:
   )
 }
 
-/** Read-only calls in a row (reads, searches, listings) worth one line: at least GROUP_MIN of them, none running a
- *  sub-agent or a background command. */
-export const GROUP_MIN = 3
-export function groupable(it: Item): boolean {
-  if (it.kind !== 'tool' || isShownTask(it.task)) return false
-  const input = (it.use.input && typeof it.use.input === 'object' ? it.use.input : {}) as Record<string, unknown>
-  return toolKind(it.use.name, kindOf(it.use), input) !== 'other'
+/** What folds into the trace: the thinking and the tool calls. Stays in full view: a sub-agent or a background
+ *  command, an artifact, a call asking the user to sign in to a service. */
+export function traceable(it: Item): boolean {
+  if (it.kind === 'thinking') return true
+  return it.kind === 'tool' && !isShownTask(it.task) && it.use.name !== 'Artifact' && !authServerOf(it.use)
 }
 
-/** "Explored 4 files · 2 searches": the read-only calls of a row as one line, their cards inside. */
-export function ToolGroup({ items, live }: { items: Extract<Item, { kind: 'tool' }>[]; live: boolean[] }) {
-  const t = useT()
-  const [open, setOpen] = React.useState(() => items.some((it) => openCards.has(it.use.id)))
-  const n = { read: 0, search: 0, list: 0, look: 0 }
-  let pending = false
-  let failed = false
-  items.forEach((it, i) => {
-    const input = (it.use.input && typeof it.use.input === 'object' ? it.use.input : {}) as Record<string, unknown>
-    const k = toolKind(it.use.name, kindOf(it.use), input)
-    if (k !== 'other') n[k]++
-    if (live[i]) pending = true
-    if (it.result?.is_error) failed = true
-  })
-  const parts = [n.read && t('tl.group.files', { count: n.read }), n.search && t('tl.group.searches', { count: n.search }), n.list && t('tl.group.lists', { count: n.list }), n.look && t('tl.group.looks', { count: n.look })].filter(Boolean)
+/** Iris: everything Claude did between two things it says, as one quiet line (« A réfléchi · 6 étapes »). Opened:
+ *  the steps in plain words; a step opened: the call itself and what came back. */
+export function Trace({ items, live, active }: { items: Item[]; live: boolean[]; /** the turn is still going and nothing came after */ active: boolean }) {
+  const id = `trace:${items[0].key}`
+  const [open, setOpen] = useCardOpen(id)
+  const tools = items.flatMap((it) => (it.kind === 'tool' ? [it] : []))
+  const failed = tools.filter((it) => it.result?.is_error).length
+  const pending = active || live.some(Boolean)
+  const count = tools.length ? `${tools.length} étape${tools.length > 1 ? 's' : ''}` : ''
   return (
-    <div className="min-w-0 overflow-hidden rounded-lg border bg-card text-[13px]">
+    <div className="min-w-0" data-iris-trace>
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="flex h-8 w-full min-w-0 items-center gap-2 px-2.5 text-left hover:bg-muted focus-visible:bg-accent focus-visible:outline-none max-md:h-10"
+        className="inline-flex h-7 max-w-full min-w-0 items-center gap-2 rounded-md pr-2 text-left text-[13px] text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring max-md:h-10"
       >
-        <FolderSearch className="size-3.5 shrink-0 text-muted-foreground" />
-        <span className="shrink-0 font-medium">{pending ? t('tl.group.exploring') : t('tl.group.explored')}</span>
-        <span className="min-w-0 flex-1 truncate text-[12px] text-muted-foreground">{parts.join(' · ')}</span>
         <span className="flex size-4 shrink-0 items-center justify-center">
-          {pending ? <Spinner className="size-3.5" /> : failed ? <CircleAlert className="size-3.5 text-muted-foreground" /> : <Check className="size-3.5 text-success" />}
+          <Sparkles className="size-3.5" />
         </span>
-        <ChevronRight className={cn('size-3.5 shrink-0 text-muted-foreground transition-transform', open && 'rotate-90')} />
+        <span className="shrink-0">{pending ? 'Réfléchit…' : 'A réfléchi'}</span>
+        <span className="min-w-0 truncate text-muted-foreground/70">
+          <Sensitive length={14}>{[count, !pending && failed ? `${failed} sans succès` : ''].filter(Boolean).join(' · ')}</Sensitive>
+        </span>
+        <ChevronRight className={cn('size-3.5 shrink-0 transition-transform', open && 'rotate-90')} />
       </button>
       {open && (
-        <div className="grid gap-1.5 border-t bg-sunken p-1.5">
-          {items.map((it, i) => (
-            <ToolCard key={it.key} item={it} live={live[i]} />
-          ))}
+        <div className="mt-0.5 ml-2 grid min-w-0 gap-px border-l pl-1.5">
+          {items.map((it, i) => (it.kind === 'tool' ? <ToolCard key={it.key} item={it} live={live[i]} bare /> : it.kind === 'thinking' ? <Thinking key={it.key} text={it.ev.text} bare /> : null))}
         </div>
       )}
     </div>

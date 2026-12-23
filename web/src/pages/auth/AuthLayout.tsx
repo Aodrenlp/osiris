@@ -52,7 +52,7 @@ export function AuthLayout({ title, subtitle, children, footer }: { title: strin
       <main className="relative flex flex-1 items-start justify-center pt-[6vh] md:items-center md:pt-0">
         <div className="w-full max-w-[400px] animate-in">
           <div className="mb-6 flex flex-col items-center gap-4 text-center">
-            <LogoMark className="size-24 rounded-[22%] shadow-sm ring-1 ring-black/5" boot />
+            <LogoMark className="size-24 rounded-[22%] bg-card p-2.5 shadow-sm ring-1 ring-black/5" boot />
             {branded && <ProductName />}
             <div className="grid gap-1.5">
               <h1 className="iris-display text-[34px] leading-none">{title}</h1>

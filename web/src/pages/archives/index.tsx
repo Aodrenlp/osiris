@@ -1,12 +1,12 @@
 // Iris: Archives - what was put away without being deleted: the archived projects (a list kept by the extension
-// connexions, GET /api/ext/connexions/archives) and the archived discussions (sessions of projects/general with
+// connexions, GET /api/ext/connexions/archives) and the archived conversations of Général (sessions of projects/general with
 // `archived`). Each can come back (Restaurer) or go to the Trash (Supprimer, still restorable from Settings -> Corbeille).
 import { useNavigate } from 'react-router'
 import { Archive, ArchiveRestore, MessageCircle, Trash2 } from 'lucide-react'
 import { useDeleteProject, useDeleteSession, usePatchSession, useSessions, useWorkspace } from '@/lib/queries'
 import { confirm, toast } from '@/components/ui'
 import { useDocumentTitle } from '@/components/shell/Page'
-import { DISCUSSIONS, ProjectIcon, projectLabel, useArchiveProject, useArchivedProjects } from '@/components/shell/IrisSidebar'
+import { GENERAL, ProjectIcon, projectLabel, useArchiveProject, useArchivedProjects } from '@/components/shell/IrisSidebar'
 import type { Session } from '@/lib/types'
 
 const day = (sec: number) => new Date(sec * 1000).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
@@ -24,7 +24,7 @@ export default function ArchivesPage() {
   const delSession = useDeleteSession()
   const projects = (ws?.projects || []).filter((p) => names.includes(p.name))
   const discussions = (all || [])
-    .filter((s: Session) => s.archived && (s.path === `projects/${DISCUSSIONS}` || s.path.startsWith(`projects/${DISCUSSIONS}/`)))
+    .filter((s: Session) => s.archived && (s.path === `projects/${GENERAL}` || s.path.startsWith(`projects/${GENERAL}/`)))
     .sort((a, b) => b.updated - a.updated)
 
   const restoreProject = (name: string) =>
@@ -75,7 +75,7 @@ export default function ArchivesPage() {
 
         {discussions.length > 0 && (
           <section>
-            <h2 className="px-2 pb-1 text-xs font-medium text-muted-foreground">Discussions</h2>
+            <h2 className="px-2 pb-1 text-xs font-medium text-muted-foreground">Conversations de Général</h2>
             {discussions.map((s) => (
               <div key={s.id} data-archived-session={s.id} className="group flex items-center gap-2.5 rounded-lg px-2 py-1.5 hover:bg-accent/60">
                 <MessageCircle className="size-[18px] shrink-0 text-muted-foreground" strokeWidth={1.7} />

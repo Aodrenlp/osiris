@@ -257,7 +257,7 @@ function Taches({ project, tasks, onOpenSession }: { project: Project; tasks: { 
       const s = await createSession.mutateAsync({ path: homePath(project), title: t.title.slice(0, 60), message })
       await api.post(`/api/tasks/${encodeURIComponent(t.id)}/session`, { session: s.id }).catch(() => undefined)
       patch.mutate({ id: t.id, status: 'doing', labels: [...without(t, 'propose'), 'iris'] })
-      toast.success('Iris s\'en occupe.')
+      toast.success('Osiris s\'en occupe.')
     } catch (e) {
       toast.error(e instanceof Error ? e.message : String(e))
     }
@@ -270,7 +270,7 @@ function Taches({ project, tasks, onOpenSession }: { project: Project; tasks: { 
     ].join('\n')
     try {
       await createSession.mutateAsync({ path: homePath(project), title: `Propositions · ${projectLabel(project.name)}`, message })
-      toast.success('Iris réfléchit à la suite : ses propositions arrivent ici.')
+      toast.success('Osiris réfléchit à la suite : ses propositions arrivent ici.')
     } catch (e) {
       toast.error(e instanceof Error ? e.message : String(e))
     }
@@ -291,7 +291,7 @@ function Taches({ project, tasks, onOpenSession }: { project: Project; tasks: { 
     try {
       const s = await createSession.mutateAsync({ path: homePath(project), title: `Préciser · ${t.title.slice(0, 50)}`, message })
       await api.post(`/api/tasks/${encodeURIComponent(t.id)}/session`, { session: s.id }).catch(() => undefined)
-      toast.success('Iris précise la tâche : elle se mettra à jour ici.')
+      toast.success('Osiris précise la tâche : elle se mettra à jour ici.')
     } catch (e) {
       toast.error(e instanceof Error ? e.message : String(e))
     }
@@ -377,14 +377,14 @@ function Taches({ project, tasks, onOpenSession }: { project: Project; tasks: { 
             className="min-w-0 flex-1 bg-transparent text-[14px] text-foreground outline-none placeholder:text-muted-foreground"
           />
         </div>
-        {section(null, [...doing, ...todo], (t) => row(t, btn('Confier à Iris', () => handOver(t), false, <Sparkles className="size-3" />)))}
-        {section('Iris y travaille', working, (t) => row(t, null), 'var(--primary)')}
+        {section(null, [...doing, ...todo], (t) => row(t, btn('Confier à Osiris', () => handOver(t), false, <Sparkles className="size-3" />)))}
+        {section('Osiris y travaille', working, (t) => row(t, null), 'var(--primary)')}
         {section('À valider', toValidate, (t) => row(t, btn('Valider', () => validate(t), true, <Check className="size-3" />)), 'var(--iris-green)')}
-        {section('Iris propose', proposed, (t) => row(t, <>{btn('Écarter', () => del.mutate(t.id), false, <X className="size-3" />)}{btn('Garder', () => accept(t), true)}</>), 'oklch(0.62 0.13 70)')}
+        {section('Osiris propose', proposed, (t) => row(t, <>{btn('Écarter', () => del.mutate(t.id), false, <X className="size-3" />)}{btn('Garder', () => accept(t), true)}</>), 'oklch(0.62 0.13 70)')}
         {empty && <p className="px-2 py-10 text-center text-[13px] text-muted-foreground">Rien à faire pour l'instant.</p>}
         <div className="mt-8 flex items-center gap-4 px-2 text-[12.5px]">
           <button type="button" onClick={askIdeas} className="flex items-center gap-1.5 font-medium text-primary hover:opacity-80">
-            <Sparkles className="size-3.5" /> Demander des idées à Iris
+            <Sparkles className="size-3.5" /> Demander des idées à Osiris
           </button>
           <span className="flex-1" />
           {done.length > 0 && (
@@ -642,7 +642,7 @@ function TaskCard({
         </div>
         <div className={line}>
           <UserIcon className={icon} />
-          <span>{iris ? 'Iris' : 'Moi'}</span>
+          <span>{iris ? 'Osiris' : 'Moi'}</span>
         </div>
         <div className={line}>
           <ProjectIcon p={project} size={14} />
@@ -658,7 +658,7 @@ function TaskCard({
         {actions ??
           (!iris && t.status !== 'done' && (
             <button type="button" onClick={onHandOver} className="flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium text-muted-foreground hover:bg-accent hover:text-foreground">
-              <Play className="size-3" /> Confier à Iris
+              <Play className="size-3" /> Confier à Osiris
             </button>
           ))}
         <span className="flex-1" />

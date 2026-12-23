@@ -125,7 +125,7 @@ def create_app() -> FastAPI:
                 except Exception:
                     log.exception("shutdown of %s failed", m.__name__)
 
-    app = FastAPI(title="Iris", version=__version__, lifespan=lifespan,
+    app = FastAPI(title="Osiris", version=__version__, lifespan=lifespan,
                   docs_url=None, redoc_url=None, openapi_url=None)
 
     @app.exception_handler(HTTPException)

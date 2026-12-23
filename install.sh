@@ -23,7 +23,7 @@
 #  Unattended: answer with variables and ASSUME_YES=1, e.g.
 #    curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/Aodrenlp/iris-harnais/main/install.sh | ACCESS=domain DOMAIN=ui.example.com ASSUME_YES=1 bash
 #  Variables (default):
-#    REPO (Aodrenlp/iris-harnais)  BRANCH (main)  GH_TOKEN (private fork or mirror only)  INSTALL_DIR (/opt/claude-maxxing)
+#    REPO (Aodrenlp/iris-harnais)  BRANCH (stable)  GH_TOKEN (private fork or mirror only)  INSTALL_DIR (/opt/claude-maxxing)
 #    WORKSPACE (/root/maxxing)  STATE_DIR (/var/lib/claude-maxxing)  PORT (8787)
 #    ACCESS (domain|tailscale|local)  DOMAIN  ASSUME_YES (0)
 #    TIMEZONE (system zone - also chosen later in the web onboarding, which switches the system clock)
@@ -78,7 +78,6 @@ unset BASH_ENV ENV CDPATH PYTHONPATH PYTHONHOME PYTHONSTARTUP LD_PRELOAD LD_LIBR
   GIT_CONFIG_PARAMETERS GIT_CONFIG_COUNT 2>/dev/null || true
 
 REPO="${REPO:-Aodrenlp/iris-harnais}"
-BRANCH="${BRANCH:-main}"
 # every install follows `stable` (published versions)
 BRANCH="${BRANCH:-main}"
 GH_TOKEN="${GH_TOKEN:-}"

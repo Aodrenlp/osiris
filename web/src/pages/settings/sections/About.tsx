@@ -20,7 +20,7 @@ export function AboutSection() {
   const save = useSaveSettings()
   return (
     <SectionStack>
-      <SettingsCard title="Iris" description={t('about.desc')}>
+      <SettingsCard title="Osiris" description={t('about.desc')}>
         <div className="grid gap-4">
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             {v ? <span className="text-sm font-medium tabular-nums">{t('about.version', { version: v.version })}</span> : <Skeleton className="h-5 w-32" />}

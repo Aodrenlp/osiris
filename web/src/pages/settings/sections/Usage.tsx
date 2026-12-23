@@ -8,6 +8,7 @@ import { useMut } from '@/lib/queries/util'
 import type { Balance, SubscriptionPlan, TokenCounts, TokenStats, UsageWindow } from '@/lib/types'
 import { fmtCredit, fmtDate, fmtNumber } from '@/lib/format'
 import { cn } from '@/lib/utils'
+import { METHOD, EUR_PER_USD, fmtGrams } from '@/features/eco/estimate'
 import { useLang, useT } from '@/i18n'
 import { Button, EmptyState, Input, ProgressBar, Segmented, Select, Sensitive, Skeleton, Switch } from '@/components/ui'
 import { Callout, SettingRow } from '@/features/common'
@@ -18,7 +19,8 @@ import { useWorkspaceTime } from '@/lib/useWorkspaceTime'
 
 type Group = 'models' | 'projects' | 'topics' | 'agents' | 'sessions'
 const GROUP_KEY = { models: 'stats.filter.model', projects: 'stats.byProject', topics: 'stats.byTopic', agents: 'stats.byAgent', sessions: 'stats.bySession' } as const
-const cost = (v: number) => `$${v.toFixed(v < 10 ? 2 : 0)}`
+// Iris: the value at the public price, in euros as under each answer
+const cost = (v: number) => `${(v * EUR_PER_USD).toLocaleString('fr-FR', { maximumFractionDigits: v < 10 ? 2 : 0 })} €`
 
 
 function QuotaRow({ label, w }: { label: string; w: UsageWindow | null }) {
@@ -554,6 +556,12 @@ function TokensCard() {
         <div className={cn('grid gap-5 transition-opacity duration-300', q.isPlaceholderData && 'opacity-60')}>
 
           {local && <Callout tone="info">{t('stats.localHint')}</Callout>}
+          {/* Iris: the footprint and value over the period chosen above (« all »: since the start) */}
+          {!local && (
+            <div className="grid" data-testid="usage-footprint" title={METHOD}>
+              <Tile label="Empreinte CO₂" num={data.totals.co2_g ?? 0} fmt={(v) => `≈ ${fmtGrams(v)}`} hint={`estimation · ≈ ${cost(data.totals.cost_usd)} au tarif public`} />
+            </div>
+          )}
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" data-testid="usage-billing">
             <Tile label={t('stats.total')} num={data.totals.total} fmt={(v) => n(Math.round(v))} hint={t('stats.turns', { count: data.totals.turns })} />
             <Tile label={t('stats.inOut')} value={`${n(data.totals.input)} / ${n(data.totals.output)}`} />
@@ -591,7 +599,7 @@ function TokensCard() {
               <h4 className="text-[13px] font-medium">{t('stats.byEngine')}</h4>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {data.engines.map((e) => (
-                  <Tile key={e.engine} label={e.label} value={n(e.total)} hint={t('stats.engineHint', { cost: `$${e.cost_usd.toFixed(2)}`, count: e.sessions })} />
+                  <Tile key={e.engine} label={e.label} value={n(e.total)} hint={t('stats.engineHint', { cost: cost(e.cost_usd), count: e.sessions })} />
                 ))}
               </div>
             </div>
@@ -631,7 +639,8 @@ function TokensCard() {
                 <thead>
                   <tr className="text-left text-xs text-muted-foreground">
                     <th className="w-2/5 px-2 py-1.5 font-medium">{t(GROUP_KEY[group])}</th>
-                    <th className="px-2 py-1.5 text-right font-medium">{t('stats.total')}</th>
+                    <th className="px-2 py-1.5 text-right font-medium">CO₂</th>
+                    <th className="px-2 py-1.5 text-right font-medium max-sm:hidden">{t('stats.total')}</th>
                     <th className="px-2 py-1.5 text-right font-medium">{t('stats.costCol')}</th>
                     <th className="px-2 py-1.5 text-right font-medium max-sm:hidden">{t('stats.inOut')}</th>
                     <th className="px-2 py-1.5 text-right font-medium max-md:hidden">{t('stats.cache')}</th>
@@ -641,7 +650,7 @@ function TokensCard() {
                 <tbody className="divide-y">
                   {data.totals.sessions === 0 && (
                     <tr>
-                      <td colSpan={6} className="px-2 py-6 text-center text-sm text-muted-foreground">
+                      <td colSpan={7} className="px-2 py-6 text-center text-sm text-muted-foreground">
                         {t('stats.period.none')}
                       </td>
                     </tr>
@@ -666,7 +675,8 @@ function TokensCard() {
                               <span className="h-1 rounded-full bg-primary/70" style={{ width: `${Math.max(2, share * 100)}%` }} aria-hidden />
                             </div>
                           </td>
-                          <td className="px-2 py-1.5 text-right font-medium tabular-nums">{n(r.c.total)}</td>
+                          <td className="px-2 py-1.5 text-right font-medium whitespace-nowrap tabular-nums">{fmtGrams(r.c.co2_g ?? 0)}</td>
+                          <td className="px-2 py-1.5 text-right text-muted-foreground tabular-nums max-sm:hidden">{n(r.c.total)}</td>
                           <td className="px-2 py-1.5 text-right text-muted-foreground tabular-nums">
                             <Sensitive length={4}>{cost(r.c.cost_usd)}</Sensitive>
                           </td>

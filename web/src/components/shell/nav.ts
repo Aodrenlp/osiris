@@ -1,5 +1,5 @@
 // Primary navigation — single source for the sidebar, the mobile tab bar, the palette and shortcuts.
-import { Brain, Building2, Bot, Boxes, FolderOpen, GitBranch, LayoutDashboard, ListChecks, ListTodo, Mail, MessagesSquare, Network, Settings, UsersRound, type LucideIcon } from 'lucide-react'
+import { Building2, Bot, Boxes, FolderOpen, GitBranch, LayoutDashboard, ListChecks, ListTodo, Mail, MessagesSquare, Network, Settings, UsersRound, type LucideIcon } from 'lucide-react'
 import { JarvisIcon } from './JarvisIcon'
 import type { TKey } from '@/i18n'
 import * as React from 'react'
@@ -195,9 +195,7 @@ export function useAllApps(): IrisApp[] {
 
 /** Iris: the Board's row (the page of the extension `board`, the evolution of Tasks). */
 const BOARD: NavItem = { to: '/x/board', label: 'nav.board', icon: ListTodo, key: 'o', group: 'main' }
-/** Iris: the Context's row (the page of the extension `contexte`: sources, what Iris knows, work in progress). */
-const CONTEXTE: NavItem = { to: '/x/contexte', label: 'nav.contexte', icon: Brain, key: 'c', group: 'main' }
-const IRIS_VIEWS = [{ id: 'board', item: BOARD }, { id: 'contexte', item: CONTEXTE }]
+const IRIS_VIEWS = [{ id: 'board', item: BOARD }]
 
 /** The sidebar entries that carry a counter badge, in the order of Settings -> Features -> Badges. */
 export const BADGE_PAGES = ['/', '/sessions', '/team', '/agents'] as const

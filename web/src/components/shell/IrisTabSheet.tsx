@@ -11,7 +11,7 @@ const IrisTouchMenu = React.lazy(() => import('./IrisSidebar').then((m) => ({ de
 const IrisTouchAgents = React.lazy(() => import('./IrisTouchAgents').then((m) => ({ default: m.IrisTouchAgents })))
 
 type Kind = 'projects' | 'agents' | 'menu'
-const NAMES: Record<Kind, string> = { projects: 'Projets', agents: 'Agents', menu: 'Apps' }
+const NAMES: Record<Kind, string> = { projects: 'Sessions', agents: 'Agents', menu: 'Apps' }
 const OUT_MS = 190
 
 export function IrisTabSheet() {

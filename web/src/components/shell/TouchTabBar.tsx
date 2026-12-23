@@ -1,6 +1,6 @@
 // Iris - touch layout (phones, tablets - html[data-compact]): the tab bar at the bottom of every screen, in place of the
-// sidebar, three tabs, each a sheet from the bottom (IrisTabSheet.tsx) that leaves the bar on screen: Projets (the
-// discussions, the projects - a tap unfolds their sessions), Agents (the same, IrisTouchAgents.tsx) and Apps (search,
+// sidebar, three tabs, each a sheet from the bottom (IrisTabSheet.tsx) that leaves the bar on screen: Sessions (the
+// projects - a tap unfolds their sessions), Agents (the same, IrisTouchAgents.tsx) and Apps (search,
 // Connexions, Contexte, Archives, Réglages, every other app, then the server and the Claude quota at the foot). Each
 // entry lives in one place only. Hidden while the on-screen keyboard is up (globals.css .mx-tabbar, lib/mobile-viewport.ts).
 import * as React from 'react'
@@ -37,7 +37,7 @@ export function TouchTabBar({ shell }: { shell?: boolean }) {
   const appsOpen = useAppsPanel((x) => x.open)
   const setApps = useAppsPanel((x) => x.setOpen)
   const { data: ws } = useWorkspace()
-  const unread = (ws?.projects || []).filter((p) => p.name !== 'system' && p.name !== 'general' && p.name !== 'moi' && p.name !== 'connexions').reduce((n, p) => n + p.topics.reduce((m, x) => m + x.unread, 0), 0)
+  const unread = (ws?.projects || []).filter((p) => p.name !== 'system' && p.name !== 'moi' && p.name !== 'connexions').reduce((n, p) => n + p.topics.reduce((m, x) => m + x.unread, 0), 0)
   const attention = useAgentsAttention()
   const agentsBadge = useBadgeOn('/agents') ? attention : 0
   const pending = usePendingUpdate()
@@ -54,9 +54,9 @@ export function TouchTabBar({ shell }: { shell?: boolean }) {
     <nav aria-label={t('shell.navigation')} data-testid="touch-tabbar" data-tour="touch-tabbar" data-shell={shell || undefined} className="mx-tabbar relative z-[41] flex shrink-0 items-stretch border-t border-border bg-background pr-[var(--safe-right)] pb-[var(--mx-tabbar-pb)] pl-[var(--safe-left)]">
       <Tab
         testid="tab-projets"
-        label="Projets"
+        label="Sessions"
         icon={FolderClosed}
-        active={drawer === 'projects' || (!drawer && !appsOpen && (pathname.startsWith('/p/') || pathname === '/d'))}
+        active={drawer === 'projects' || (!drawer && !appsOpen && pathname.startsWith('/p/'))}
         onClick={toggle('projects')}
         badge={unread > 0 ? <CountBadge count={unread} tone="unread" className="ring-2 ring-background" /> : null}
       />

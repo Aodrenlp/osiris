@@ -384,6 +384,9 @@ export function AppearanceSection() {
             />
           </SettingRow>
           <ProjectColorsRows />
+          <SettingRow label="Mascotte vivante" description="Elle vit sur la zone d'écriture, réfléchit avec Claude dans la conversation et s'endort quand tu ne fais rien. Elle ne bloque aucun clic.">
+            <Switch checked={ui.mascot !== false} onCheckedChange={ui.setMascot} aria-label="Mascotte vivante" />
+          </SettingRow>
           <SettingRow label={t('settings.touchHome')} description={t('settings.touchHomeDesc')}>
             <Segmented<TouchHome>
               value={ui.touchHome}

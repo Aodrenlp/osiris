@@ -48,17 +48,17 @@ _T = {
         "Last known values - next reading at": "Dernières valeurs connues - prochaine lecture à",
         "Start your first session": "Démarrer votre première session",
         "Ask anything: a question, a task, an idea.": "Posez une question, confiez une tâche, notez une idée.",
-        "No open task. Add one on the Tasks page, or just tell Iris \"remind me to...\".":
-            "Aucune tâche ouverte. Ajoutez-en sur la page Tâches, ou dites simplement à Iris « rappelle-moi de… ».",
+        "No open task. Add one on the Tasks page, or just tell Osiris \"remind me to...\".":
+            "Aucune tâche ouverte. Ajoutez-en sur la page Tâches, ou dites simplement à Osiris « rappelle-moi de… ».",
         "Nothing scheduled today.": "Rien de planifié aujourd'hui.",
         "Next run": "Prochaine exécution", "No active scheduled job.": "Aucune tâche planifiée active.",
-        "Ask Iris to schedule one": "Demandez à Iris d'en programmer une",
+        "Ask Osiris to schedule one": "Demandez à Osiris d'en programmer une",
         "Make it yours": "À votre image", "Take the tutorial": "Suivre le tutoriel",
         "4 short lessons, at your pace": "4 courtes leçons, à votre rythme",
         "Add a starter project": "Ajouter un projet de départ",
         "Online store, creator, freelance... ready to use": "Boutique, créateur, freelance… prêts à l'emploi",
         "Welcome! Everything starts with a session: Claude works in a topic, with its memory, on your server.":
-            "Bienvenue ! Tout commence par une session : Iris travaille dans un topic, avec sa mémoire, sur votre serveur.", "today": "aujourd'hui", "tomorrow": "demain",
+            "Bienvenue ! Tout commence par une session : Osiris travaille dans un topic, avec sa mémoire, sur votre serveur.", "today": "aujourd'hui", "tomorrow": "demain",
     },
     "es": {
         "Server and usage": "Servidor y uso",
@@ -118,11 +118,11 @@ _T = {
         "Last known values - next reading at": "Últimos valores conocidos: próxima lectura a las",
         "Start your first session": "Inicia tu primera sesión",
         "Ask anything: a question, a task, an idea.": "Pregunta lo que quieras: una duda, una tarea, una idea.",
-        'No open task. Add one on the Tasks page, or just tell Iris "remind me to...".': 'Ninguna tarea abierta. Añade una en la página Tareas o dile a Iris «recuérdame que…».',
+        'No open task. Add one on the Tasks page, or just tell Osiris "remind me to...".': 'Ninguna tarea abierta. Añade una en la página Tareas o dile a Osiris «recuérdame que…».',
         "Nothing scheduled today.": "Nada programado hoy.",
         "Next run": "Próxima ejecución",
         "No active scheduled job.": "Ninguna tarea programada activa.",
-        "Ask Iris to schedule one": "Pide a Iris que programe una",
+        "Ask Osiris to schedule one": "Pide a Osiris que programe una",
         "Make it yours": "Hazlo tuyo",
         "Take the tutorial": "Hacer el tutorial",
         "4 short lessons, at your pace": "4 lecciones cortas, a tu ritmo",
@@ -190,11 +190,11 @@ _T = {
         "Last known values - next reading at": "Letzte bekannte Werte - nächste Abfrage um",
         "Start your first session": "Starte deine erste Sitzung",
         "Ask anything: a question, a task, an idea.": "Frag, was du willst: eine Frage, eine Aufgabe, eine Idee.",
-        'No open task. Add one on the Tasks page, or just tell Iris "remind me to...".': 'Keine offene Aufgabe. Füge eine auf der Seite Aufgaben hinzu oder sag Iris einfach „erinnere mich an …“.',
+        'No open task. Add one on the Tasks page, or just tell Osiris "remind me to...".': 'Keine offene Aufgabe. Füge eine auf der Seite Aufgaben hinzu oder sag Osiris einfach „erinnere mich an …“.',
         "Nothing scheduled today.": "Heute ist nichts geplant.",
         "Next run": "Nächster Lauf",
         "No active scheduled job.": "Kein aktiver geplanter Job.",
-        "Ask Iris to schedule one": "Bitte Iris, einen zu planen",
+        "Ask Osiris to schedule one": "Bitte Osiris, einen zu planen",
         "Make it yours": "Mach es zu deinem",
         "Take the tutorial": "Tutorial machen",
         "4 short lessons, at your pace": "4 kurze Lektionen, in deinem Tempo",
@@ -262,11 +262,11 @@ _T = {
         "Last known values - next reading at": "Ultimi valori noti - prossima lettura alle",
         "Start your first session": "Avvia la tua prima sessione",
         "Ask anything: a question, a task, an idea.": "Chiedi quello che vuoi: una domanda, un compito, un'idea.",
-        'No open task. Add one on the Tasks page, or just tell Iris "remind me to...".': 'Nessuna attività aperta. Aggiungine una nella pagina Attività, o di\' semplicemente a Iris "ricordami di…".',
+        'No open task. Add one on the Tasks page, or just tell Osiris "remind me to...".': 'Nessuna attività aperta. Aggiungine una nella pagina Attività, o di\' semplicemente a Osiris "ricordami di…".',
         "Nothing scheduled today.": "Niente di pianificato oggi.",
         "Next run": "Prossima esecuzione",
         "No active scheduled job.": "Nessun job pianificato attivo.",
-        "Ask Iris to schedule one": "Chiedi a Iris di pianificarne uno",
+        "Ask Osiris to schedule one": "Chiedi a Osiris di pianificarne uno",
         "Make it yours": "Rendilo tuo",
         "Take the tutorial": "Segui il tutorial",
         "4 short lessons, at your pace": "4 brevi lezioni, al tuo ritmo",
@@ -334,11 +334,11 @@ _T = {
         "Last known values - next reading at": "Últimos valores conhecidos - próxima leitura às",
         "Start your first session": "Comece sua primeira sessão",
         "Ask anything: a question, a task, an idea.": "Peça o que quiser: uma pergunta, uma tarefa, uma ideia.",
-        'No open task. Add one on the Tasks page, or just tell Iris "remind me to...".': 'Nenhuma tarefa aberta. Adicione uma na página Tarefas ou simplesmente diga ao Iris "me lembre de…".',
+        'No open task. Add one on the Tasks page, or just tell Osiris "remind me to...".': 'Nenhuma tarefa aberta. Adicione uma na página Tarefas ou simplesmente diga ao Osiris "me lembre de…".',
         "Nothing scheduled today.": "Nada agendado hoje.",
         "Next run": "Próxima execução",
         "No active scheduled job.": "Nenhuma tarefa agendada ativa.",
-        "Ask Iris to schedule one": "Peça ao Iris para agendar uma",
+        "Ask Osiris to schedule one": "Peça ao Osiris para agendar uma",
         "Make it yours": "Deixe do seu jeito",
         "Take the tutorial": "Fazer o tutorial",
         "4 short lessons, at your pace": "4 lições curtas, no seu ritmo",
@@ -406,11 +406,11 @@ _T = {
         "Last known values - next reading at": "最近一次已知数值 - 下次读取时间",
         "Start your first session": "开始你的第一个会话",
         "Ask anything: a question, a task, an idea.": "什么都可以问：一个问题、一项任务、一个想法。",
-        'No open task. Add one on the Tasks page, or just tell Iris "remind me to...".': '没有未完成的任务。在任务页面添加一个，或者直接对 Iris 说“提醒我……”。',
+        'No open task. Add one on the Tasks page, or just tell Osiris "remind me to...".': '没有未完成的任务。在任务页面添加一个，或者直接对 Osiris 说“提醒我……”。',
         "Nothing scheduled today.": "今天没有安排。",
         "Next run": "下次运行",
         "No active scheduled job.": "没有启用的定时任务。",
-        "Ask Iris to schedule one": "让 Iris 安排一个",
+        "Ask Osiris to schedule one": "让 Osiris 安排一个",
         "Make it yours": "打造你自己的仪表盘",
         "Take the tutorial": "学习教程",
         "4 short lessons, at your pace": "4 节短课，按你的节奏来",
@@ -478,11 +478,11 @@ _T = {
         "Last known values - next reading at": "最後に取得した値 - 次回の読み取り",
         "Start your first session": "最初のセッションを始める",
         "Ask anything: a question, a task, an idea.": "質問、タスク、アイデアなど、何でも聞いてください。",
-        'No open task. Add one on the Tasks page, or just tell Iris "remind me to...".': '未完了のタスクはありません。タスクページで追加するか、Iris に「…をリマインドして」と伝えてください。',
+        'No open task. Add one on the Tasks page, or just tell Osiris "remind me to...".': '未完了のタスクはありません。タスクページで追加するか、Osiris に「…をリマインドして」と伝えてください。',
         "Nothing scheduled today.": "今日の予定はありません。",
         "Next run": "次回の実行",
         "No active scheduled job.": "有効な定期ジョブはありません。",
-        "Ask Iris to schedule one": "Iris にスケジュールを頼む",
+        "Ask Osiris to schedule one": "Osiris にスケジュールを頼む",
         "Make it yours": "自分仕様にする",
         "Take the tutorial": "チュートリアルを受ける",
         "4 short lessons, at your pace": "短いレッスン 4 つ、自分のペースで",
@@ -670,7 +670,7 @@ def tasks(force: bool = False) -> dict:
                                        "tone": "ok", "spark": done}]}
     if not s["open"]:
         return {"title": t("Tasks"), "link": "/tasks", "blocks": [*([ring] if week else []), {"type": "markdown", "text": t(
-            "No open task. Add one on the Tasks page, or just tell Iris \"remind me to...\".")}]}
+            "No open task. Add one on the Tasks page, or just tell Osiris \"remind me to...\".")}]}
     projects = s.get("projects") or {}
     items = []
     for task in s["items"][:6]:
@@ -816,7 +816,7 @@ def _next_run_blocks(cr: Any, zone: ZoneInfo, now: float, start: float) -> list[
         from .cmd_core import update_topic
         ask = f"/sessions?path=projects/{update_topic().replace('/', '/topics/', 1)}&new=1"
         return [{"type": "markdown", "text": f"{t('Nothing scheduled today.')} {t('No active scheduled job.')}"},
-                {"type": "list", "items": [{"title": t("Ask Iris to schedule one"), "href": ask}]}]
+                {"type": "list", "items": [{"title": t("Ask Osiris to schedule one"), "href": ask}]}]
     when = dt.datetime.fromtimestamp(nxt[0], zone)
     days = (when.date() - dt.datetime.fromtimestamp(start, zone).date()).days
     day_label = t("today") if days == 0 else t("tomorrow") if days == 1 else \
@@ -1005,7 +1005,7 @@ _EXAMPLES = {
          "Add a dashboard widget that checks every 5 minutes that my websites answer, and shows their status."),
         ("star", "My latest customer reviews", "Google, Trustpilot, app stores...",
          "Add a dashboard widget with my latest customer reviews and the average rating. Ask me where my reviews are."),
-        ("sparkles", "Something else...", "Describe it, Iris asks the right questions",
+        ("sparkles", "Something else...", "Describe it, Osiris asks the right questions",
          "I would like a new widget on my dashboard. Ask me the questions you need to build it."),
     ],
     "fr": [
@@ -1020,7 +1020,7 @@ _EXAMPLES = {
          "Ajoute un widget au tableau de bord qui vérifie toutes les 5 minutes que mes sites répondent et affiche leur état."),
         ("star", "Mes derniers avis clients", "Google, Trustpilot, stores d'applis…",
          "Ajoute un widget au tableau de bord avec mes derniers avis clients et la note moyenne. Demande-moi où sont mes avis."),
-        ("sparkles", "Autre chose…", "Décrivez-le, Iris pose les bonnes questions",
+        ("sparkles", "Autre chose…", "Décrivez-le, Osiris pose les bonnes questions",
          "Je voudrais un nouveau widget sur mon tableau de bord. Pose-moi les questions utiles pour le créer."),
     ],
     "es": [
@@ -1035,7 +1035,7 @@ _EXAMPLES = {
          "Añade un widget al panel que compruebe cada 5 minutos que mis sitios web responden y muestre su estado."),
         ("star", "Mis últimas reseñas de clientes", "Google, Trustpilot, tiendas de apps…",
          "Añade un widget al panel con mis últimas reseñas de clientes y la nota media. Pregúntame dónde están mis reseñas."),
-        ("sparkles", "Otra cosa…", "Descríbelo, Iris hace las preguntas adecuadas",
+        ("sparkles", "Otra cosa…", "Descríbelo, Osiris hace las preguntas adecuadas",
          "Quiero un widget nuevo en mi panel. Hazme las preguntas que necesites para crearlo."),
     ],
     "de": [
@@ -1051,7 +1051,7 @@ _EXAMPLES = {
         ("star", "Meine neuesten Kundenbewertungen", "Google, Trustpilot, App-Stores …",
          "Füge dem Dashboard ein Widget mit meinen neuesten Kundenbewertungen und der Durchschnittsnote hinzu. "
          "Frag mich, wo meine Bewertungen stehen."),
-        ("sparkles", "Etwas anderes …", "Beschreib es, Iris stellt die richtigen Fragen",
+        ("sparkles", "Etwas anderes …", "Beschreib es, Osiris stellt die richtigen Fragen",
          "Ich möchte ein neues Widget auf meinem Dashboard. Stell mir die Fragen, die du brauchst, um es zu bauen."),
     ],
     "it": [
@@ -1067,7 +1067,7 @@ _EXAMPLES = {
         ("star", "Le ultime recensioni dei clienti", "Google, Trustpilot, store di app…",
          "Aggiungi un widget alla dashboard con le ultime recensioni dei clienti e il voto medio. "
          "Chiedimi dove sono le mie recensioni."),
-        ("sparkles", "Qualcos'altro…", "Descrivilo, Iris fa le domande giuste",
+        ("sparkles", "Qualcos'altro…", "Descrivilo, Osiris fa le domande giuste",
          "Vorrei un nuovo widget sulla mia dashboard. Fammi le domande che ti servono per crearlo."),
     ],
     "pt": [
@@ -1083,7 +1083,7 @@ _EXAMPLES = {
         ("star", "Minhas avaliações mais recentes", "Google, Trustpilot, lojas de apps…",
          "Adicione um widget ao painel com as avaliações mais recentes dos meus clientes e a nota média. "
          "Pergunte onde ficam minhas avaliações."),
-        ("sparkles", "Outra coisa…", "Descreva, o Iris faz as perguntas certas",
+        ("sparkles", "Outra coisa…", "Descreva, o Osiris faz as perguntas certas",
          "Quero um novo widget no meu painel. Faça as perguntas de que você precisa para criá-lo."),
     ],
     "zh": [
@@ -1097,7 +1097,7 @@ _EXAMPLES = {
          "在仪表盘上添加一个小组件，每 5 分钟检查一次我的网站是否有响应，并显示它们的状态。"),
         ("star", "最新的客户评价", "Google、Trustpilot、应用商店……",
          "在仪表盘上添加一个小组件，显示我最新的客户评价和平均评分。先问我评价在哪里。"),
-        ("sparkles", "其他……", "描述一下，Iris 会问对问题",
+        ("sparkles", "其他……", "描述一下，Osiris 会问对问题",
          "我想在仪表盘上加一个新的小组件。请问我构建它所需的问题。"),
     ],
     "ja": [
@@ -1113,52 +1113,52 @@ _EXAMPLES = {
         ("star", "最新のカスタマーレビュー", "Google、Trustpilot、アプリストア…",
          "最新のカスタマーレビューと平均評価を表示するウィジェットをダッシュボードに追加してください。"
          "レビューがどこにあるか、私に聞いてください。"),
-        ("sparkles", "その他…", "説明してください。Iris が必要な質問をします",
+        ("sparkles", "その他…", "説明してください。Osiris が必要な質問をします",
          "ダッシュボードに新しいウィジェットが欲しいです。作るのに必要な質問を私にしてください。"),
     ],
 }
 _CUSTOMIZE_TEXT = {
     "en": {"intro": "**This dashboard is built by talking.** In any session, ask \"add a widget that shows...\": "
-                    "Iris writes it in your extensions, it appears here, and updates never touch it. Try one:",
+                    "Osiris writes it in your extensions, it appears here, and updates never touch it. Try one:",
            "pages": "Need more than a card? Ask for a whole page (a client list, an order tracker...): "
                     "[see how](/x/pages).",
            "hide": "Hide this card with **Edit layout**."},
     "fr": {"intro": "**Ce tableau de bord se construit en parlant.** Dans n'importe quelle session, demandez « ajoute "
-                    "un widget qui affiche… » : Iris l'écrit dans vos extensions, il apparaît ici, et les mises à "
+                    "un widget qui affiche… » : Osiris l'écrit dans vos extensions, il apparaît ici, et les mises à "
                     "jour n'y touchent jamais. Essayez :",
            "pages": "Besoin de plus qu'une carte ? Demandez une page entière (fichier clients, suivi de commandes…) : "
                     "[voir comment](/x/pages).",
            "hide": "Masquez ce bloc avec **Modifier la disposition**."},
     "es": {"intro": "**Este panel se construye hablando.** En cualquier sesión, pide «añade un widget que muestre…»: "
-                    "Iris lo escribe en tus extensiones, aparece aquí y las actualizaciones nunca lo tocan. "
+                    "Osiris lo escribe en tus extensiones, aparece aquí y las actualizaciones nunca lo tocan. "
                     "Prueba uno:",
            "pages": "¿Necesitas más que una tarjeta? Pide una página entera (una lista de clientes, un seguimiento de "
                     "pedidos…): [mira cómo](/x/pages).",
            "hide": "Oculta esta tarjeta con **Editar diseño**."},
     "de": {"intro": "**Dieses Dashboard entsteht im Gespräch.** Bitte in einer beliebigen Sitzung „füge ein Widget "
-                    "hinzu, das … zeigt“: Iris schreibt es in deine Erweiterungen, es erscheint hier, und Updates "
+                    "hinzu, das … zeigt“: Osiris schreibt es in deine Erweiterungen, es erscheint hier, und Updates "
                     "fassen es nie an. Probier eins aus:",
            "pages": "Brauchst du mehr als eine Karte? Bitte um eine ganze Seite (eine Kundenliste, eine "
                     "Bestellverfolgung …): [so geht's](/x/pages).",
            "hide": "Blende diese Karte mit **Layout bearbeiten** aus."},
     "it": {"intro": "**Questa dashboard si costruisce parlando.** In qualsiasi sessione, chiedi \"aggiungi un widget "
-                    "che mostri…\": Iris lo scrive nelle tue estensioni, compare qui e gli aggiornamenti non lo "
+                    "che mostri…\": Osiris lo scrive nelle tue estensioni, compare qui e gli aggiornamenti non lo "
                     "toccano mai. Provane uno:",
            "pages": "Ti serve più di una card? Chiedi una pagina intera (un elenco clienti, il monitoraggio degli "
                     "ordini…): [scopri come](/x/pages).",
            "hide": "Nascondi questa card con **Modifica layout**."},
     "pt": {"intro": "**Este painel se constrói conversando.** Em qualquer sessão, peça \"adicione um widget que "
-                    "mostre…\": o Iris o escreve nas suas extensões, ele aparece aqui e as atualizações nunca "
+                    "mostre…\": o Osiris o escreve nas suas extensões, ele aparece aqui e as atualizações nunca "
                     "mexem nele. Experimente um:",
            "pages": "Precisa de mais que um card? Peça uma página inteira (uma lista de clientes, um acompanhamento de "
                     "pedidos…): [veja como](/x/pages).",
            "hide": "Oculte este card com **Editar layout**."},
     "zh": {"intro": "**这个仪表盘是聊出来的。**在任意会话中说“添加一个显示……的小组件”："
-                    "Iris 会把它写进你的扩展，它就出现在这里，更新也绝不会动它。试试看：",
+                    "Osiris 会把它写进你的扩展，它就出现在这里，更新也绝不会动它。试试看：",
            "pages": "一张卡片不够用？可以要一整个页面（客户列表、订单跟踪……）：[查看方法](/x/pages)。",
            "hide": "用**编辑布局**隐藏这张卡片。"},
     "ja": {"intro": "**このダッシュボードは会話で作れます。**どのセッションでも「…を表示するウィジェットを追加して」と"
-                    "頼んでください。Iris があなたの拡張機能に書き込み、ここに表示されます。アップデートで"
+                    "頼んでください。Osiris があなたの拡張機能に書き込み、ここに表示されます。アップデートで"
                     "変更されることはありません。試してみましょう：",
            "pages": "カードだけでは足りませんか？ページ全体（顧客リスト、注文の追跡…）を頼めます："
                     "[方法を見る](/x/pages)。",
@@ -1167,7 +1167,7 @@ _CUSTOMIZE_TEXT = {
 
 
 def ask_href(prompt: str) -> str:
-    """A new session in the Iris topic with `prompt` already typed in."""
+    """A new session in the Osiris topic with `prompt` already typed in."""
     from urllib.parse import quote
     from .cmd_core import update_topic
     path = "projects/" + update_topic().replace("/", "/topics/", 1)

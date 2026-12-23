@@ -26,6 +26,7 @@ import {
 import { cn } from '@/lib/utils'
 import { TouchSessionsButton } from '@/components/shell/TouchNav'
 import { Logo } from '@/components/shell/Logo'
+import { MascotHello } from '@/features/iris/MascotHello'
 import { useQueryClient } from '@tanstack/react-query'
 import { costTip, ResultFactsProvider, useCostIsBilled, useResultLine } from './resultLine'
 import { loadGroups, useT, withGroups, type TKey } from '@/i18n'
@@ -1085,7 +1086,7 @@ function ColumnHeader({
         {maxxing && <MaxxingMeter strip />}
         <div className="flex h-11 min-w-0 items-center gap-1" data-appbar="">
           <TouchSessionsButton className="-ml-2" />
-          <Logo className="min-w-0 flex-1 gap-2 [&_img]:size-6" nameClassName={maxxing ? 'max-[479px]:sr-only' : undefined} />
+          <Logo className="min-w-0 flex-1 gap-2 [&_.mx-logo]:size-6" nameClassName={maxxing ? 'max-[479px]:sr-only' : undefined} />
           <div className="flex shrink-0 items-center">
             {maxxing && <MaxxingControls compact />}
             <ViewSwitch className="pointer-coarse:size-10" />
@@ -1491,6 +1492,7 @@ export function NewSessionColumn({ col, variant, index, count, place }: { col: E
         </header>
         <div className="min-h-0 flex-1 overflow-y-auto">
           <div className="mx-auto grid w-full max-w-[560px] gap-4 px-4 py-6" data-new-form>
+            <MascotHello big />
             <div className="grid gap-1.5">
               <Label htmlFor={`topic-${col.key}`}>{t('sessions.new.topic')}</Label>
               <TopicPicker id={`topic-${col.key}`} ws={ws} value={col.path} onChange={(v) => setNewPath(col.key, v)} fmt={(l) => mask(l, 10)} />

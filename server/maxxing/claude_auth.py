@@ -190,9 +190,9 @@ def plan_name(creds: object = None) -> str | None:
 def auth_method() -> tuple[str | None, str]:
     """(method, detail) without any network call."""
     if config.get_secret("claude_oauth_token"):
-        return "oauth_token", "Long-lived token stored in Iris"
+        return "oauth_token", "Long-lived token stored in Osiris"
     if config.get_secret("anthropic_api_key"):
-        return "api_key", "API key stored in Iris"
+        return "api_key", "API key stored in Osiris"
     where = credentials_where()
     if where:
         sub = plan_name()

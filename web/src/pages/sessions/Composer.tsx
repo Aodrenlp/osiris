@@ -881,6 +881,7 @@ export const Composer = React.forwardRef<ComposerHandle, {
 
   return (
     <MessageBox
+      key={draftKey}
       above={above}
       menu={
         menu ? (

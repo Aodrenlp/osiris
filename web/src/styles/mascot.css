@@ -1,0 +1,45 @@
+/* Iris: the mascot. Blue with its star in light, green with its sprout in dark. */
+.mx-mascot { --m-body: #4272e0; --m-arm: #1f3b6b; fill: var(--m-body); }
+.mx-mascot .mx-mascot-arm { fill: var(--m-arm); transition: transform 0.12s steps(2); }
+html.dark .mx-mascot { --m-body: #2f8a57; --m-arm: #2f8a57; }
+html.dark .mx-mascot-light, html:not(.dark) .mx-mascot-dark { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .mx-mascot-walk .mx-mascot-leg-a { animation: mx-step 0.32s steps(1) infinite; }
+  .mx-mascot-walk .mx-mascot-leg-b { animation: mx-step 0.32s steps(1) -0.16s infinite; }
+  .mx-mascot-walk .mx-mascot-body { animation: mx-bob 0.32s steps(1) infinite; }
+  [data-testid='iris-companion'] .mx-mascot-top { animation: mx-bob 1.8s steps(1) infinite; }
+  .mx-mascot-eyes { animation: mx-eyes 4.6s steps(1) infinite; transform-origin: 10px 15px; }
+  .mx-fx-think rect { animation: mx-dot 1.2s steps(1) infinite; }
+  .mx-fx-zzz path { animation: mx-zzz 2.4s linear infinite both; }
+  .mx-fx-balloon g { animation: mx-inflate 1.3s cubic-bezier(.3,1.4,.6,1) backwards; transform-origin: 17px 15px; }
+  .mx-fx-juggle rect { animation: mx-juggle 1.2s linear infinite; }
+  .mx-fx-sparks path { animation: mx-dot 0.7s steps(1) infinite; }
+}
+.mx-fx { fill: var(--color-muted-foreground, #7b869c); }
+.mx-fx-line { fill: var(--color-muted-foreground, #7b869c); opacity: 0.55; }
+.mx-fx-juggle rect { fill: #ffb938; }
+.mx-fx-juggle rect:nth-child(2) { fill: #f57c1f; }
+.mx-fx-juggle rect:nth-child(3) { fill: #72bd7f; }
+
+@keyframes mx-step { 50% { transform: translateY(-1px); } }
+@keyframes mx-bob { 50% { transform: translateY(0.5px); } }
+@keyframes mx-eyes { 0%, 100% { transform: scaleY(1); } 94% { transform: scaleY(0.15); } 97% { transform: scaleY(1); } }
+@keyframes mx-dot { 0% { opacity: 0.15; } 40% { opacity: 1; } 80% { opacity: 0.15; } }
+@keyframes mx-zzz { from { opacity: 0; transform: translate(1px, 4px); } 30% { opacity: 1; } to { opacity: 0; transform: translate(6px, -7px); } }
+@keyframes mx-inflate { from { transform: scale(0); } }
+@keyframes mx-juggle {
+  0% { transform: translate(-8px, 8px); } 25% { transform: translate(-5px, -2px); } 50% { transform: translate(1px, -4px); }
+  75% { transform: translate(7px, -1px); } 100% { transform: translate(8px, 8px); }
+}
+
+/* The mascot at the start of a conversation (features/iris/MascotHello). While the big one is there, the lane of the
+   one on the message box under it is put away: one of them at a time. */
+div:has([data-mascot-hello='big']) ~ * .mx-lane { display: none; }
+.mx-hello-actor { transform-origin: 50% 100%; }
+.mx-hello-actor .mx-mascot-top { transform-box: fill-box; transform-origin: 50% 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .mx-hello-actor .mx-mascot-top { animation: mx-bob 1.8s steps(1) infinite; }
+  .mx-hello-actor { animation: mx-appear .4s ease-out backwards; }
+}
+@keyframes mx-appear { from { opacity: 0; } }

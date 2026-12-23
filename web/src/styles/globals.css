@@ -1100,3 +1100,10 @@ html.dark {
   --iris-green: oklch(0.82 0.13 115);
 }
 html.dark[data-accent='blue'] { --accent-h: 155; --primary: oklch(0.78 0.14 152); --primary-foreground: oklch(0.2 0.04 158); }
+
+/* Iris: where a dragged project or folder will land */
+[data-drop] { position: relative; }
+[data-drop='before']::before, [data-drop='after']::after { content: ''; position: absolute; left: 8px; right: 8px; height: 2px; border-radius: 2px; background: var(--primary); }
+[data-drop='before']::before { top: -2px; }
+[data-drop='after']::after { bottom: -2px; }
+[data-drop='into'] { background: color-mix(in oklab, var(--primary) 16%, transparent); border-radius: 8px; }

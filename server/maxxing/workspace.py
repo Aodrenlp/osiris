@@ -690,7 +690,7 @@ def _project_obj(name: str, stats: dict, threads: dict) -> dict:
 
 
 def project_logo(project: str) -> str:
-    """Iris: the project's own logo (<project>/logo.svg or logo.png) as "<file>?v=<mtime>", "" when none."""
+    """Osiris: the project's own logo (<project>/logo.svg or logo.png) as "<file>?v=<mtime>", "" when none."""
     for f in ("logo.svg", "logo.png"):
         p = project_dir(project) / f
         try:

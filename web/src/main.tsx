@@ -1,3 +1,4 @@
+import '@/styles/mascot.css'
 import { createRoot } from 'react-dom/client'
 import '@/styles/globals.css'
 import { bindUIToDocument, useUI } from '@/stores/ui'

@@ -1,16 +1,16 @@
-// Iris: the sidebar, as bare as Things 3. No logo. At the top the search, then the five constant entries (Connexions,
-// Contexte, Agents, Listes, Agenda - the last two greyed while Daylist is not connected), then the projects, each with
-// its favicon (a click opens the project: Conversation · Tâches · Notes, pages/projet). At the foot: the Claude quota
+// Iris: the sidebar, as bare as Things 3. No logo. At the top the search, then two constant entries (Connexions,
+// Archives), the apps (Agents among them), then the projects - ordered and filed in folders (features/iris/rangement) -
+// each with its favicon (a click opens the project: Conversation · Tâches · Notes, pages/projet). At the foot: the Claude quota
 // and Apps (every other page lives there).
 import * as React from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Archive, Bot, ChevronRight, Hash, MessageCircle, PanelLeftClose, PanelLeftOpen, Plug, Plus, Search, Settings, Sparkles, type LucideIcon } from 'lucide-react'
+import { Archive, ChevronRight, ArrowDown, ArrowUp, Folder as FolderIcon, FolderInput, FolderPlus, Hash, Pencil, Trash2, PanelLeftClose, PanelLeftOpen, Plug, Plus, Search, Settings, type LucideIcon } from 'lucide-react'
 import { SECOND_W, SIDEBAR_W, useUI } from '@/stores/ui'
 import { sideMax } from './barWidths'
 import { useViewportWidth } from './useViewportWidth'
 import { useIsTablet } from '@/stores/media'
-import { usePatchSession, useSessions, useWorkspace } from '@/lib/queries'
+import { useSessions, useWorkspace } from '@/lib/queries'
 import { api, withQuery } from '@/lib/api'
 import { cn } from '@/lib/utils'
 import { useT } from '@/i18n'
@@ -31,7 +31,9 @@ import type { Project, Session } from '@/lib/types'
 import { IRIS_ORIGIN } from '@/features/iris/origin'
 import { useProjectActions } from '@/features/iris/projectActions'
 import { useContextMenu } from '@/components/ui/context-menu'
+import { DropdownMenuItem, DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, confirm } from '@/components/ui'
 import { SessionMenuItems, TopicMenuItems } from '@/features/iris/structure'
+import { dragRow, dropTarget, FolderDialog, move, newFolderId, step, useLayout, type Folder, type Layout, type Pos } from '@/features/iris/rangement'
 
 const FOLDED_W = 64
 const Origin = ({ className }: { className?: string }) => (
@@ -66,8 +68,6 @@ export function useBoardView(): string {
 type Entry = { key: string; to: string; label: string; icon: LucideIcon; color: string; daylist?: boolean }
 const ENTRIES: Entry[] = [
   { key: 'connexions', to: '/x/connexions', label: 'Connexions', icon: Plug, color: '#30a46c' },
-  { key: 'contexte', to: '/x/contexte', label: 'Moi', icon: Sparkles, color: '#8e4ec6' },
-  { key: 'agents', to: '/agents', label: 'Agents', icon: Bot, color: '#0090ff' },
   { key: 'archives', to: '/archives', label: 'Archives', icon: Archive, color: '#8b8d98' },
 ]
 
@@ -90,8 +90,7 @@ export function useArchiveProject() {
 }
 
 /** Iris: no Sessions app - a project IS its sessions (the bar unfolds them, the project page shows them). Every link
- *  to the Sessions page (a session, a topic, a new conversation) opens the project instead: /p/<name>, or /d for the
- *  discussions (projects/general). Paths outside the projects (Jarvis, agents...) keep the Sessions page. */
+ *  to the Sessions page (a session, a topic, a new conversation) opens the project instead: /p/<name>. Paths outside the projects (Jarvis, agents...) keep the Sessions page. */
 export function useSessionsToProjects() {
   const { pathname, search } = useLocation()
   const navigate = useNavigate()
@@ -106,25 +105,28 @@ export function useSessionsToProjects() {
       path = data.find((x) => x.id === id)?.path || ''
     }
     const name = /^projects\/([^/]+)/.exec(path)?.[1]
-    if (!path && !id) return void navigate('/d', { replace: true })
+    if (!path && !id) return void navigate(`/p/${GENERAL}?tab=conversation`, { replace: true })
     if (!name) return
-    const base = name === DISCUSSIONS ? '/d' : name === MOI ? '/x/contexte' : `/p/${encodeURIComponent(name)}`
+    const base = name === MOI ? '/x/contexte' : `/p/${encodeURIComponent(name)}`
     const sp = new URLSearchParams()
     if (id) sp.set('s', id)
     else if (q.get('new')) {
       sp.set('s', 'new')
       sp.set('in', path)
-    } else if (name !== DISCUSSIONS && name !== MOI) sp.set('tab', 'conversation')
+    } else if (name !== MOI) sp.set('tab', 'conversation')
     const qs = sp.toString()
     navigate(qs ? `${base}?${qs}` : base, { replace: true })
   }, [pathname, search, data, navigate])
 }
 
-/** The projects of the sidebar: neither Harness's own (system), nor the discussions (general), nor the archived ones. */
+/** The projects of the sidebar: neither Harness's own (system) nor the archived ones. general comes first, as
+ *  « Général ». */
 function useVisibleProjects(): Project[] {
   const { data } = useWorkspace()
   const archived = useArchivedProjects()
-  return (data?.projects || []).filter((p) => p.name !== 'system' && p.name !== DISCUSSIONS && p.name !== MOI && !archived.includes(p.name))
+  return (data?.projects || [])
+    .filter((p) => p.name !== 'system' && p.name !== MOI && !archived.includes(p.name))
+    .sort((a, b) => Number(b.name === GENERAL) - Number(a.name === GENERAL))
 }
 
 /** A project's favicon: its logo (logo.svg / logo.png in its folder), else its emoji, else a rounded square in its
@@ -152,6 +154,7 @@ export function ProjectIcon({ p, size = 18, className }: { p: Pick<Project, 'nam
 
 /** "alternative-a-strava" -> "Alternative a strava": the folder name, readable. */
 export const projectLabel = (name: string) => {
+  if (name === 'general') return 'Général'
   const s = name.replace(/[-_]+/g, ' ').trim()
   return s.charAt(0).toUpperCase() + s.slice(1)
 }
@@ -265,128 +268,17 @@ function useUnfolded(): [Set<string>, (name: string, open: boolean) => void] {
   return [set, toggle]
 }
 
-/* ---- Discussions: conversations tied to no project, often short-lived. They live in projects/general (hidden from
-   the Projets list); the bar shows the latest ones of the last two weeks, each archived in one click (the page /d keeps
-   them all in its menu). */
-export const DISCUSSIONS = 'general'
+/** The general project: where the conversations about anything and everything live. */
+export const GENERAL = 'general'
 /** The project of the app « Moi »: its conversations are shown there, never in the Projets list. */
 const MOI = 'moi'
-const DISC_SHOWN = 5
-const DISC_DAYS = 14
-
-function Discussions({ collapsed, touch }: { collapsed?: boolean; touch?: boolean }) {
-  const navigate = useNavigate()
-  const { pathname, search } = useLocation()
-  const { data } = useSessions(null)
-  const patch = usePatchSession()
-  const [open, setOpen] = useFold('discussions')
-  const here = pathname === '/d'
-  const sid = here ? new URLSearchParams(search).get('s') : null
-  const since = Date.now() / 1000 - DISC_DAYS * 86400
-  const all = (data || []).filter((s) => !s.archived && (s.path === `projects/${DISCUSSIONS}` || s.path.startsWith(`projects/${DISCUSSIONS}/`))).sort((a, b) => b.updated - a.updated)
-  const recent = all.filter((s) => s.updated >= since || s.state === 'running' || s.unread)
-  const shown = recent.slice(0, DISC_SHOWN)
-  const unread = all.filter((s) => s.unread).length
-  const fresh = () => navigate('/d?s=new')
-  if (collapsed)
-    return (
-      <Tooltip content="Discussions" side="right">
-        <NavLink to="/d" aria-label="Discussions" className={cn(navRow(true, here), 'relative')}>
-          {here && <ActiveMark className={activeMark(true)} collapsed />}
-          <MessageCircle className="size-[18px] shrink-0" strokeWidth={1.7} />
-          {unread > 0 && <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-primary ring-2 ring-sidebar" />}
-        </NavLink>
-      </Tooltip>
-    )
-  const row = touch ? 'flex min-h-11 w-full items-center gap-3 rounded-lg px-2.5 text-left text-[15px] active:bg-accent' : navRow(false)
-  return (
-    <div data-iris-discussions>
-      {touch ? (
-        <div className="flex items-center px-4 pt-4 pb-1">
-          <span className="flex-1 text-[22px] font-bold tracking-tight">Discussions</span>
-          <button type="button" onClick={fresh} aria-label="Nouvelle discussion" className="flex size-9 items-center justify-center rounded-full text-primary active:bg-accent">
-            <Plus className="size-[22px]" />
-          </button>
-        </div>
-      ) : (
-        <div className="group/disc flex items-center">
-          <div className="min-w-0 flex-1">
-            <SectionTitle label="Discussions" open={open} onToggle={() => setOpen(!open)} testid="discussions-section" />
-          </div>
-          <button type="button" onClick={fresh} aria-label="Nouvelle discussion" title="Nouvelle discussion" className="mt-3 mr-1 flex size-6 items-center justify-center rounded-md text-muted-foreground opacity-0 transition hover:bg-accent hover:text-foreground focus-visible:opacity-100 group-hover/disc:opacity-100">
-            <Plus className="size-3.5" />
-          </button>
-        </div>
-      )}
-      {(open || touch) && (
-        <div className={cn('grid gap-0.5', touch && 'px-2')}>
-          {shown.map((s) => {
-            const active = sid === s.id || (here && !sid && s.id === all[0]?.id)
-            return (
-              <DiscussionRow key={s.id} s={s}>
-                <button
-                  type="button"
-                  onClick={() => navigate(`/d?s=${s.id}`)}
-                  aria-current={active ? 'page' : undefined}
-                  className={cn(row, 'min-w-0 text-left', active && !touch && 'bg-accent font-medium text-foreground')}
-                >
-                  {active && !touch && <ActiveMark className={activeMark(false)} collapsed={false} />}
-                  <span className="flex size-[18px] shrink-0 items-center justify-center">
-                    <span className={cn('size-1.5 rounded-full', s.state === 'running' ? 'animate-pulse bg-primary' : s.state === 'error' ? 'bg-destructive' : s.unread ? 'bg-primary' : 'bg-muted-foreground/35')} />
-                  </span>
-                  <span className={cn('flex-1 truncate', s.unread && 'font-semibold')}>{s.title || 'Nouvelle discussion'}</span>
-                  <span className={cn('shrink-0 text-[11px] font-normal text-muted-foreground tabular-nums', !touch && 'group-hover/row:opacity-0')}>{ago(s.updated)}</span>
-                </button>
-                {!touch && (
-                  <Tooltip content="Archiver" side="right">
-                    <button
-                      type="button"
-                      onClick={() => patch.mutate({ id: s.id, archived: true })}
-                      aria-label="Archiver la discussion"
-                      className="absolute top-1/2 right-1.5 flex size-6 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground opacity-0 transition hover:bg-background hover:text-foreground group-hover/row:opacity-100"
-                    >
-                      <Archive className="size-3.5" />
-                    </button>
-                  </Tooltip>
-                )}
-              </DiscussionRow>
-            )
-          })}
-          {!shown.length && (
-            <button type="button" onClick={fresh} className={cn(row, 'text-left text-muted-foreground/80 hover:text-foreground')}>
-              <Plus className="size-[18px] shrink-0" strokeWidth={1.7} />
-              <span className="truncate">Nouvelle discussion</span>
-            </button>
-          )}
-          {all.length > shown.length && (
-            <button type="button" onClick={() => navigate('/d')} className={cn(row, 'text-left text-[12.5px] text-muted-foreground hover:text-foreground')}>
-              <span className="size-[18px] shrink-0" />
-              <span className="truncate">Toutes les discussions · {all.length}</span>
-            </button>
-          )}
-        </div>
-      )}
-    </div>
-  )
-}
-
-/** A discussion of the bar: right click (long press): rename, archive, delete. */
-function DiscussionRow({ s, children }: { s: Session; children: React.ReactNode }) {
-  const ctx = useContextMenu()
-  return (
-    <div {...ctx.props} className="group/row relative min-w-0">
-      {children}
-      {ctx.menu(<SessionMenuItems s={s} />, { className: 'min-w-48' })}
-    </div>
-  )
-}
 
 const NewProjectDialog = React.lazy(() => import('@/pages/sessions/Tree').then((m) => ({ default: m.NewProjectDialog })))
 
 /** Every other app of this install (pages switched on, page extensions), under the constant entries: Iris has no
  *  Apps panel (no Grip in the foot). */
 function useOtherApps() {
-  const taken = new Set([...ENTRIES.map((e) => e.to), '/sessions', '/x/board', '/x/tableau'])
+  const taken = new Set([...ENTRIES.map((e) => e.to), '/sessions', '/x/board', '/x/tableau', '/x/contexte']) // « Moi » is withdrawn (23/12/2026), its data stays
   return useAllApps().filter((a) => !taken.has(a.to))
 }
 function Apps({ collapsed }: { collapsed: boolean }) {
@@ -409,6 +301,7 @@ function Apps({ collapsed }: { collapsed: boolean }) {
                       {isActive && <ActiveMark className={activeMark(collapsed)} collapsed={collapsed} />}
                       <a.icon className="size-[18px] shrink-0" strokeWidth={1.7} />
                       {!collapsed && <span className="flex-1 truncate">{label}</span>}
+                      {a.to === '/agents' && <AgentsNavExtra collapsed={collapsed} />}
                     </>
                   )}
                 </NavLink>
@@ -424,13 +317,13 @@ function Apps({ collapsed }: { collapsed: boolean }) {
 /** A project of the sidebar. A click opens it and unfolds its list; a click on the project already open folds the list
  *  back (the chevron does the same without opening the page). Right click (long press on a phone): its menu - new
  *  conversation, new topic, logo, folder, archive, delete (features/iris/projectActions). */
-function ProjectRow({ p, collapsed, active, open, setOpen, onOpenPage }: { p: Project; collapsed: boolean; active: boolean; open: boolean; setOpen: (o: boolean) => void; onOpenPage: () => void }) {
+function ProjectRow({ p, collapsed, active, open, setOpen, onOpenPage, place }: { p: Project; collapsed: boolean; active: boolean; open: boolean; setOpen: (o: boolean) => void; onOpenPage: () => void; place: Place }) {
   const ctx = useContextMenu()
   const { items, dialogs, newTopic } = useProjectActions(p)
   const unread = p.topics.reduce((n, x) => n + x.unread, 0)
   return (
     <div data-project={p.name} className="min-w-0">
-      <div className="group/prow relative" {...ctx.props}>
+      <div className="group/prow relative" {...ctx.props} {...(collapsed ? {} : dragRow(`p:${p.name}`, place.drop))}>
         <button
           type="button"
           onClick={() => {
@@ -466,11 +359,131 @@ function ProjectRow({ p, collapsed, active, open, setOpen, onOpenPage }: { p: Pr
           <ProjectSessions p={p} onDone={() => undefined} onNewTopic={newTopic} />
         </div>
       )}
-      {ctx.menu(items, { className: 'min-w-56' })}
+      {ctx.menu(
+        <>
+          {items}
+          <PlaceItems p={p} place={place} />
+        </>,
+        { className: 'min-w-56' },
+      )}
       {dialogs}
     </div>
   )
 }
+
+/* ---- Order and folders */
+
+type Place = { layout: Layout; drop: (drag: string, target: string, pos: Pos) => void; change: (fn: (l: Layout) => Layout) => void; visible: (key: string) => boolean; newFolder: (withProject?: string) => void }
+
+/** The layout of the bar and what moves it, shared by the computer and the phone. */
+function useProjectTree() {
+  const projects = useVisibleProjects()
+  const { layout, change } = useLayout(projects.map((p) => p.name))
+  const byName = new Map(projects.map((p) => [p.name, p]))
+  const [naming, setNaming] = React.useState<{ folder?: Folder; withProject?: string } | null>(null)
+  const place: Place = {
+    layout,
+    change,
+    drop: (drag, target, pos) => change((l) => move(l, drag, target, pos)),
+    visible: (k) => k.startsWith('f:') || byName.has(k.slice(2)),
+    newFolder: (withProject) => setNaming({ withProject }),
+  }
+  const rows = layout.top.flatMap((k): ({ project: Project } | { folder: Folder; projects: Project[] })[] => {
+    if (k.startsWith('p:')) {
+      const project = byName.get(k.slice(2))
+      return project ? [{ project }] : []
+    }
+    const folder = layout.folders.find((f) => f.id === k.slice(2))
+    return folder ? [{ folder, projects: folder.projects.flatMap((n) => byName.get(n) || []) }] : []
+  })
+  const save = (name: string) =>
+    change((l) => {
+      if (naming?.folder) return { ...l, folders: l.folders.map((f) => (f.id === naming.folder!.id ? { ...f, name } : f)) }
+      const id = newFolderId()
+      const next = { folders: [...l.folders, { id, name, projects: [] }], top: [...l.top, `f:${id}`] }
+      return naming?.withProject ? move(next, `p:${naming.withProject}`, `f:${id}`, 'into') : next
+    })
+  const dialog = naming && <FolderDialog initial={naming.folder?.name || ''} onClose={() => setNaming(null)} onSave={save} />
+  return { rows, place, dialog, rename: (folder: Folder) => setNaming({ folder }) }
+}
+
+/** « Déplacer » in a project's menu (right click; on a phone, a long press). */
+function PlaceItems({ p, place }: { p: Project; place: Place }) {
+  const key = `p:${p.name}`
+  const holder = place.layout.folders.find((f) => f.projects.includes(p.name))
+  return (
+    <>
+      <DropdownMenuSeparator />
+      <DropdownMenuSub>
+        <DropdownMenuSubTrigger>
+          <FolderInput /> Ranger dans…
+        </DropdownMenuSubTrigger>
+        <DropdownMenuSubContent className="min-w-48">
+          {place.layout.folders.map((f) => (
+            <DropdownMenuItem key={f.id} disabled={f.id === holder?.id} onSelect={() => place.drop(key, `f:${f.id}`, 'into')}>
+              <FolderIcon /> {f.name}
+            </DropdownMenuItem>
+          ))}
+          {holder && <DropdownMenuItem onSelect={() => place.drop(key, `f:${holder.id}`, 'after')}>Sortir du dossier</DropdownMenuItem>}
+          <DropdownMenuItem onSelect={() => place.newFolder(p.name)}>
+            <FolderPlus /> Nouveau dossier…
+          </DropdownMenuItem>
+        </DropdownMenuSubContent>
+      </DropdownMenuSub>
+      <DropdownMenuItem onSelect={() => place.change((l) => step(l, key, -1, place.visible))}>
+        <ArrowUp /> Monter
+      </DropdownMenuItem>
+      <DropdownMenuItem onSelect={() => place.change((l) => step(l, key, 1, place.visible))}>
+        <ArrowDown /> Descendre
+      </DropdownMenuItem>
+    </>
+  )
+}
+
+/** A folder of projects: a title that folds; a project dropped on it goes inside. */
+function FolderRow({ folder, place, onRename, open, onToggle, unread, touch, children }: { folder: Folder; place: Place; onRename: () => void; open: boolean; onToggle: () => void; unread: number; touch?: boolean; children: React.ReactNode }) {
+  const ctx = useContextMenu()
+  const key = `f:${folder.id}`
+  const remove = async () => {
+    const ok = await confirm({ title: `Retirer le dossier « ${folder.name} » ?`, description: 'Ses projets ne sont pas supprimés : ils reviennent dans la liste.', confirmText: 'Retirer' })
+    if (!ok) return
+    place.change((l) => {
+      const inside = l.folders.find((f) => f.id === folder.id)?.projects || []
+      return { folders: l.folders.filter((f) => f.id !== folder.id), top: l.top.flatMap((k) => (k === key ? inside.map((n) => `p:${n}`) : [k])) }
+    })
+  }
+  return (
+    <div data-folder={folder.id} className="min-w-0">
+      <button type="button" {...ctx.props} {...(touch ? {} : dragRow(key, place.drop, open))} onClick={onToggle} aria-expanded={open} className={cn(touch ? touchRow : navRow(false), 'text-left')}>
+        <FolderIcon className={cn('shrink-0 text-muted-foreground', touch ? 'size-[22px]' : 'size-[18px]')} strokeWidth={1.7} />
+        <span className="flex-1 truncate">{folder.name}</span>
+        {!open && unread > 0 && <CountBadge count={unread} tone="unread" />}
+        <ChevronRight className={cn('size-3.5 shrink-0 text-muted-foreground transition-transform', open ? 'rotate-90 opacity-70' : touch ? 'opacity-70' : 'opacity-0 group-hover:opacity-70')} />
+      </button>
+      {open && <div className={cn('grid gap-0.5', touch ? 'pl-4' : 'pl-3.5')}>{children}</div>}
+      {ctx.menu(
+        <>
+          <DropdownMenuItem onSelect={onRename}>
+            <Pencil /> Renommer le dossier…
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => place.change((l) => step(l, key, -1, place.visible))}>
+            <ArrowUp /> Monter
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => place.change((l) => step(l, key, 1, place.visible))}>
+            <ArrowDown /> Descendre
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={remove}>
+            <Trash2 /> Retirer le dossier
+          </DropdownMenuItem>
+        </>,
+        { className: 'min-w-52' },
+      )}
+    </div>
+  )
+}
+
+const unreadOf = (projects: Project[]) => projects.reduce((n, p) => n + p.topics.reduce((m, x) => m + x.unread, 0), 0)
 
 function Projects({ collapsed }: { collapsed: boolean }) {
   const t = useT()
@@ -479,33 +492,53 @@ function Projects({ collapsed }: { collapsed: boolean }) {
   const [open, setOpen] = useFold('projects')
   const [adding, setAdding] = React.useState(false)
   const current = /^\/p\/([^/]+)/i.exec(pathname)?.[1]
-  const projects = useVisibleProjects()
+  const { rows, place, dialog, rename } = useProjectTree()
   const [unfolded, setUnfolded] = useUnfolded()
-  const rows = projects.map((p) => (
+  const row = (p: Project) => (
     <ProjectRow
       key={p.name}
       p={p}
+      place={place}
       collapsed={collapsed}
       active={!!current && decodeURIComponent(current) === p.name}
       open={!collapsed && unfolded.has(p.name)}
       setOpen={(o) => setUnfolded(p.name, o)}
       onOpenPage={() => navigate(`/p/${encodeURIComponent(p.name)}`)}
     />
-  ))
+  )
   return (
     <div>
-      {collapsed ? <div aria-hidden className="mx-auto my-2 h-px w-5 bg-sidebar-border" /> : <SectionTitle label="Projets / Sessions" open={open} onToggle={() => setOpen(!open)} testid="projects-section" />}
+      {collapsed ? <div aria-hidden className="mx-auto my-2 h-px w-5 bg-sidebar-border" /> : <SectionTitle label="Sessions" open={open} onToggle={() => setOpen(!open)} testid="projects-section" />}
       {(open || collapsed) && (
         <div className="grid gap-0.5" data-testid="projects-list">
-          {rows}
+          {rows.map((r) =>
+            'project' in r ? (
+              row(r.project)
+            ) : collapsed ? (
+              r.projects.map(row)
+            ) : (
+              // a folder is open until folded (its own key among the unfolded names)
+              <FolderRow key={r.folder.id} folder={r.folder} place={place} onRename={() => rename(r.folder)} open={!unfolded.has(`closed:${r.folder.id}`)} onToggle={() => setUnfolded(`closed:${r.folder.id}`, !unfolded.has(`closed:${r.folder.id}`))} unread={unreadOf(r.projects)}>
+                {r.projects.map(row)}
+              </FolderRow>
+            ),
+          )}
           {!collapsed && (
-            <button type="button" data-testid="new-project" onClick={() => setAdding(true)} className={cn(navRow(false), 'text-left text-muted-foreground/80 hover:text-foreground')}>
-              <Plus className="size-[18px] shrink-0" strokeWidth={1.7} />
-              <span className="truncate">{t('sessions.tree.newProject')}</span>
-            </button>
+            // the two « add » rows are also the drop zone for « at the end, out of every folder »
+            <div className="grid gap-0.5" {...dropTarget('root', place.drop)}>
+              <button type="button" data-testid="new-project" onClick={() => setAdding(true)} className={cn(navRow(false), 'text-left text-muted-foreground/80 hover:text-foreground')}>
+                <Plus className="size-[18px] shrink-0" strokeWidth={1.7} />
+                <span className="truncate">{t('sessions.tree.newProject')}</span>
+              </button>
+              <button type="button" data-testid="new-folder" onClick={() => place.newFolder()} className={cn(navRow(false), 'text-left text-muted-foreground/80 hover:text-foreground')}>
+                <FolderPlus className="size-[18px] shrink-0" strokeWidth={1.7} />
+                <span className="truncate">Nouveau dossier</span>
+              </button>
+            </div>
           )}
         </div>
       )}
+      {dialog}
       {adding && (
         <React.Suspense fallback={null}>
           <NewProjectDialog onClose={() => setAdding(false)} />
@@ -558,7 +591,6 @@ export const IrisSidebar = React.memo(function IrisSidebar() {
           {active && <ActiveMark className={activeMark(collapsed)} collapsed={collapsed} />}
           <e.icon className="size-[18px] shrink-0" style={{ color: off ? undefined : e.color }} strokeWidth={active ? 2 : 1.7} />
           {!collapsed && <span className="flex-1 truncate">{e.label}</span>}
-          {e.key === 'agents' && <AgentsNavExtra collapsed={collapsed} />}
         </NavLink>
       </Tooltip>
     )
@@ -610,7 +642,6 @@ export const IrisSidebar = React.memo(function IrisSidebar() {
               <nav aria-label={t('shell.navigation')} className={cn('grid gap-0.5 px-3 pt-3 pb-3', collapsed && 'px-2.5')}>
                 {ENTRIES.map(entry)}
                 <Apps collapsed={collapsed} />
-                <Discussions collapsed={collapsed} />
                 <Projects collapsed={collapsed} />
               </nav>
             </div>
@@ -668,7 +699,7 @@ export const IrisSidebar = React.memo(function IrisSidebar() {
 export const touchRow = 'flex min-h-11 w-full items-center gap-3 rounded-lg px-2.5 text-left text-[15px] outline-none transition-colors hover:bg-accent active:bg-accent focus-visible:ring-2 focus-visible:ring-ring'
 
 /** A project of the Projets panel on a phone: a tap unfolds it, a long press opens its menu (as the right click). */
-function TouchProjectRow({ p, current, open, setOpen }: { p: Project; current: boolean; open: boolean; setOpen: (o: boolean) => void }) {
+function TouchProjectRow({ p, current, open, setOpen, place }: { p: Project; current: boolean; open: boolean; setOpen: (o: boolean) => void; place: Place }) {
   const navigate = useNavigate()
   const ctx = useContextMenu()
   const { items, dialogs, newTopic } = useProjectActions(p)
@@ -689,7 +720,13 @@ function TouchProjectRow({ p, current, open, setOpen }: { p: Project; current: b
           <ProjectSessions p={p} onDone={() => undefined} touch onNewTopic={newTopic} />
         </div>
       )}
-      {ctx.menu(items, { className: 'min-w-56' })}
+      {ctx.menu(
+        <>
+          {items}
+          <PlaceItems p={p} place={place} />
+        </>,
+        { className: 'min-w-56' },
+      )}
       {dialogs}
     </div>
   )
@@ -702,22 +739,34 @@ export function IrisTouchProjects({ sheet }: { sheet?: boolean } = {}) {
   const current = decodeURIComponent(/^\/p\/([^/]+)/i.exec(pathname)?.[1] || '')
   const [unfolded, setUnfolded] = React.useState<string | null>(current || null)
   const [adding, setAdding] = React.useState(false)
-  const projects = useVisibleProjects()
+  const { rows, place, dialog, rename } = useProjectTree()
+  const [folds, setFold] = useUnfolded()
+  const row = (p: Project) => <TouchProjectRow key={p.name} p={p} place={place} current={current === p.name} open={unfolded === p.name} setOpen={(o) => setUnfolded(o ? p.name : null)} />
   return (
     <div className={cn('flex min-h-0 flex-1 flex-col', !sheet && 'pt-[var(--safe-top)]')} data-testid="iris-touch-projects">
       <div className={cn('min-h-0 flex-1 overflow-y-auto overscroll-contain', !sheet && 'pb-[var(--safe-bottom)]')}>
-      <Discussions touch />
-      <div className="px-4 pt-4 pb-2 text-[22px] font-bold tracking-tight">Projets / Sessions</div>
+      <div className="px-4 pt-4 pb-2 text-[22px] font-bold tracking-tight">Sessions</div>
       <div className="px-2 pb-4">
-        {projects.map((p) => (
-          <TouchProjectRow key={p.name} p={p} current={current === p.name} open={unfolded === p.name} setOpen={(o) => setUnfolded(o ? p.name : null)} />
-        ))}
+        {rows.map((r) =>
+          'project' in r ? (
+            row(r.project)
+          ) : (
+            <FolderRow touch key={r.folder.id} folder={r.folder} place={place} onRename={() => rename(r.folder)} open={!folds.has(`closed:${r.folder.id}`)} onToggle={() => setFold(`closed:${r.folder.id}`, !folds.has(`closed:${r.folder.id}`))} unread={unreadOf(r.projects)}>
+              {r.projects.map(row)}
+            </FolderRow>
+          ),
+        )}
         <button type="button" data-testid="new-project" onClick={() => setAdding(true)} className={cn(touchRow, 'text-muted-foreground')}>
           <Plus className="size-[22px] shrink-0" strokeWidth={1.7} />
           <span className="truncate">{t('sessions.tree.newProject')}</span>
         </button>
+        <button type="button" onClick={() => place.newFolder()} className={cn(touchRow, 'text-muted-foreground')}>
+          <FolderPlus className="size-[22px] shrink-0" strokeWidth={1.7} />
+          <span className="truncate">Nouveau dossier</span>
+        </button>
       </div>
       </div>
+      {dialog}
       {adding && (
         <React.Suspense fallback={null}>
           <NewProjectDialog onClose={() => setAdding(false)} />
