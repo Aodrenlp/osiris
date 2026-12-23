@@ -5,7 +5,7 @@ description: Le compte Google de l'utilisateur branché sur Osiris (Drive, Docs,
 
 # Google
 
-La connexion se fait une fois par l'utilisateur : Osiris -> Connexions -> Organisation -> Google. Ensuite,
+La connexion se fait une fois par l'utilisateur : Osiris -> Réglages -> Outils MCP -> Google. Ensuite,
 `/root/contexte/bin/iris-google status`, puis `iris-google --help` pour les commandes (agenda, drive, lire, deposer, mails,
 mail, contacts, taches, api).
 

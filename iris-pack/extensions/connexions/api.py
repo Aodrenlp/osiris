@@ -10,7 +10,7 @@ Aussi deux petits services pour l'interface d'Osiris (barre latérale, page d'un
 - POST archive {project, archived} -> la même liste, mise à jour
 - POST logo {project, action: upload|generate|remove, data?, type?, idea?} -> {ok, logo}  (le logo d'un PROJET, jamais
   celui d'Osiris ; « generate » dessine un SVG par un appel direct au modèle, sans ouvrir de conversation)
-Les sources elles-mêmes (catalogue, interrupteurs) restent dans /root/contexte/bin/contexte_lib.py.
+Les sources elles-mêmes (liste, interrupteurs) restent dans /root/contexte/bin/contexte_lib.py.
 """
 import json
 import os
@@ -230,50 +230,17 @@ NICE = {"moi.md": "Qui je suis", "casquettes.md": "Mes casquettes", "portrait.md
         "SKILL.md": "La méthode", "JOURNAL.md": "Journal de l'atelier", "atelier.md": "L'atelier", "tests.md": "Les tests", "cadre.md": "Le cadre"}
 
 
-def scope_notes(scope: str) -> dict:
-    groups = []
-    for title, pats, newest in SCOPES.get(scope, []):
-        files: list[Path] = []
-        for pat in pats:
-            base = Path("/") if pat.startswith("/") else CTX
-            files += sorted(base.glob(pat.lstrip("/")))
-        files = [f for f in dict.fromkeys(files) if f.is_file()]
-        if newest:
-            files.sort(key=lambda f: -f.stat().st_mtime)
-        items = []
-        for f in files:
-            name = NICE.get(f.name) or f.stem
-            if f.name == "README.md":
-                name = "Le dossier Contexte" if f.parent == CTX else "Le dossier de la carte"
-            if f.name == "CLAUDE.md":
-                name = "Consignes des sessions d'Osiris"
-            items.append({"path": str(f), "name": name, "mtime": f.stat().st_mtime})
-        if items:
-            groups.append({"title": title, "items": items})
-    return {"groups": groups, "total": sum(len(g["items"]) for g in groups)}
-
-
-REFORMULER = (
-    "Tu reformules un message qu'une personne s'apprête à envoyer à son assistant IA, souvent dicté à la voix. "
-    "Rends-le plus clair sans rien changer au fond : mêmes demandes, mêmes détails, mêmes noms, même intention, même ton "
-    "et même langue (le tutoiement reste). Corrige les fautes, les répétitions et les erreurs de dictée évidentes, "
-    "remets les idées dans un ordre logique ; si le message contient plusieurs demandes, tu peux les séparer en lignes "
-    "courtes. N'ajoute aucune information, ne retire rien d'important, ne réponds pas au message et n'exécute rien. "
-    "Renvoie uniquement le message reformulé, sans guillemets, sans titre, sans commentaire."
-)
-
-
-# La méthode est le skill « reformuler-prompt » (une seule source, aussi utilisable en conversation) ; ceci l'adapte au
-# bouton, dont la réponse remplace directement le message dans la zone de saisie.
-BOUTON = (
-    "\n\n## Mode bouton (prioritaire sur tout ce qui précède, format compris)\n"
-    "Ta réponse remplace le message dans la zone de saisie, et il part ensuite à l'assistant de cette personne. Renvoie "
-    "uniquement le message reformulé : pas de titre « Prompt reformulé », pas de citation, pas de section « À préciser » "
-    "ou « Modifications », aucun commentaire. Garde la première personne et la voix de la personne. Intervention légère "
-    "si le message est clair : ne transforme pas une phrase en cahier des charges, pas de rôle ajouté. Un champ entre "
-    "crochets seulement si la demande est inutilisable sans lui, écrit [ainsi], sans accent grave. Aucune question, jamais : le message est la matière à "
-    "reformuler, tu n'y réponds pas et tu n'exécutes rien."
-)
+def cerveau(ws: str) -> dict:
+    """Réglages → Second cerveau : le coffre est-il joignable, et quel est le dernier contexte sauvegardé ?"""
+    ob = C._obsidian()  # noqa: SLF001 - même bibliothèque, pas d'équivalent public
+    root = Path(ws)
+    saves = sorted(p.name for p in root.glob("sauvegardes/[0-9][0-9][0-9] - *") if p.is_dir())  # la plus récente d'abord
+    rep = _read(root / "memoire" / "report.json")
+    return {"device": ob.get("device"), "online": ob.get("online"), "vault": ob.get("vault", ""),
+            "on": "obsidian" not in C._state().get("off", []),  # noqa: SLF001
+            "saves": len(saves), "last": saves[0] if saves else "",
+            "last_file": str(root / "sauvegardes" / saves[0] / "Revue.md") if saves else "",
+            "reported": rep.get("at"), "reported_folder": rep.get("folder", ""), "rule": str(root / "memoire" / "compactage.md")}
 
 
 def _consignes(ws: str) -> str:
@@ -346,7 +313,7 @@ def ranger(body: dict) -> dict:
     return data
 
 
-# Le catalogue de connecteurs (MCP distants) et les skills, pour la page Connexions.
+# Les skills (suppression depuis Réglages → Skills).
 CLAUDE_DIR = Path(os.environ.get("CLAUDE_CONFIG_DIR") or "/root/.claude")
 MARCHE = "@iris-skills"
 
@@ -357,19 +324,6 @@ def _read(p: Path) -> dict:
         return d if isinstance(d, dict) else {}
     except (OSError, ValueError):
         return {}
-
-
-def catalogue() -> dict:
-    try:
-        items = json.loads(Path(__file__).with_name("catalogue.json").read_text())
-    except (OSError, ValueError):
-        items = []
-    urls, names = set(), set()
-    for f in (CLAUDE_DIR / ".claude.json", CLAUDE_DIR / "settings.json"):
-        for name, spec in (_read(f).get("mcpServers") or {}).items():
-            names.add(name)
-            urls.add(str((spec or {}).get("url", "")).rstrip("/"))
-    return {"items": [{**c, "added": c["id"] in names or c["url"].rstrip("/") in urls} for c in items]}
 
 
 def _skill(f: Path) -> dict:
@@ -405,18 +359,6 @@ def skills(ws: str) -> dict:
     mine = [_skill(f) for f in sorted(Path(ws).glob(".claude/skills/*/SKILL.md"))]
     base = [_skill(f) for f in sorted(CLAUDE_DIR.glob("skills/*/SKILL.md"))]
     return {"mine": mine, "base": base, "families": families}
-
-
-def switch_skills(ws: str, family: str, on: bool) -> dict:
-    if not any(f["id"] == family for f in skills(ws)["families"]):
-        return {"error": "not_found", "message": "Famille inconnue."}
-    import shutil
-    import subprocess
-    r = subprocess.run([shutil.which("claude") or "claude", "plugin", "enable" if on else "disable", family + MARCHE],
-                       env={**os.environ, "CLAUDE_CONFIG_DIR": str(CLAUDE_DIR)}, capture_output=True, text=True, timeout=60)
-    if r.returncode != 0 and "already" not in (r.stdout + r.stderr):
-        return {"error": "failed", "message": (r.stderr or r.stdout).strip()[-200:]}
-    return skills(ws)
 
 
 def remove_skills(ws: str, family: str = "", path: str = "") -> dict:
@@ -600,18 +542,12 @@ def handle(ctx, method, path, query, body):
         return {"daylist": bool(d.get("connected")), "daylist_url": d.get("url") or ""}
     if method == "GET" and path == "connexions":
         return connexions()
-    if method == "GET" and path == "scope-notes":
-        return scope_notes(str(query.get("scope", "")))
     if method == "GET" and path == "notes":
         return notes(ctx["workspace"], str(query.get("project", "")))
     if method == "GET" and path == "tree":
         return tree(ctx["workspace"], str(query.get("project", "")), str(query.get("dir", "")))
-    if method == "GET" and path == "catalogue":
-        return catalogue()
-    if method == "GET" and path == "skills":
-        return skills(ctx["workspace"])
-    if method == "POST" and path == "skills":
-        return switch_skills(ctx["workspace"], str(body.get("family", "")), bool(body.get("on")))
+    if method == "GET" and path == "cerveau":
+        return cerveau(ctx["workspace"])
     if method == "POST" and path == "skills/supprimer":
         return remove_skills(ctx["workspace"], str(body.get("family", "")), str(body.get("skill", "")))
     if method == "GET" and path == "rangement":

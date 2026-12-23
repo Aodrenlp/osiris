@@ -3095,6 +3095,8 @@ export const ja: Record<keyof typeof en, string> = {
   "pwa.card.qr": "スキャンしてスマートフォンで開く",
   "pwa.card.qrLocal": "このページはサーバー自体のアドレスで開かれているため、スマートフォンからは接続できません。コードを表示するには、Osiris を公開アドレスで開いてください。",
   "settings.memory": "メモリ",
+  'settings.brain': '第二の脳',
+  'settings.brain.desc': 'Obsidian の保管庫は接続されているか、最後に保存されたコンテキストは何か。',
   "settings.memory.desc": "セカンドブレインの整理：memory.md のサイズ上限とクリーンアップ",
   "notify.title": "このブラウザ",
   "notify.desc": "別のタブやアプリにいても、回答の準備ができたら通知します。未読の回答の表示方法も設定できます。この設定はこのブラウザに保存されます。",

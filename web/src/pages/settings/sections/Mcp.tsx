@@ -297,6 +297,18 @@ export function McpSection() {
   const checking = data?.checking || check.isPending
   return (
     <SectionStack>
+      <SettingsCard
+        title="Google"
+        description="Drive, Docs, Agenda, Gmail, Contacts et Tâches, en une seule connexion. Rien n’est envoyé ni supprimé sans ton accord."
+        actions={
+          <Button size="sm" variant="outline" asChild>
+            <Link to="/x/connexions">Configurer</Link>
+          </Button>
+        }
+        className="[&>div:last-child]:hidden [&>div:first-child]:pb-[var(--pad-card)]"
+      >
+        {null}
+      </SettingsCard>
       <Callout tone="info" title={t('mcp.whatTitle')}>
         {t('mcp.whatExplain')}
       </Callout>
@@ -307,11 +319,6 @@ export function McpSection() {
           <div className="flex flex-wrap items-center gap-2">
             <Button size="sm" variant="outline" onClick={() => check.mutate()} disabled={checking || !servers.length}>
               <RefreshCw className={checking ? 'animate-spin' : undefined} /> {checking ? t('mcp.checking') : t('mcp.check')}
-            </Button>
-            <Button size="sm" variant="outline" asChild>
-              <Link to="/x/connexions?tab=catalogue">
-                <Plug /> Catalogue
-              </Link>
             </Button>
             <Button size="sm" onClick={() => setAdding(true)}>
               <Plus /> {t('mcp.add')}

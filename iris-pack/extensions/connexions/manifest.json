@@ -1,6 +1,6 @@
 {
   "id": "connexions",
-  "name": {"en": "Connections", "fr": "Connexions"},
+  "name": {"en": "Google", "fr": "Google"},
   "type": "page",
   "icon": "plug",
   "version": "1.0.0",

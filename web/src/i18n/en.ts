@@ -3142,6 +3142,8 @@ export const en = {
   'pwa.card.qr': 'Scan to open on your phone',
   'pwa.card.qrLocal': "This page is open on the server's own address, which a phone cannot reach: open Osiris from its public address to get the code.",
   'settings.memory': 'Memory',
+  'settings.brain': 'Second brain',
+  'settings.brain.desc': 'Is your Obsidian vault connected, and what context was saved last.',
   'settings.memory.desc': 'Second brain cleaner: memory.md size limit and clean-up',
   'notify.title': "In this browser",
   'notify.desc': "Be told when an answer is ready, even from another tab or app, and how unread answers show. Saved in this browser.",

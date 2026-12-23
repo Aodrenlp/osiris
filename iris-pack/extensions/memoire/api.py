@@ -12,7 +12,7 @@ Tout est du Markdown dans le workspace, donc sauvegardé, restauré sur un serve
   sauvegardes/<n> - <date heure>/             une copie datée de tous les projets, la plus récente en haut
 
 En ligne de commande : python api.py brancher | archive | liste | fusion ID ID [--titre T] | importer [FICHIER] | index
-                       | sauver | paquet
+                       | sauver | paquet | reporte
 """
 from __future__ import annotations
 
@@ -421,7 +421,7 @@ def wrapper() -> Path:
     pkg = Path(maxxing.__file__).resolve().parents[1]
     dirs = Path(config.state_dir("backup")).parent
     target = home() / "sauver.sh"
-    write(target, "#!/bin/sh\n# écrit par l'extension Mémoire : sauver (défaut) ou paquet\n"
+    write(target, "#!/bin/sh\n# écrit par l'extension Mémoire : sauver (défaut), paquet ou reporte\n"
           f"exec env -u MAXXING_SESSION PYTHONPATH={shlex.quote(str(pkg))} MAXXING_STATE={shlex.quote(str(dirs))} "
           f"{shlex.quote(sys.executable)} {shlex.quote(str(Path(__file__).resolve()))} \"${{1:-sauver}}\"\n")
     return target
@@ -632,6 +632,8 @@ def main(argv: list[str]) -> None:
         print(import_exports(args[0] if args else ""))
     elif cmd == "sauver":
         print(report(save()))
+    elif cmd == "reporte":             # la dernière sauvegarde vient d'être copiée dans le coffre Obsidian
+        keep("report.json", {"at": dt.datetime.now().timestamp(), "folder": next((p.name for p in folders()), "")})
     elif cmd == "paquet":
         print(f"memoire/export/derniere.zip : {pack()}")
     elif cmd == "brancher":            # à l'installation : les conversations sont sauvegardées et restaurées

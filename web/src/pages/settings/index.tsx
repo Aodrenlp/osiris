@@ -29,6 +29,7 @@ import { TemplatesSection } from './sections/Templates'
 import { ImportSection } from './sections/Import'
 import { AppearanceSection } from './sections/Appearance'
 import { SkillsSection } from './sections/Skills'
+import { SecondBrainSection } from './sections/SecondBrain'
 import { AlertsSection, FeedSection } from './sections/Notifications'
 import { UsageSection } from './sections/Usage'
 import { AboutSection } from './sections/About'
@@ -93,6 +94,7 @@ const COMPONENTS: Record<SettingsSectionId, React.ComponentType> = {
   events: EventsSection,
   browser: BrowserSection,
   devices: DevicesSection,
+  brain: SecondBrainSection,
 }
 
 // The dictionary groups a section shows beyond the route's (pages/routeGroups.ts: the section list and the shared

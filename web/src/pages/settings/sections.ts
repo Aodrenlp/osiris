@@ -1,12 +1,12 @@
 // Settings sub-navigation (route /settings/:section). Lightweight on purpose: also used by the palette.
 // Sections are grouped under headings in the left column (and in the phone tabs, in the same order).
 // Old ids keep working: SECTION_MOVED sends them to the section that took their content.
-import { UserRound, MessageCircle, BarChart3, Cpu, Wallet, Globe, Bell, FileInput, History, Info, LayoutGrid, LayoutTemplate, ToggleRight, Brain, Clock, DatabaseBackup, KeyRound, Mic, MonitorSmartphone, Paintbrush, Palette, PanelsTopLeft, Paperclip, Radar, Plug, Rss, Send, Server, Shield, SlidersHorizontal, Sparkles, Trash2, Users, Webhook, Zap, type LucideIcon } from 'lucide-react'
+import { UserRound, MessageCircle, BarChart3, Cpu, Wallet, Globe, Bell, FileInput, History, Info, LayoutGrid, LayoutTemplate, ToggleRight, Brain, Clock, DatabaseBackup, KeyRound, Mic, MonitorSmartphone, NotebookText, Paintbrush, Palette, PanelsTopLeft, Paperclip, Radar, Plug, Rss, Send, Server, Shield, SlidersHorizontal, Sparkles, Trash2, Users, Webhook, Zap, type LucideIcon } from 'lucide-react'
 import type { TKey } from '@/i18n'
 
 export type SettingsSectionId =
   | 'general' | 'appearance' | 'profile' | 'security' | 'features'
-  | 'engine' | 'providers' | 'memory' | 'skills' | 'mcp' | 'keys' | 'browser' | 'devices' | 'usage'
+  | 'engine' | 'providers' | 'memory' | 'skills' | 'mcp' | 'keys' | 'browser' | 'devices' | 'brain' | 'usage'
   | 'crons' | 'webhooks' | 'events' | 'alerts' | 'feed' | 'telegram' | 'messaging' | 'voice'
   | 'widgets' | 'pages' | 'views' | 'themes' | 'community'
   | 'templates' | 'import' | 'backup' | 'attachments' | 'trash'
@@ -39,6 +39,7 @@ export const SETTINGS_SECTIONS: { id: SettingsSectionId; group: SettingsGroupId;
   { id: 'keys', group: 'ai', label: 'settings.keys', description: 'settings.keys.desc', icon: KeyRound, keywords: 'secrets vault env api keys' },
   { id: 'browser', group: 'ai', label: 'nav.browser', description: 'browser.settingsDesc', icon: Globe, keywords: 'browser chromium harness browser web pages sign in login captcha profiles connections proxy tailscale phone exit navigateur' },
   { id: 'devices', group: 'ai', label: 'nav.devices', description: 'devices.settingsDesc', icon: MonitorSmartphone, keywords: 'devices computer phone android mac windows linux harness link computer use screen remote control take over appareils' },
+  { id: 'brain', group: 'ai', label: 'settings.brain', description: 'settings.brain.desc', icon: NotebookText, keywords: 'second brain obsidian vault coffre context contexte memory sauvegarde jalon checkpoint' },
   { id: 'usage', group: 'ai', label: 'settings.usage', description: 'settings.usage.desc', icon: BarChart3, keywords: 'stats usage quota tokens statistics plan limit cost' },
   { id: 'crons', group: 'automate', label: 'nav.crons', description: 'crons.description', icon: Clock, keywords: 'cron jobs schedule scheduled tasks timer recurring once history run' },
   { id: 'webhooks', group: 'automate', label: 'nav.webhooks', description: 'settings.webhooks.desc', icon: Webhook, keywords: 'webhook webhooks url stripe shopify github zapier n8n make ifttt shortcut iphone tasker incoming data automation' },

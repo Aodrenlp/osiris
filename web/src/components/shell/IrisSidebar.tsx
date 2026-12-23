@@ -1,11 +1,11 @@
-// Iris: the sidebar, as bare as Things 3. No logo. At the top the search, then two constant entries (Connexions,
+// Iris: the sidebar, as bare as Things 3. No logo. At the top the search, then one constant entry (
 // Archives), the apps (Agents among them), then the projects - ordered and filed in folders (features/iris/rangement) -
 // each with its favicon (a click opens the project: Conversation · Tâches · Notes, pages/projet). At the foot: the Claude quota
 // and Apps (every other page lives there).
 import * as React from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Archive, ChevronRight, ArrowDown, ArrowUp, Folder as FolderIcon, FolderInput, FolderPlus, Hash, Pencil, Trash2, PanelLeftClose, PanelLeftOpen, Plug, Plus, Search, Settings, type LucideIcon } from 'lucide-react'
+import { Archive, ChevronRight, ArrowDown, ArrowUp, Folder as FolderIcon, FolderInput, FolderPlus, Hash, Pencil, Trash2, PanelLeftClose, PanelLeftOpen, Plus, Search, Settings, type LucideIcon } from 'lucide-react'
 import { SECOND_W, SIDEBAR_W, useUI } from '@/stores/ui'
 import { sideMax } from './barWidths'
 import { useViewportWidth } from './useViewportWidth'
@@ -67,7 +67,6 @@ export function useBoardView(): string {
 
 type Entry = { key: string; to: string; label: string; icon: LucideIcon; color: string; daylist?: boolean }
 const ENTRIES: Entry[] = [
-  { key: 'connexions', to: '/x/connexions', label: 'Connexions', icon: Plug, color: '#30a46c' },
   { key: 'archives', to: '/archives', label: 'Archives', icon: Archive, color: '#8b8d98' },
 ]
 
@@ -278,7 +277,7 @@ const NewProjectDialog = React.lazy(() => import('@/pages/sessions/Tree').then((
 /** Every other app of this install (pages switched on, page extensions), under the constant entries: Iris has no
  *  Apps panel (no Grip in the foot). */
 function useOtherApps() {
-  const taken = new Set([...ENTRIES.map((e) => e.to), '/sessions', '/x/board', '/x/tableau', '/x/contexte']) // « Moi » is withdrawn (23/12/2026), its data stays
+  const taken = new Set([...ENTRIES.map((e) => e.to), '/x/connexions', '/sessions', '/x/board', '/x/tableau', '/x/contexte']) // « Moi » is withdrawn (23/12/2026), its data stays
   return useAllApps().filter((a) => !taken.has(a.to))
 }
 function Apps({ collapsed }: { collapsed: boolean }) {
@@ -578,11 +577,11 @@ export const IrisSidebar = React.memo(function IrisSidebar() {
   const entry = (e: Entry) => {
     const active = isActive(e)
     const off = e.daylist && !daylist
-    const tip = off ? `${e.label} · connecte Daylist dans Connexions` : collapsed ? e.label : null
+    const tip = off ? `${e.label} · connecte Daylist dans Listes` : collapsed ? e.label : null
     return (
       <Tooltip key={e.key} content={tip} side="right">
         <NavLink
-          to={off ? '/x/connexions' : e.to}
+          to={off ? '/x/board' : e.to}
           onClick={() => window.setTimeout(() => window.dispatchEvent(new Event('iris:view')), 0)}
           data-nav={e.key}
           aria-label={collapsed ? e.label : undefined}

@@ -3095,6 +3095,8 @@ export const zh: Record<keyof typeof en, string> = {
   "pwa.card.qr": "扫描以在手机上打开",
   "pwa.card.qrLocal": "此页面是通过服务器的内部地址打开的，手机无法访问：请通过 Osiris 的公开地址打开以获取二维码。",
   "settings.memory": "记忆",
+  'settings.brain': '第二大脑',
+  'settings.brain.desc': '你的 Obsidian 库是否已连接，以及最近保存的上下文。',
   "settings.memory.desc": "第二大脑清理：memory.md 大小限制与清理",
   "notify.title": "在此浏览器中",
   "notify.desc": "回复就绪时收到提醒，即使在其他标签页或应用中也一样，并显示未读回复的方式。仅保存在此浏览器中。",

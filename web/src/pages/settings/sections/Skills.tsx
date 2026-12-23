@@ -3,7 +3,9 @@
 // every update, so only open them). Changes go through Claude: "Edit with Claude" / "New skill" open a session draft.
 import * as React from 'react'
 import { useNavigate } from 'react-router'
-import { Eye, MoreHorizontal, Plus, Search, Share2, Sparkles, WandSparkles } from 'lucide-react'
+import { Eye, MoreHorizontal, Plus, Search, Share2, Sparkles, Trash2, WandSparkles } from 'lucide-react'
+import { useQueryClient } from '@tanstack/react-query'
+import { api } from '@/lib/api'
 import { useSkills, type Skill } from '@/lib/queries'
 import { useT } from '@/i18n'
 import { Badge, Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, EmptyState, Input, Skeleton , useContextMenu } from '@/components/ui'
@@ -32,6 +34,14 @@ function SkillRow({ s }: { s: Skill }) {
   const harness = useHarnessTopic()
   const mine = s.origin !== 'product'
   const ctx = useContextMenu({ disabled: !mine })
+  const cache = useQueryClient()
+  // Osiris: a skill of yours is put aside (its folder is moved, so it can be brought back), after a confirmation
+  const remove = async () => {
+    if (!window.confirm(`Supprimer le skill « ${s.name} » ?`)) return
+    const r = await api.post<{ error?: string; message?: string }>('/api/ext/connexions/skills/supprimer', { skill: s.path })
+    if (r.error) window.alert(r.message || r.error)
+    await cache.invalidateQueries()
+  }
   const items = (
     <>
       <DropdownMenuItem onSelect={() => navigate(draftUrl(topicOf(s, harness), t('skills.editPrompt', { name: s.name, path: s.path })))}>
@@ -40,6 +50,11 @@ function SkillRow({ s }: { s: Skill }) {
       <DropdownMenuItem onSelect={() => navigate(draftUrl(harness, t('skills.publishPrompt', { name: s.name, path: s.path })))}>
         <Share2 /> {t('skills.publish')}
       </DropdownMenuItem>
+      {s.origin === 'workspace' && (
+        <DropdownMenuItem onSelect={() => void remove()}>
+          <Trash2 /> Supprimer
+        </DropdownMenuItem>
+      )}
     </>
   )
   return (

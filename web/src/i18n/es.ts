@@ -3095,6 +3095,8 @@ export const es: Record<keyof typeof en, string> = {
   "pwa.card.qr": "Escanea para abrir en tu teléfono",
   "pwa.card.qrLocal": "Esta página está abierta en la dirección propia del servidor, a la que un teléfono no puede acceder: abre Osiris desde su dirección pública para obtener el código.",
   "settings.memory": "Memoria",
+  'settings.brain': 'Segundo cerebro',
+  'settings.brain.desc': 'Si tu bóveda de Obsidian está conectada y cuál fue el último contexto guardado.',
   "settings.memory.desc": "Limpieza del segundo cerebro: límite de tamaño de memory.md y limpieza",
   "notify.title": "En este navegador",
   "notify.desc": "Recibe un aviso cuando una respuesta esté lista, incluso desde otra pestaña o aplicación, y cómo se muestran las respuestas no leídas. Se guarda en este navegador.",

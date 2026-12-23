@@ -3112,6 +3112,8 @@ export const fr: Record<keyof typeof en, string> = {
   'pwa.card.qr': 'Scannez pour ouvrir sur votre téléphone',
   'pwa.card.qrLocal': "Cette page est ouverte sur l'adresse interne du serveur, qu'un téléphone ne peut pas joindre : ouvrez Osiris depuis son adresse publique pour avoir le code.",
   'settings.memory': 'Mémoire',
+  'settings.brain': 'Second cerveau',
+  'settings.brain.desc': 'Ton coffre Obsidian est-il connecté, et quel est le dernier contexte sauvegardé.',
   'settings.memory.desc': 'Nettoyage du second cerveau : limite de taille des memory.md',
   'notify.title': "Dans ce navigateur",
   'notify.desc': "Soyez prévenu quand une réponse est prête, même depuis un autre onglet ou une autre appli, et voyez les réponses non lues. Réglage propre à ce navigateur.",

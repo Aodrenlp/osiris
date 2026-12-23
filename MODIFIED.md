@@ -12,5 +12,6 @@ Modifications (décembre 2026) :
 - 23/12 : nom « Osiris » et sa mascotte, dossiers de projets, réflexion repliée en une ligne, catalogue de connecteurs,
   historique de consommation, Google dans « Connexions » (Drive, Agenda, Gmail…), installation en une commande (`osiris.sh`).
 - 23/12 : application « Mémoire » : conversations en Markdown, reprise, fusion, import ChatGPT et Claude, historique des mémoires.
+- 23/12 : « Connexions » réduite à Google (Réglages → MCP), Réglages → Second cerveau, jalons dans l’historique.
 
 Les dossiers, commandes et l'adresse de ce dépôt gardent « iris ».

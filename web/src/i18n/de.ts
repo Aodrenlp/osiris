@@ -3095,6 +3095,8 @@ export const de: Record<keyof typeof en, string> = {
   "pwa.card.qr": "Scannen, um auf deinem Handy zu öffnen",
   "pwa.card.qrLocal": "Diese Seite ist über die interne Adresse des Servers geöffnet, die ein Smartphone nicht erreichen kann: Öffne Osiris über die öffentliche Adresse, um den Code zu erhalten.",
   "settings.memory": "Gedächtnis",
+  'settings.brain': 'Zweites Gehirn',
+  'settings.brain.desc': 'Ist dein Obsidian-Vault verbunden, und welcher Kontext wurde zuletzt gesichert.',
   "settings.memory.desc": "Bereinigung des zweiten Gehirns: Größenlimit für memory.md und Aufräumen",
   "notify.title": "In diesem Browser",
   "notify.desc": "Lass dich benachrichtigen, wenn eine Antwort bereit ist, auch aus einem anderen Tab oder einer anderen App, und lege fest, wie ungelesene Antworten angezeigt werden. In diesem Browser gespeichert.",
