@@ -10,6 +10,6 @@ Modifications (décembre 2026) :
 - 20 à 22/12 : projets dans la barre, page projet (tâches, conversation, fichiers), version téléphone, renommage,
   archives, reformulation d'un message, empreinte CO₂ et coût par réponse, application « Connexions » (`iris-pack/`).
 - 23/12 : nom « Osiris » et sa mascotte, dossiers de projets, réflexion repliée en une ligne, catalogue de connecteurs,
-  historique de consommation.
+  historique de consommation, Google dans « Connexions » (Drive, Agenda, Gmail…), installation en une commande (`osiris.sh`).
 
 Les dossiers, commandes et l'adresse de ce dépôt gardent « iris ».

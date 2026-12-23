@@ -12,5 +12,5 @@ for f in "$HERE"/extensions/connexions/*; do
 done
 cp -r "$HERE/skills/." "$WS/.claude/skills/"
 [ ! -f "$C/bin/contexte_lib.py" ] || cp -p "$C/bin/contexte_lib.py" "$C/bin/contexte_lib.py.avant-$(date +%Y%m%d-%H%M%S)"
-cp "$HERE/bin/contexte_lib.py" "$C/bin/"
+cp "$HERE/bin/"* "$C/bin/"; chmod +x "$C/bin/iris-google"
 echo "Fait. Recharge Osiris : « Connexions » est dans la barre."

@@ -115,21 +115,21 @@
   "id": "gmail",
   "name": "Gmail",
   "url": "https://gmailmcp.googleapis.com/mcp/v1",
-  "mode": "cle",
+  "mode": "google",
   "group": "E-mail, agenda, fichiers"
  },
  {
   "id": "google-calendar",
   "name": "Google Agenda",
   "url": "https://calendarmcp.googleapis.com/mcp/v1",
-  "mode": "cle",
+  "mode": "google",
   "group": "E-mail, agenda, fichiers"
  },
  {
   "id": "google-drive",
   "name": "Google Drive",
   "url": "https://drivemcp.googleapis.com/mcp/v1",
-  "mode": "cle",
+  "mode": "google",
   "group": "E-mail, agenda, fichiers"
  },
  {

@@ -5,6 +5,7 @@ Aussi deux petits services pour l'interface d'Osiris (barre latérale, page d'un
 - GET notes?project=X   -> les notes et documents du dossier d'un projet
 - GET tree?project=X&dir=a/b -> un dossier du projet (Osiris + Harness fusionnés)
 - GET/POST rangement    -> {folders:[{id,name,projects}], top:["f:id","p:nom"]}  (dossiers de projets, ordre)
+- POST google/client {json} | connect {origin} | finish {code,state} | disconnect | forget   (moteur : /root/contexte/bin/google_lib.py)
 - GET archives          -> {"projects": [noms]}  (projets archivés : cachés de la barre, listés dans Archives)
 - POST archive {project, archived} -> la même liste, mise à jour
 - POST logo {project, action: upload|generate|remove, data?, type?, idea?} -> {ok, logo}  (le logo d'un PROJET, jamais
@@ -31,6 +32,38 @@ def _daylist() -> dict:
         return DL.status()
     except Exception:  # noqa: BLE001 - la barre ne doit jamais tomber à cause de Daylist
         return {"connected": False}
+
+
+def _google() -> dict:
+    try:
+        import google_lib as GL
+        return GL.status()
+    except Exception:  # noqa: BLE001 - la page ne doit jamais tomber à cause de Google
+        return {"connected": False, "client": False, "services": [], "missing": []}
+
+
+def google(path: str, body: dict) -> dict:
+    """Connexion à Google : client (le fichier .json de Google) -> connect (page de Google) -> finish ; disconnect, forget."""
+    import google_lib as GL
+    try:
+        if path == "google/client":
+            GL.save_client(str(body.get("json", ""))[:20000])
+        elif path == "google/connect":
+            origin = str(body.get("origin", "")).rstrip("/")
+            if not origin.startswith("https://") and not origin.startswith("http://localhost"):
+                return {"error": "bad_origin", "message": "Ouvre Osiris par son adresse https : Google refuse les autres."}
+            return {"url": GL.start_auth(origin + "/x/connexions")}
+        elif path == "google/finish":
+            GL.finish_auth(str(body.get("code", "")), str(body.get("state", "")))
+        elif path == "google/disconnect":
+            GL.disconnect()
+        elif path == "google/forget":
+            GL.forget_client()
+        else:
+            return {"error": "not_found", "message": "Route inconnue."}
+    except GL.GoogleError as e:
+        return {"error": "google", "message": str(e)}
+    return connexions()
 
 
 def _mail_accounts() -> list[dict]:
@@ -60,12 +93,18 @@ def connexions() -> dict:
     dl = src.get("daylist", {})
     ob = src.get("obsidian", {})
     mails = _mail_accounts()
+    gg = _google()
     out = [
         {"id": "obsidian", "name": "Second cerveau", "group": "Organisation", "icon": "brain", "color": "#8e4ec6",
          "desc": "Ton coffre Obsidian, lu en direct sur ton Mac par Harness Link, sans copie. Jamais le dossier Coffre/.",
          "state": ("on" if ob.get("online") else "offline") if ob.get("device") else "off",
          "detail": (ob.get("device") or "") if ob.get("device") else "Ouvre Harness Link sur le Mac, relié à Osiris.",
          "toggle": True, "enabled": ob.get("on", False)},
+        {"id": "google", "name": "Google", "group": "Organisation", "icon": "google", "color": "#ffffff",
+         "desc": "Drive, Docs, Sheets, Agenda, Gmail, Contacts et Tâches, en une seule connexion. Rien n'est envoyé, partagé ni supprimé sans ton accord.",
+         "state": "on" if gg["connected"] else "off", "client": gg["client"], "since": gg.get("since"),
+         "detail": " · ".join(x for x in [gg.get("email") or "", "sans " + ", ".join(gg["missing"]) if gg["missing"] else ""] if x) if gg["connected"]
+         else "Google a coupé l'accès : reconnecte-le." if gg.get("lost") else "", "toggle": False},
         {"id": "mail", "name": "Boîte mail", "group": "Échanges", "icon": "mail", "color": "#0090ff",
          "desc": "Tes e-mails, plusieurs boîtes possibles (Gmail compris) : Osiris les lit, les trie et prépare des réponses (rien n'est envoyé sans toi).",
          "state": "on" if mails else "off", "detail": ", ".join(a.get("address") or a.get("email") or a.get("name") or "" for a in mails),
@@ -563,6 +602,8 @@ def handle(ctx, method, path, query, body):
         return logo(ctx["workspace"], str(body.get("project", "")), body)
     if method == "POST" and path == "reformuler":
         return reformuler(str(body.get("text", "")), ctx["workspace"])
+    if method == "POST" and path.startswith("google/"):
+        return google(path, body)
     if method == "POST" and path == "toggle":
         sid = str(body.get("id", ""))
         if not any(s["id"] == sid and s["kind"] != "a_venir" for s in C.CATALOG):
