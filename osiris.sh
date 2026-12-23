@@ -2,7 +2,7 @@
 # Installe Osiris en entier sur un serveur Ubuntu 24.04 neuf, en root :
 #   curl -fsSL https://raw.githubusercontent.com/Aodrenlp/iris-harnais/main/osiris.sh | bash
 # 1. le harnais (install.sh : il pose ses questions et finit par un lien à ouvrir) ;
-# 2. l'application « Connexions » et les skills d'Osiris (iris-pack/). Peut être relancé sans rien perdre.
+# 2. l'applications « Connexions » et « Mémoire », skills d'Osiris (iris-pack/). Peut être relancé sans rien perdre.
 set -euo pipefail
 main() {
   [ "$(id -u)" = 0 ] || { echo "À lancer en root : sudo -i, puis la même commande."; exit 1; }
