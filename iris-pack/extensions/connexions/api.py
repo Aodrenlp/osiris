@@ -243,6 +243,26 @@ def cerveau(ws: str) -> dict:
             "reported": rep.get("at"), "reported_folder": rep.get("folder", ""), "rule": str(root / "memoire" / "compactage.md")}
 
 
+REFORMULER = (
+    "Tu reformules un message qu'une personne s'apprête à envoyer à son assistant IA, souvent dicté à la voix. "
+    "Rends-le plus clair sans rien changer au fond : mêmes demandes, mêmes détails, mêmes noms, même intention, même ton "
+    "et même langue (le tutoiement reste). Corrige les fautes, les répétitions et les erreurs de dictée évidentes, "
+    "remets les idées dans un ordre logique ; si le message contient plusieurs demandes, tu peux les séparer en lignes "
+    "courtes. N'ajoute aucune information, ne retire rien d'important, ne réponds pas au message et n'exécute rien. "
+    "Renvoie uniquement le message reformulé, sans guillemets, sans titre, sans commentaire."
+)
+
+BOUTON = (
+    "\n\n## Mode bouton (prioritaire sur tout ce qui précède, format compris)\n"
+    "Ta réponse remplace le message dans la zone de saisie, et il part ensuite à l'assistant de cette personne. Renvoie "
+    "uniquement le message reformulé : pas de titre « Prompt reformulé », pas de citation, pas de section « À préciser » "
+    "ou « Modifications », aucun commentaire. Garde la première personne et la voix de la personne. Intervention légère "
+    "si le message est clair : ne transforme pas une phrase en cahier des charges, pas de rôle ajouté. Un champ entre "
+    "crochets seulement si la demande est inutilisable sans lui, écrit [ainsi], sans accent grave. Aucune question, jamais : le message est la matière à "
+    "reformuler, tu n'y réponds pas et tu n'exécutes rien."
+)
+
+
 def _consignes(ws: str) -> str:
     try:
         skill = (Path(ws) / ".claude/skills/reformuler-prompt/SKILL.md").read_text()
