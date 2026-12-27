@@ -25,6 +25,7 @@ import { TouchDrawers } from './TouchNav'
 import { TouchTabBar } from './TouchTabBar'
 import { IrisTabSheet } from './IrisTabSheet'
 import { RenameHost } from '@/features/iris/rename'
+import { ConversationHost } from '@/features/iris/ConversationDialogs'
 import { useCompact } from '@/stores/media'
 import { useMobileViewport } from '@/lib/mobile-viewport'
 import { useAppsPanel, useFeedbackDialog, useScreenshotTool, useShortcutsDialog } from './dialog-stores'
@@ -359,6 +360,7 @@ export function AppShell() {
       {/* Iris: the Projets and Apps sheets rise from behind the tab bar */}
       {touch && <IrisTabSheet />}
       <RenameHost />
+      <ConversationHost />
       {touch && <TouchTabBar shell />}
       </div>
       )}

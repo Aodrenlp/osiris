@@ -432,9 +432,10 @@ A new session starts on Auto; the level can be chosen in the new-session form to
 ## Checkpoint, then compact
 
 **Checkpoint and compact** (menu of the context gauge, the session menu, or `/checkpoint`): before anything is summarized,
-Claude shows what it would keep in the project's files and what it would leave out. Answer yes, no, or correct it. It is
-written, a dated copy is kept, and only then is the conversation compacted. The rule is your file
-`memoire/compactage.md`. When the context is full, the automatic compaction asks this way too (emptying the rule's
+a card above the message box shows what Claude would keep, what it would change in the project's files and what it would
+leave out. Untick a line, tick a left-out one to keep it, **Correct** to discuss it in the card. **Yes** writes the ticked
+lines, keeps a dated copy, then compacts; **No** compacts without writing; closing the card does neither. The rule is your
+file `memoire/compactage.md`. When the context is full, the automatic compaction asks this way too (emptying the rule's
 first part turns that off). **Compact** alone asks nothing.
 
 ## Compact vs hand off

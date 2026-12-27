@@ -5,12 +5,12 @@
 import * as React from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ChevronRight, ArrowDown, ArrowUp, Folder as FolderIcon, FolderInput, FolderPlus, Hash, Pencil, Trash2, PanelLeftClose, PanelLeftOpen, Plus, Search, Settings, type LucideIcon } from 'lucide-react'
+import { ChevronRight, ArrowDown, ArrowUp, Folder as FolderIcon, CalendarArrowDown, FolderInput, FolderPlus, Hash, Pencil, Trash2, PanelLeftClose, PanelLeftOpen, Plus, Search, Settings, type LucideIcon } from 'lucide-react'
 import { SECOND_W, SIDEBAR_W, useUI } from '@/stores/ui'
 import { sideMax } from './barWidths'
 import { useViewportWidth } from './useViewportWidth'
 import { useIsTablet } from '@/stores/media'
-import { useSessions, useWorkspace } from '@/lib/queries'
+import { useReorderSessions, useSessions, useWorkspace } from '@/lib/queries'
 import { api, withQuery } from '@/lib/api'
 import { cn } from '@/lib/utils'
 import { useT } from '@/i18n'
@@ -32,7 +32,8 @@ import { IRIS_ORIGIN } from '@/features/iris/origin'
 import { useProjectActions } from '@/features/iris/projectActions'
 import { useContextMenu } from '@/components/ui/context-menu'
 import { DropdownMenuItem, DropdownMenuSeparator, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, confirm } from '@/components/ui'
-import { SessionMenuItems, TopicMenuItems } from '@/features/iris/structure'
+import { SessionMenuItems, TopicMenuItems, useSessionTools } from '@/features/iris/structure'
+import { bothDrops, conversationDrop, dragConversation, pick, sortSessions, useConversations } from '@/features/iris/conversations'
 import { dragRow, dropTarget, FolderDialog, move, newFolderId, step, useLayout, type Folder, type Layout, type Pos } from '@/features/iris/rangement'
 
 const FOLDED_W = 64
@@ -119,7 +120,7 @@ export function useSessionsToProjects() {
 
 /** The projects of the sidebar: neither Harness's own (system) nor the archived ones. general comes first, as
  *  « Général ». */
-function useVisibleProjects(): Project[] {
+export function useVisibleProjects(): Project[] {
   const { data } = useWorkspace()
   const archived = useArchivedProjects()
   return (data?.projects || [])
@@ -169,7 +170,21 @@ function ProjectSessions({ p, onDone, touch, onNewTopic }: { p: Project; onDone:
   const navigate = useNavigate()
   const { data } = useSessions(null)
   const mine = (data || []).filter((s) => !s.archived && (s.path === p.path || s.path.startsWith(`${p.path}/`)))
-  const of = (path: string) => mine.filter((s) => s.path === path).sort((a, b) => b.updated - a.updated)
+  const reorder = useReorderSessions()
+  const of = (path: string) => sortSessions(mine.filter((s) => s.path === path), p.topics.find((t) => t.path === path)?.session_order)
+  const { move: moveTo } = useSessionTools()
+  /** A conversation dropped in a topic: before / after a row (`at`), or anywhere in the topic. */
+  const drop = (s: Session, tp: { path: string; name: string }, at?: { id: string; after: boolean }) => {
+    if (at?.id === s.id) return
+    const place = () => {
+      if (!at || !tp.name) return
+      const ids = of(tp.path).map((x) => x.id).filter((id) => id !== s.id)
+      ids.splice(ids.indexOf(at.id) + (at.after ? 1 : 0), 0, s.id)
+      reorder.mutate({ project: p.name, topic: tp.name, ids })
+    }
+    if (s.path === tp.path) place()
+    else moveTo(s, { path: tp.path, name: tp.name || p.name }, place) // the order only takes the topic's own conversations
+  }
   const go = (to: string) => {
     onDone()
     navigate(to)
@@ -184,10 +199,13 @@ function ProjectSessions({ p, onDone, touch, onNewTopic }: { p: Project; onDone:
       {topics.map((tp) => {
         const list = of(tp.path)
         return (
-          <div key={tp.path} className="mt-1">
-            {tp.name && <TopicHead p={p} tp={tp} touch={touch} onNew={() => fresh(tp.path)} />}
+          <div key={tp.path} className="mt-1" data-iris-topic={tp.path} {...(touch ? {} : conversationDrop((s) => drop(s, tp), { takes: (s) => s.path !== tp.path }))}>
+            {tp.name && <TopicHead p={p} tp={tp} touch={touch} onNew={() => fresh(tp.path)} onSortByDate={tp.session_order?.length ? () => reorder.mutate({ project: p.name, topic: tp.name, ids: [] }) : undefined} />}
             {list.slice(0, PER_TOPIC).map((s) => (
-              <SessionRow key={s.id} s={s} className={cn(row, 'pl-6')} onOpen={() => open(s)} />
+              // a row takes a place in the order: in its own topic, or in a topic already ordered by hand
+              <div key={s.id} {...(touch ? {} : conversationDrop((from, after) => drop(from, tp, { id: s.id, after }), { line: true, takes: (from) => !!tp.name && (from.path === tp.path || !!tp.session_order?.length) }))}>
+                <SessionRow s={s} drag={!touch} className={cn(row, 'pl-6')} onOpen={() => open(s)} />
+              </div>
             ))}
             {list.length > PER_TOPIC && (
               <button type="button" onClick={() => go(`${proj}?tab=conversation`)} className={cn(row, 'pl-6 text-xs text-muted-foreground')}>
@@ -212,7 +230,7 @@ function ProjectSessions({ p, onDone, touch, onNewTopic }: { p: Project; onDone:
 }
 
 /** A topic of the unfolded list: + a new conversation; right click (long press): new conversation, delete the topic. */
-function TopicHead({ p, tp, touch, onNew }: { p: Project; tp: Project['topics'][number]; touch?: boolean; onNew: () => void }) {
+function TopicHead({ p, tp, touch, onNew, onSortByDate }: { p: Project; tp: Project['topics'][number]; touch?: boolean; onNew: () => void; onSortByDate?: () => void }) {
   const ctx = useContextMenu()
   return (
     <div {...ctx.props} className={cn('group flex items-center gap-1.5 px-2 pt-1.5 pb-0.5 font-medium text-muted-foreground', touch ? 'text-[13px]' : 'text-xs')}>
@@ -221,23 +239,39 @@ function TopicHead({ p, tp, touch, onNew }: { p: Project; tp: Project['topics'][
       <button type="button" onClick={onNew} aria-label="Nouvelle conversation" title="Nouvelle conversation" className={cn('flex items-center justify-center rounded opacity-60 hover:bg-accent hover:opacity-100', touch ? 'size-8' : 'size-5')}>
         <Plus className={touch ? 'size-4' : 'size-3.5'} />
       </button>
-      {ctx.menu(<TopicMenuItems p={p} tp={tp} onNew={onNew} />, { className: 'min-w-52' })}
+      {ctx.menu(
+        <>
+          <TopicMenuItems p={p} tp={tp} onNew={onNew} />
+          {onSortByDate && (
+            <DropdownMenuItem onSelect={onSortByDate}>
+              <CalendarArrowDown /> Trier par date
+            </DropdownMenuItem>
+          )}
+        </>,
+        { className: 'min-w-52' },
+      )}
     </div>
   )
 }
 
 /** A conversation of the unfolded list: right click (long press): archive, delete. */
-export function SessionRow({ s, className, onOpen }: { s: Session; className: string; onOpen: () => void }) {
+export function SessionRow({ s, className, onOpen, drag }: { s: Session; className: string; onOpen: () => void; drag?: boolean }) {
   const ctx = useContextMenu()
+  const picked = useConversations((c) => c.picked?.id === s.id)
+  const click = (e: React.MouseEvent) => {
+    if (drag && (e.metaKey || e.ctrlKey)) return pick(s)
+    useConversations.setState({ picked: null })
+    onOpen()
+  }
   return (
-    <>
-      <button type="button" onClick={onOpen} className={className} {...ctx.props}>
+    <div {...(drag ? dragConversation(s) : {})} data-conversation={s.id}>
+      <button type="button" onClick={click} className={cn(className, picked && 'bg-primary/15 ring-1 ring-primary/50 ring-inset')} aria-pressed={picked || undefined} {...ctx.props}>
         <span className={cn('size-1.5 shrink-0 rounded-full', s.state === 'running' ? 'animate-pulse bg-primary' : s.state === 'error' ? 'bg-destructive' : s.unread ? 'bg-primary' : 'bg-muted-foreground/30')} />
         <span className={cn('flex-1 truncate', s.unread && 'font-semibold')}>{s.title || 'Sans titre'}</span>
         <span className="shrink-0 text-[11px] text-muted-foreground tabular-nums">{ago(s.updated)}</span>
       </button>
       {ctx.menu(<SessionMenuItems s={s} />, { className: 'min-w-48' })}
-    </>
+    </div>
   )
 }
 
@@ -319,9 +353,34 @@ function ProjectRow({ p, collapsed, active, open, setOpen, onOpenPage, place }: 
   const ctx = useContextMenu()
   const { items, dialogs, newTopic } = useProjectActions(p)
   const unread = p.topics.reduce((n, x) => n + x.unread, 0)
+  const { move: moveTo } = useSessionTools()
+  // a conversation held over a folded project unfolds it, to choose the topic
+  const hover = React.useRef<number | undefined>(undefined)
+  const unhover = () => {
+    window.clearTimeout(hover.current)
+    hover.current = undefined
+  }
+  React.useEffect(() => unhover, [])
+  const home = p.topics[0]
+  const taking = conversationDrop((s) => moveTo(s, { path: home?.path || p.path, name: home?.name || p.name }))
+  const conversations = {
+    ...taking,
+    onDragOver: (e: React.DragEvent<HTMLElement>) => {
+      taking.onDragOver(e)
+      if (e.defaultPrevented && e.dataTransfer.types.includes('application/x-iris-conversation') && !open && !hover.current) hover.current = window.setTimeout(() => setOpen(true), 600)
+    },
+    onDragLeave: (e: React.DragEvent<HTMLElement>) => {
+      taking.onDragLeave(e)
+      if (!e.currentTarget.contains(e.relatedTarget as Node | null)) unhover()
+    },
+    onDrop: (e: React.DragEvent<HTMLElement>) => {
+      unhover()
+      taking.onDrop(e)
+    },
+  }
   return (
     <div data-project={p.name} className="min-w-0">
-      <div className="group/prow relative" {...ctx.props} {...(collapsed ? {} : dragRow(`p:${p.name}`, place.drop))}>
+      <div className="group/prow relative" {...ctx.props} {...(collapsed ? {} : bothDrops(dragRow(`p:${p.name}`, place.drop), conversations))}>
         <button
           type="button"
           onClick={() => {

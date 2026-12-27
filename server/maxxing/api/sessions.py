@@ -308,6 +308,20 @@ async def compact(sid: str):
     return {"ok": True}
 
 
+class CheckpointAnswer(BaseModel):
+    action: str
+    text: str = ""
+    keep: list[int] | None = None
+    change: list[int] | None = None
+    restore: list[int] | None = None
+
+
+@router.post("/sessions/{sid}/checkpoint/answer")
+async def checkpoint_answer(sid: str, body: CheckpointAnswer):
+    await _call(service.checkpoint_answer, sid, body.action, body.text[:4000], body.keep, body.change, body.restore)
+    return {"ok": True}
+
+
 @router.post("/sessions/{sid}/checkpoint")
 async def checkpoint(sid: str):
     await _call(service.checkpoint, sid)

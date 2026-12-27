@@ -6,7 +6,7 @@
  *   navigations (HTML)      network-first, never cached (index.html is no-store) → offline.html on failure
  *   /assets/* (hashed)      cache-first (immutable), filled at install (app shell) and on demand (lazy chunks)
  *   other static files      stale-while-revalidate (icons, fonts, manifest, favicon)
- *   /api/*, /ext/*, non-GET, cross-origin   never touched (straight to the network)
+ *   /api/*, /ext/*, /s/* (shared pages), non-GET, cross-origin   never touched (straight to the network)
  *
  * Web Push ("Harness has finished", server/maxxing/webpush.py): the server sends an EMPTY push; the worker then asks
  * POST /api/push/pending (same origin, the app's cookie) what to show, one notification per session or per event of
@@ -47,7 +47,7 @@ self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'VERSION') event.ports[0] && event.ports[0].postMessage(VERSION)
 })
 
-const bypass = (url) => url.pathname.startsWith('/api/') || url.pathname === '/api' || url.pathname.startsWith('/ext/') || url.pathname === '/sw.js'
+const bypass = (url) => url.pathname.startsWith('/api/') || url.pathname === '/api' || url.pathname.startsWith('/ext/') || url.pathname.startsWith('/s/') || url.pathname === '/sw.js'
 
 // Shared to the installed app from another one (manifest share_target: a photo, a file, a link, a text): kept in a
 // cache of this browser, then the app opens a new session with it (web/src/pwa/share.ts). Nothing is sent before the

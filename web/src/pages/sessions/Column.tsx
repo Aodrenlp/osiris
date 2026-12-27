@@ -87,6 +87,7 @@ import { MIN_W } from './layouts'
 import { EASE_OUT, reducedMotion } from '@/lib/presence'
 import { focusComposer, groupAt, loadDraft, MAX_STACK, outboxMove, saveDraft, saveQuotes, seedComposer, useSessionsUI, usePending, usePendingFor, type Col, type OutboxEntry, type Seed } from './store'
 import { Thread, type ThreadHandle } from './Thread'
+import { CheckpointPanel } from './CheckpointPanel'
 import { Composer, type ComposerHandle } from './Composer'
 import { VoiceCall } from '@/features/voice/VoiceCall'
 import { CopyBar, CopyMark } from '@/features/code/CopyBar'
@@ -958,6 +959,7 @@ export function SessionColumn({ col, sid, variant, index, count, place, agentRun
             }}
           />
         )}
+        {!notFound && session && <CheckpointPanel session={session} />}
         {!notFound && (
           <StackedComposer colKey={col.key} stacked={!!place && place.n >= 3}>
           <Composer

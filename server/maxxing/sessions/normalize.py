@@ -99,7 +99,7 @@ def normalize(ev: dict) -> list[dict]:
             out["client_ids"] = [str(c) for c in ev["client_ids"]]
         if ev.get("injected"):                # added to a running turn (POST /inject): not the start of a turn
             out["injected"] = True
-        if ev.get("kind") in ("compact", "handoff", "seed"):   # a summary turn of Harness: its answer folds into it
+        if ev.get("kind") in ("compact", "handoff", "seed", "checkpoint", "checkpoint_reply"):   # a turn of Harness: its answer folds into it
             out["kind"] = ev["kind"]
         if isinstance(ev.get("mentions"), list):   # the @ of the composer (runner._mentions_shown): drawn as chips
             out["mentions"] = [m for m in ev["mentions"] if isinstance(m, dict) and m.get("label")]

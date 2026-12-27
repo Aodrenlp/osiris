@@ -16,6 +16,8 @@ import type {
 } from '../types'
 import { qk, unlessBus } from './keys'
 import { isAgentSession } from './agents'
+import { useTasks } from './tasks'
+import * as React from 'react'
 import { useMut } from './util'
 
 export const sessionsQuery = (path?: string | null, archived = false) => ({
@@ -28,8 +30,18 @@ export const sessionQuery = (id: string) => ({ queryKey: qk.sessions.one(id), qu
 /** The user's sessions: the runs of agents are left out (they live on the Agents page, see agents.ts). */
 const withoutAgentRuns = (list: Session[]) => (list.some(isAgentSession) ? list.filter((s) => !isAgentSession(s)) : list)
 
+/** Iris: the session that works on a task lives inside that task (TaskWork), not among the conversations. */
 export function useSessions(path?: string | null, archived = false, enabled = true) {
-  return useQuery({ ...sessionsQuery(path, archived), enabled, select: withoutAgentRuns })
+  const { data: board } = useTasks()
+  const select = React.useCallback(
+    (list: Session[]) => {
+      const mine = withoutAgentRuns(list)
+      const inTasks = new Set(board?.tasks.map((t) => t.session))
+      return mine.some((s) => inTasks.has(s.id)) ? mine.filter((s) => !inTasks.has(s.id)) : mine
+    },
+    [board],
+  )
+  return useQuery({ ...sessionsQuery(path, archived), enabled, select })
 }
 
 export function useSession(id: string | null | undefined) {

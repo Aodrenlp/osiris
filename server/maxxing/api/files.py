@@ -29,11 +29,11 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any, Callable
 
-from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, UploadFile
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field
 
-from .. import config, documents, downloads, security, videos, workspace
+from .. import config, documents, downloads, security, treeimport, videos, workspace
 from ..security import require_auth
 from .sessions import save_uploads
 
@@ -278,6 +278,52 @@ async def list_dir(path: str = ""):
         fut = hit[1]
     body = await asyncio.shield(fut)              # a client leaving never cancels the others' listing
     return Response(body, media_type="application/json")   # plain JSON: skips jsonable_encoder
+
+
+# ---- folder sizes ----------------------------------------------------------------------------
+SIZES_BUDGET_S = 10.0         # a huge folder answers with what was counted, marked partial
+
+
+def _sizes(p: Path) -> dict:
+    """Bytes under `p` (hidden entries included, symlinks never followed) and under each of its sub-folders."""
+    if not p.is_dir():
+        raise _err(404, "not_found", "Not a folder")
+    deadline = time.monotonic() + SIZES_BUDGET_S
+    total = files = 0
+    partial = False
+    folders: dict[str, int] = {}
+    stack: list[tuple[str, str | None]] = [(str(p), None)]     # (folder to read, the sub-folder of p it counts for)
+    while stack:
+        if time.monotonic() > deadline:
+            partial = True
+            break
+        here, top = stack.pop()
+        try:
+            with os.scandir(here) as it:
+                for d in it:
+                    try:
+                        if d.is_dir(follow_symlinks=False):
+                            if d.path in ("/proc", "/sys"):
+                                continue
+                            name = top if top is not None else _shown(d.name)
+                            folders.setdefault(name, 0)
+                            stack.append((d.path, name))
+                        else:
+                            n = d.stat(follow_symlinks=False).st_size
+                            total += n
+                            files += 1
+                            if top is not None:
+                                folders[top] += n
+                    except OSError:
+                        continue
+        except OSError:
+            partial = True
+    return {"path": _shown(str(p)), "total": total, "files": files, "folders": folders, "partial": partial}
+
+
+@router.get("/sizes")
+async def sizes(path: str = ""):
+    return await _t(_sizes, resolve(path or None))
 
 
 def _read(p: Path) -> dict:
@@ -1310,6 +1356,36 @@ async def upload(dir: str, file: list[UploadFile] = File(...)):
     if not await _t(folder.is_dir):
         raise _err(404, "not_found", "Folder not found")
     return {"files": await _t(save_uploads, file, folder)}
+
+
+def _import(folder: Path, files: list[UploadFile], rel: list[str], dirs: list[str], unzip: bool, replace: bool) -> dict:
+    report = treeimport.Report()
+    try:
+        for d in dirs:
+            treeimport.make_folder(folder, d, report)
+        for i, up in enumerate(files):
+            name = rel[i] if i < len(rel) else (up.filename or "file")
+            if unzip and name.lower().endswith(".zip"):
+                treeimport.unzip(folder, up.file, report, replace)
+            else:
+                treeimport.put(folder, name, up.file, up.size or 0, report, replace)
+    except treeimport.BadImport as e:
+        raise _err(400, "bad_zip", str(e)) from None
+    return report.data()
+
+
+@router.post("/import")
+async def import_tree(dir: str, unzip: bool = False, replace: bool = False, file: list[UploadFile] = File(default=[]),
+                      rel: list[str] = Form(default=[]), folder: list[str] = Form(default=[])):
+    """Files with their relative path (`rel`), empty folders (`folder`), or a zip to open (`unzip`): into `dir`,
+    nothing erased (treeimport.py)."""
+    base = resolve(dir)
+    if not await _t(base.is_dir):
+        # a folder of a project not made yet on this side: made inside its nearest existing parent
+        if not await _t(lambda: base.parent.is_dir() or base.parent.parent.is_dir()):
+            raise _err(404, "not_found", "Folder not found")
+        await _t(lambda: base.mkdir(parents=True, exist_ok=True))
+    return await _t(_import, base, file, rel, folder, unzip, replace)
 
 
 # ---- search --------------------------------------------------------------------------------

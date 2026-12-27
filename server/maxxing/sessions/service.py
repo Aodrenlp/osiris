@@ -22,6 +22,7 @@ from typing import Any, Callable
 
 from .. import bus, claude_models, config, engines, voice, workspace
 from . import clip, journal, limitretry, normalize, opened, spawn, store, titles, voicejobs, wake
+from . import checkpoint as card
 from .runner import CHECKPOINT_LABEL, SUMMARY_PROMPT  # noqa: F401  (also used by the runner's automatic compaction)
 
 log = logging.getLogger("maxxing.sessions")
@@ -255,6 +256,7 @@ def public(meta: dict, exits_waiting: dict[str, dict] | None = None) -> dict:
             "browser_asks": _browser_waiting(m["id"]),
             "browser_exit": _exit_waiting(m["id"]) if exits_waiting is None else exits_waiting.get(m["id"]),
             "device_asks": _devices_waiting(m["id"]), "compact_tokens": _own_compact(m),
+            "checkpoint": card.view(m),
             "engine": _thread_engine(m), "engine_choice": _text(m.get("engine_choice")),
             # the engines its turns ran on (its total mixes their ways of counting when there are several)
             "engines_used": sorted(k for k in (m.get("engine_usage") or {}) if isinstance(k, str))
@@ -1194,7 +1196,55 @@ def compact(sid: str) -> None:
 def checkpoint(sid: str) -> None:
     """A turn that proposes what to record; the user answers, it is written, then the session is compacted."""
     _idle_with_history(sid)
-    _enqueue(sid, _item(CHECKPOINT_LABEL, [], "web", "checkpoint"), owner=True)
+    with store.edit(sid) as m:
+        m["checkpoint"] = {"at": time.time(), "state": "preparing"}
+    _enqueue(sid, _item(CHECKPOINT_LABEL, [], "system", "checkpoint"), owner=True)
+
+
+def checkpoint_answer(sid: str, action: str, text: str = "", keep: list[int] | None = None,
+                      change: list[int] | None = None, restore: list[int] | None = None) -> None:
+    """The buttons of the card: yes (the ticked lines are written, then compaction), no (nothing written, compacted),
+    correct (discuss it), cancel (nothing written, nothing compacted), close (the card of a finished one)."""
+    m = public(_require(sid))
+    if action not in ("yes", "no", "correct", "cancel", "close"):
+        raise SessionError(400, "bad_action", "action: yes, no, correct, cancel or close")
+    text = text.strip()
+    if action == "correct" and not text:
+        raise SessionError(400, "empty", "Say what to change")
+    if action not in ("cancel", "close") and m["state"] == "running":
+        raise SessionError(409, "busy", "A turn is running - wait for it to finish")
+    item = note = None
+    with store.edit(sid) as meta:
+        cp = meta.get("checkpoint")
+        if not isinstance(cp, dict):
+            raise SessionError(409, "no_checkpoint", "No checkpoint is under way")
+        state = cp.get("state") or "ready"
+        if action in ("cancel", "close"):
+            meta.pop("checkpoint", None)
+            meta["queue"] = [q for q in meta.get("queue") or [] if q.get("kind") not in ("checkpoint", "checkpoint_reply")]
+            note = "Checkpoint annulé : rien n'a été écrit, rien n'est compacté." if action == "cancel" else None
+        elif state != "ready":
+            raise SessionError(409, "not_ready", "The proposal is not ready")
+        elif action == "no":
+            cp.update(state="compacting", written=False, proposal=None, text="")
+            item = _item(SUMMARY_PROMPT, [], "system", "compact")
+            note = "Rien n'a été écrit."
+        elif action == "correct":
+            card.talk(cp, "you", text)
+            cp["state"] = "preparing"
+            item = _item(f"Checkpoint · {text}", [], "system", "checkpoint_reply", preface=(
+                "[This message discusses your checkpoint proposal. Write nothing yet.]\n\n" + card.CARD))
+        else:
+            cp["state"] = "writing"
+            approved = card.approved(cp["proposal"], keep, change, restore) if cp.get("proposal") else \
+                "Approved: write what you proposed."
+            item = _item("Checkpoint validé", [], "system", "checkpoint_reply", preface=approved)
+    if note:
+        store.append_log(sid, {"type": "mx_note", "text": note, "level": "info", "at": time.time()})
+    if item:
+        _enqueue(sid, item, owner=True)
+    else:
+        bus.invalidate("sessions", "workspace")
 
 
 def handoff(sid: str) -> dict:

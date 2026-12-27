@@ -13,6 +13,7 @@ import { SessionColumn } from '@/pages/sessions/Column'
 import type { Col } from '@/pages/sessions/store'
 import type { Session } from '@/lib/types'
 import { useProjectSessions } from '../projet'
+import { PreviewProvider } from '@/pages/sessions/FilePreview'
 
 const day = (sec: number) => {
   const d = new Date(sec * 1000)
@@ -64,7 +65,9 @@ export function MoiConversations() {
         )}
       </div>
       <div className="iris-conv relative mx-auto flex min-h-0 w-full max-w-[680px] flex-1 flex-col">
-        <SessionColumn key={col.key} col={col} sid={sid} index={0} count={1} variant="solo" />
+        <PreviewProvider>
+          <SessionColumn key={col.key} col={col} sid={sid} index={0} count={1} variant="solo" />
+        </PreviewProvider>
       </div>
     </div>
   )

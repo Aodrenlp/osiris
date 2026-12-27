@@ -1,0 +1,1 @@
+var e=`Osiris · une version de Harness Maxxing`;export{e as t};

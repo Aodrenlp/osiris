@@ -25,6 +25,7 @@ import type { FileEntry, FileList } from '@/lib/types'
 import { fileThumbUrl } from '@/lib/queries/files'
 import { errorMessage } from '@/lib/api'
 import { fmtBytes, fmtDate, fmtRelative } from '@/lib/format'
+import { fmtSize, useFolderSizes, type FolderSizes } from '@/lib/queries/folderSizes'
 import { cn } from '@/lib/utils'
 import { useLang, useT } from '@/i18n'
 import { useSettings } from '@/lib/queries/settings'
@@ -52,8 +53,11 @@ import { hasThumb, iconFor, iconTone } from '@/features/files/kinds'
 import { sortEntries, useFilePrefs, type SortKey, type UploadItem } from './state'
 import { downloadProps, useDownloadZip } from '@/features/files/download'
 import { EntriesMenu, SelectCheck, SelectionBar, useEntrySelection, type SelectionActions } from '@/features/files/selection'
+import { fromDrop, hasFolder, importTree, summary } from '@/features/iris/importTree'
 
 const NO_ENTRIES: FileEntry[] = []
+/** Sizes of the folder shown: its sub-folders by name, and its total. */
+const SizesContext = React.createContext<FolderSizes | undefined>(undefined)
 
 export type EntryActions = {
   open: (e: FileEntry) => void
@@ -153,6 +157,8 @@ export function Listing({
 
   // Reset the filter and scroll when the folder changes.
   const dirPath = list?.path
+  const lang = useLang()
+  const sizes = useFolderSizes(dirPath ? [dirPath] : []).data
   React.useEffect(() => {
     scroller.current?.scrollTo({ top: 0 })
   }, [dirPath])
@@ -267,13 +273,17 @@ export function Listing({
         }
         if (!hasFiles(e.dataTransfer)) return
         e.preventDefault()
-        // Folders cannot be uploaded: told apart by their entry (a 0-byte check also dropped empty files, and a
-        // folder dropped on macOS has a size). Every real file goes, empty or without a type.
-        const items = Array.from(e.dataTransfer.items).filter((it) => it.kind === 'file')
-        const isDir = items.map((it) => !!it.webkitGetAsEntry?.()?.isDirectory)
-        const all = Array.from(e.dataTransfer.files)
-        const files = all.filter((_, i) => !isDir[i])
-        if (files.length < all.length) toast.info(t('files.foldersSkipped', { count: all.length - files.length }))
+        // A folder dropped: the whole tree goes in (features/iris/importTree), nothing erased.
+        const into = target || list?.path
+        if (into && hasFolder(e.dataTransfer)) {
+          fromDrop(e.dataTransfer)
+            .then(({ items, folders }) => importTree(into, items, folders, { unzip: false, replace: false }))
+            .then((r) => toast.success(summary(r)))
+            .catch((err) => toast.error(errorMessage(err)))
+            .finally(onRetry)
+          return
+        }
+        const files = Array.from(e.dataTransfer.files)
         if (!files.length) return
         if (target) actions.uploadTo(files, target)
         else onUpload(files)
@@ -325,17 +335,21 @@ export function Listing({
             />
           )
         ) : prefs.view === 'grid' ? (
+          <SizesContext.Provider value={sizes}>
           <div className="grid grid-cols-[repeat(auto-fill,minmax(108px,1fr))] gap-2 p-2" role="list" aria-label={t('files.contents')}>
             {rendered.map((e) => (
               <GridItem key={e.path} entry={e} selected={selected === e.path} checked={sel.selected.has(e.path)} dropTarget={dropDir === e.path} actions={actions} />
             ))}
           </div>
+          </SizesContext.Provider>
         ) : (
+          <SizesContext.Provider value={sizes}>
           <div className="grid grid-cols-[minmax(0,1fr)] p-1.5" role="list" aria-label={t('files.contents')}>
             {rendered.map((e) => (
               <Row key={e.path} entry={e} selected={selected === e.path} checked={sel.selected.has(e.path)} dropTarget={dropDir === e.path} actions={actions} />
             ))}
           </div>
+          </SizesContext.Provider>
         )}
         {more && <div ref={sentinel} aria-hidden className="h-px" />}
       </div>
@@ -343,7 +357,10 @@ export function Listing({
       {/* footer: count */}
       {list && (
         <div className="flex h-8 shrink-0 items-center justify-between gap-2 border-t px-3 text-xs text-muted-foreground tabular-nums">
-          <span>{t('common.items', { count: entries.length })}</span>
+          <span>
+            {t('common.items', { count: entries.length })}
+            {sizes && ` · ${sizes.partial ? '≥ ' : ''}${fmtSize(sizes.total, lang)}`}
+          </span>
           {hiddenCount > 0 && !prefs.hidden && (
             <button type="button" className="rounded hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none" onClick={() => prefs.set({ hidden: true })}>
               {t('files.hiddenCount', { count: hiddenCount })}
@@ -451,8 +468,10 @@ function EntryMenu({ entry, actions, className }: { entry: FileEntry; actions: E
 function useEntryMeta(e: FileEntry) {
   const lang = useLang()
   const { data: settings } = useSettings()
+  const folder = React.useContext(SizesContext)?.folders[e.name]
+  const bytes = e.type === 'dir' ? folder : e.size
   return {
-    size: e.type === 'dir' ? '' : fmtBytes(e.size),
+    size: bytes === undefined ? '' : fmtSize(bytes, lang),
     rel: fmtRelative(e.mtime, lang),
     full: fmtDate(e.mtime, lang, settings?.timezone),
   }
@@ -498,6 +517,7 @@ const Row = React.memo(function Row({ entry: e, selected, checked, dropTarget, a
 
 const GridItem = React.memo(function GridItem({ entry: e, selected, checked, dropTarget, actions }: ItemProps) {
   const Icon = iconFor(e.type, e.name)
+  const { size } = useEntryMeta(e)
   const presentation = usePresentation()
   const [thumbOk, setThumbOk] = React.useState(true)
   const thumb = e.type === 'file' && hasThumb(e.name) && thumbOk && !presentation
@@ -525,6 +545,7 @@ const GridItem = React.memo(function GridItem({ entry: e, selected, checked, dro
         <span className="line-clamp-2 min-h-[2lh] text-xs leading-snug break-all">
           <Sensitive length={8}>{e.name}</Sensitive>
         </span>
+        <span className="-mt-1 min-h-[1lh] text-[11px] leading-none text-muted-foreground tabular-nums">{size}</span>
       </button>
       <EntryMenu entry={e} actions={actions} className="absolute top-2.5 right-2.5 hidden bg-popover shadow-xs group-focus-within:inline-flex group-hover:inline-flex data-[state=open]:inline-flex max-md:inline-flex" />
     </div>

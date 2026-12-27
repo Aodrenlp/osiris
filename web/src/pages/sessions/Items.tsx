@@ -3,7 +3,7 @@
 import { METHOD, fmtEuros, fmtGrams, footprint } from '@/features/eco/estimate'
 import * as React from 'react'
 import { authServer as authServerOf, legacyKind } from '@/engines'
-import { AlertTriangle, Brain, Leaf, Sparkles, Check, ChevronRight, CircleAlert, Copy, FileText, FileX2, GripVertical, History, Info, MessageSquarePlus, Mic, MicOff, Paperclip, Pause, Pencil, Play, ScrollText, Trash2, X } from 'lucide-react'
+import { Flag, AlertTriangle, Brain, Leaf, Sparkles, Check, ChevronRight, CircleAlert, Copy, FileText, FileX2, GripVertical, History, Info, MessageSquarePlus, Mic, MicOff, Paperclip, Pause, Pencil, Play, ScrollText, Trash2, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useT, useLang, withGroups } from '@/i18n'
 import { fmtDate } from '@/lib/format'
@@ -112,7 +112,14 @@ export const ItemRow = React.memo(function ItemRow({
       )
     }
     case 'request':
-      return <RequestRow text={item.ev.text} summary={item.summary} seed={item.ev.kind === 'seed'} />
+      // a checkpoint's turns: one quiet line each, the card above the message box holds what they say
+      return item.ev.kind?.startsWith('checkpoint') ? (
+        <p className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
+          <Flag className="size-3" /> {item.ev.text}
+        </p>
+      ) : (
+        <RequestRow text={item.ev.text} summary={item.summary} seed={item.ev.kind === 'seed'} />
+      )
     case 'assistant':
       return <AssistantMessage text={item.ev.text} onFork={onFork} />
     case 'thinking':

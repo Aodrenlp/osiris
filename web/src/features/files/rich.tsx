@@ -2,7 +2,7 @@
 // specimen and folder grid. Used by FilePreview / FileViewer (read-only) and by the Files page.
 import * as React from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowDown, ArrowUp, ExternalLink, File as FileIcon, Folder, RefreshCw, Search, ShieldCheck } from 'lucide-react'
+import { ArrowDown, ArrowUp, ExternalLink, File as FileIcon, Folder, RefreshCw, Search, Share2, ShieldCheck } from 'lucide-react'
 import { Button, EmptyState, Input, Sensitive, Skeleton, toast, Tooltip } from '@/components/ui'
 import { ProseSkeleton } from './skeletons'
 import { api, errorMessage, isApiError } from '@/lib/api'
@@ -16,6 +16,8 @@ import { dirname, extOf, hasThumb, iconFor, iconTone, isInside, resolvePath } fr
 import { EntriesMenu, SelectCheck, SelectionBar, useEntrySelection, useRemoveEntries, type SelectionActions } from './selection'
 import { NameDialog, type NameDialogState } from '@/pages/files/dialogs'
 import { FileInfoCard } from './viewers'
+import ShareDialog from './ShareDialog'
+import { isStandalone } from '@/pwa'
 
 /* ------------------------------------------------------------------ CSV / TSV */
 /** RFC 4180 parser (quotes, doubled quotes, newlines inside quotes). */
@@ -167,6 +169,7 @@ const SANDBOX = 'allow-scripts allow-popups allow-forms allow-modals allow-downl
 export function HtmlView({ path, version, className, quote }: { path: string; version?: number | null; className?: string; quote?: boolean }) {
   const t = useT()
   const [reload, setReload] = React.useState(0)
+  const [sharing, setSharing] = React.useState(false)
   const q = useQuery({
     queryKey: ['files', 'site', path, version ?? 0],
     queryFn: () => api.get<{ url: string }>('/api/files/site-url', { path }),
@@ -196,12 +199,20 @@ export function HtmlView({ path, version, className, quote }: { path: string; ve
         </Button>
         {q.data && (
           <Button asChild variant="ghost" size="sm" className="h-7 pointer-coarse:h-10">
-            <a href={q.data.url} target="_blank" rel="noopener noreferrer">
+            {/* the installed app has no tabs: the same window, so that the page's "Back" returns here */}
+            <a href={q.data.url} target={isStandalone() ? undefined : '_blank'} rel="noopener noreferrer">
               <ExternalLink />
               {t('viewer.newTab')}
             </a>
           </Button>
         )}
+        {q.data && (
+          <Button variant="ghost" size="sm" className="h-7 pointer-coarse:h-10" onClick={() => setSharing(true)} data-testid="html-share">
+            <Share2 />
+            {t('share.button')}
+          </Button>
+        )}
+        {sharing && <ShareDialog path={path} onClose={() => setSharing(false)} />}
       </div>
     </div>
   )

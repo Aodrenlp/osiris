@@ -179,6 +179,8 @@ def _norm_task(t: dict) -> dict:
     after = out.get("after")
     out["after"] = list(dict.fromkeys(x for x in after if isinstance(x, str) and x and x != out["id"]))[:AFTER_MAX] \
         if isinstance(after, list) else []
+    # the task it is a subtask of; an id that no longer exists reads as none (the interface shows it at the top level)
+    out["parent"] = out["parent"] if isinstance(out.get("parent"), str) and out["parent"] != out["id"] and out["parent"] else None
     # only a real yes: a hand-written "false" / "no" / "0" is not a chain (bool("false") would start a session)
     out["chain"] = out.get("chain") in (True, "true", "1") and not out["session"]
     # the proposed split (taskflow.split_*): items of the shape the sheet and split_accept read, `after` backwards only
@@ -520,6 +522,7 @@ class TaskIn(_Text):
     topic_path: Optional[str] = None
     labels: Optional[list[str]] = None
     after: Optional[list[str]] = None      # the tasks this one waits for
+    parent: Optional[str] = None           # the task this one is a subtask of (one level)
     order: Optional[float] = Field(None, allow_inf_nan=False)   # inf/NaN broke every later listing
     # PATCH only: the cards it was dropped between (Board). The server places it there, renumbering the column when
     # their orders are equal or too close to split (hand-written tasks all at 0, or many drops at the same place).
@@ -585,6 +588,15 @@ def _apply(task: dict, body: TaskIn, data: dict, fields: set[str]) -> None:
         if _cycle(task["id"], after, data["tasks"]):
             raise _err(400, "invalid_after", "after: these tasks already wait for this one")
         task["after"] = after
+    if "parent" in fields:
+        parent = body.parent or None
+        if parent:
+            by = {t["id"]: t for t in data["tasks"]}
+            over = by.get(parent)
+            if over is None or parent == task["id"] or by.get(over.get("parent")) is not None \
+                    or any(t.get("parent") == task["id"] for t in data["tasks"]):
+                raise _err(400, "invalid_parent", "parent: a task of this board that is not a subtask; one level only")
+        task["parent"] = parent
     if "status" in fields and body.status:
         if body.status == "done" and task.get("status") != "done":
             task["done_at"] = time.time()

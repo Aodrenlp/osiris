@@ -34,6 +34,7 @@ ROUTERS = [
     "code",
     "term",
     "filesite",
+    "shares",
     "tasks",
     "crons",
     "webhooks",
@@ -72,6 +73,7 @@ ROUTERS = [
     "mailserver",
     "browser",
     "devices",
+    "maccopy",
     "jarvis",
     "push",
 ]

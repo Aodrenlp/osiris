@@ -148,7 +148,15 @@ export function checkForUpdate() {
 }
 
 let started = false
+/** The installed app has no tabs: a link to a page of this server that is not the app (a shared page, a preview)
+ *  opens in this window, so that the "Back" button of that page returns to where the link was. */
+function keepPagesInWindow(e: MouseEvent) {
+  const a = (e.target as Element | null)?.closest?.('a[target=_blank]')
+  if (a instanceof HTMLAnchorElement && a.origin === location.origin && /^\/(s|api\/files\/site)\//.test(a.pathname)) a.removeAttribute('target')
+}
+
 export function initPWA() {
+  if (isStandalone()) document.addEventListener('click', keepPagesInWindow, true)
   if (started) return
   started = true
   window.addEventListener('beforeinstallprompt', (e) => {

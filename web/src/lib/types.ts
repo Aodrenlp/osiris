@@ -388,6 +388,17 @@ type SessionSource = 'web' | 'telegram' | 'cron' | 'agent' | 'session' | 'cli' |
 export type QueueItem = { text: string; attachments: number; /** its first files (paths), opened in the viewer */ files?: string[]; source: 'web' | 'telegram' | 'cron' | 'system' | string; kind: string; /** A voice message sent directly (transcribed before its turn). */ voice?: boolean; client_ids?: string[] }
 /** A message sent but not in the log yet (held at the head while a summary runs first, or its turn starting). */
 export type SentItem = { text: string; attachments: string[]; source: string; voice?: string[]; client_ids?: string[] }
+export type CheckpointRow = { file: string; what: string }
+export type Checkpoint = {
+  at: number
+  state: 'preparing' | 'ready' | 'writing' | 'compacting' | 'done'
+  proposal: { keep: CheckpointRow[]; change: CheckpointRow[]; drop: string[]; question: string; reply: string } | null
+  /** The answer as written, when it held no proposal the card could read. */
+  text: string
+  talk: { who: 'you' | 'ai'; text: string }[]
+  written: boolean
+  copy: string
+}
 export type Session = {
   id: string
   title: string
@@ -423,6 +434,8 @@ export type Session = {
   plan_mode: boolean
   /** A plan-mode turn finished: its plan waits for the user's validation. */
   plan_ready: boolean
+  /** « Checkpoint et compactage » under way: the card above the message box. */
+  checkpoint?: Checkpoint | null
   /** Tool calls waiting for the user's Allow / Deny (an agent with approvals; GET /api/approvals?session=). */
   approvals?: number
   /** Git repositories its turns changed (Changes view, terminal tabs). */
@@ -511,7 +524,7 @@ type StopReason = 'done' | 'error' | 'interrupted' | 'budget' | 'auth' | 'rate_l
 
 export type Usage = { input: number; output: number; cache_read: number; cache_write: number }
 export type SessionEvent =
-  | { type: 'user'; text: string; attachments: string[]; at: number; source: SessionSource; /** Audio of a voice message sent directly. */ voice?: string[]; /** The web pages' ids of the message(s) it carries (SendMessageBody.client_id). */ client_ids?: string[]; /** Added to a running turn (Add to task): read at Claude's next step. */ injected?: boolean; /** A summary turn of Harness (compaction, handoff, the summary a handed-off session starts with): its answer folds into it. */ kind?: 'compact' | 'handoff' | 'seed'; /** Not typed by the owner (another session, an agent, a job, Harness): shown as a folded card (MessageCard). */ from?: MessageFrom; /** The part of the text for the owner when the rest is instructions for Claude. */ shown?: string; /** The @ it names (composer menu): drawn as chips. */ mentions?: SentMention[] }
+  | { type: 'user'; text: string; attachments: string[]; at: number; source: SessionSource; /** Audio of a voice message sent directly. */ voice?: string[]; /** The web pages' ids of the message(s) it carries (SendMessageBody.client_id). */ client_ids?: string[]; /** Added to a running turn (Add to task): read at Claude's next step. */ injected?: boolean; /** A summary turn of Harness (compaction, handoff, the summary a handed-off session starts with): its answer folds into it. */ kind?: 'compact' | 'handoff' | 'seed' | 'checkpoint' | 'checkpoint_reply'; /** Not typed by the owner (another session, an agent, a job, Harness): shown as a folded card (MessageCard). */ from?: MessageFrom; /** The part of the text for the owner when the rest is instructions for Claude. */ shown?: string; /** The @ it names (composer menu): drawn as chips. */ mentions?: SentMention[] }
   /** Transcript of the voice message just above (or why it failed). */
   | { type: 'voice_text'; text: string; error: string | null; stopped?: boolean; at: number }
   | { type: 'assistant'; text: string; at: number; /** Written by Claude Code in place of an answer, the API refused the call: why (rate_limit, server_error…). */ error?: string }
@@ -767,7 +780,7 @@ export type Task = {
   /** Split: the smaller tasks a session proposed (nothing created before Accept). */
   split?: { session: string; state: 'running' | 'ready' | 'failed' | 'accepted'; items?: { title: string; notes: string; after: number[] }[]; why?: string; tasks?: string[] } | null
   /** Made by the split of this task. */
-  parent?: string
+  parent?: string | null
 }
 export type TaskWork = {
   branch: string | null

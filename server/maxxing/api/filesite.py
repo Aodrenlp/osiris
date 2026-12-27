@@ -191,8 +191,14 @@ async def site(token: str, rel: str, request: Request):
         "Content-Security-Policy": RECEIVED if _received(p) else SANDBOX, "X-Content-Type-Options": "nosniff",
         # no-cache: every view asks again (ETag keeps it cheap), so a sign-out or a revoked link takes effect at once
         "Cache-Control": "private, no-cache", "Referrer-Policy": "no-referrer"}
-    if request.query_params.get("quote") == "1" and p.suffix.lower() in (".html", ".htm") and not _received(p):
-        page = _with_quote_bridge(p)
+    if p.suffix.lower() in (".html", ".htm"):
+        snippet = None
+        if request.query_params.get("quote") == "1":
+            snippet = None if _received(p) else QUOTE_BRIDGE
+        elif request.headers.get("sec-fetch-dest") == "document":      # opened on its own, not in the app's frame
+            snippet = BACK_LINK if _received(p) else BACK_BRIDGE
+        headers["Vary"] = "Sec-Fetch-Dest"
+        page = _appended(p, snippet) if snippet else None
         if page is not None:
             return Response(page, media_type="text/html; charset=utf-8", headers=headers)
     return FileResponse(p, media_type=_mime(p), headers=headers)
@@ -210,18 +216,33 @@ addEventListener('pointerup',()=>{down=false;clearTimeout(t);t=setTimeout(send,1
 document.addEventListener('selectionchange',()=>{if(down)return;clearTimeout(t);t=setTimeout(send,250)});
 addEventListener('scroll',()=>say('',null),true);
 addEventListener('message',e=>{if(e.source===window.parent&&e.data&&e.data.mx==='quote-clear')getSelection().removeAllRanges()})})()</script>"""
-QUOTE_MAX_BYTES = 5 * 1024 * 1024
+APPEND_MAX_BYTES = 5 * 1024 * 1024
+
+# In the installed app (iPhone home screen...) a page opened on its own has no browser bar: nothing leads back.
+# This button does, only there and only when the page is not framed. It steps over the page's own #anchors.
+BACK_BRIDGE = rb"""<script>(()=>{if(window.parent!==window)return;
+if(!(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches))return;
+const n=history.length,h=document.createElement('div'),r=h.attachShadow({mode:'closed'});
+r.innerHTML='<style>button{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:2147483647;height:44px;padding:0 18px;border:0;border-radius:22px;background:#3a6df0;color:#fff;font:600 16px -apple-system,system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.25);cursor:pointer}</style><button type="button"></button>';
+const b=r.querySelector('button'),l=(navigator.language||'').slice(0,2);
+b.textContent='\u2190 '+({fr:'Retour',de:'Zur\u00fcck',es:'Volver',it:'Indietro',pt:'Voltar',ja:'\u623b\u308b',zh:'\u8fd4\u56de'}[l]||'Back');
+b.onclick=()=>{if(n>1)history.go(n-1-history.length);else location.replace('/')};
+document.documentElement.appendChild(h)})()</script>"""
+# The same without a script, for a received file (its sandbox runs none).
+BACK_LINK = (b'<style>.mx-back{display:none}@media (display-mode:standalone){.mx-back{display:block;position:fixed;'
+             b'left:14px;bottom:14px;z-index:2147483647;padding:10px 18px;border-radius:22px;background:#3a6df0;'
+             b'color:#fff;font:600 16px system-ui;text-decoration:none}}</style><a class="mx-back" href="/">&#8592; Osiris</a>')
 
 
-def _with_quote_bridge(p: Path) -> bytes | None:
-    """The page with the selection bridge at its end (after </body> is fine for every browser), None when too big
-    or UTF-16 (the ASCII script would be read as UTF-16 garbage: that page is served as it is, without the bridge)."""
+def _appended(p: Path, snippet: bytes) -> bytes | None:
+    """The page with `snippet` at its end (after </body> is fine for every browser), None when too big or UTF-16
+    (ASCII added to it would be read as UTF-16 garbage: that page is served as it is)."""
     try:
-        if p.stat().st_size > QUOTE_MAX_BYTES:
+        if p.stat().st_size > APPEND_MAX_BYTES:
             return None
         page = p.read_bytes()
         if page[:2] in (b"\xff\xfe", b"\xfe\xff"):
             return None
-        return page + b"\n" + QUOTE_BRIDGE
+        return page + b"\n" + snippet
     except OSError:
         return None

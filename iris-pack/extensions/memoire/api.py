@@ -300,6 +300,32 @@ def fuse(files: list[str], title: str = "") -> str:
     return rel(target)
 
 
+# ---- réunir deux conversations (« Fusionner » de la barre) -------------------------------------
+def absorb(src: str, dst: str) -> dict:
+    """La conversation `src` rejoint `dst` : `dst` la reçoit en entier (fichier joint) et fait le point,
+    puis `src` est archivée (rien n'est effacé)."""
+    if src == dst:
+        raise ValueError("Choisis deux conversations différentes.")
+    a, b = service.get_session(src), service.get_session(dst)
+    if not a or not b:
+        raise ValueError("Conversation introuvable.")
+    name = str(a.get("title") or "Sans titre")
+    if a.get("state") == "running" or a.get("queue"):
+        raise ValueError(f"« {name} » travaille encore : fusionne quand elle a fini.")
+    pairs = turns(src)
+    if not pairs:
+        raise ValueError(f"« {name} » est vide : rien à fusionner.")
+    month = folder_of(b.get("path") or "").parent / "attachments" / f"{dt.date.today():%Y-%m}"
+    target = month / f"fusion-{slug(name)}-{src[:8]}.md"
+    head = {"source": "osiris", "session": src, "titre": name, "sujet": a.get("path") or "", "debut": day(a.get("created"))}
+    write(target, front(head) + f"# {name}\n\n" + body(pairs) + "\n")
+    msg = (f"Je fusionne ici la conversation « {name} » (jointe). Lis-la en entier, elle fait désormais partie de ce fil, "
+           "puis fais le point en quelques lignes : ce qu'elle apporte, ce qui se contredit, ce qui reste ouvert.")
+    service.send_message(dst, msg, [str(target)])
+    service.update_session(src, archived=True)
+    return {"into": dst, "file": str(target)}
+
+
 # ---- importer depuis ChatGPT / Claude ----------------------------------------------------------
 def _chatgpt(c: dict) -> list[tuple[str, str]]:
     nodes, node, chain = c.get("mapping") or {}, c.get("current_node"), []
@@ -656,6 +682,11 @@ def handle(ctx, method, path, query, body):
             msg = (f"Lis `{ws() / target}` en entier. Remplace le texte sous « Synthèse » par une vraie synthèse : où on en "
                    "est, ce qui est décidé, ce qui reste ouvert, ce qui se contredit. Puis résume-la moi en cinq lignes.")
             return {"file": target, "session": _start(str(read_front(inside(files[0])).get("sujet") or ""), msg, str(m.get("titre")))}
+        if method == "POST" and path == "absorber":
+            try:
+                return absorb(str(body.get("from", "")), str(body.get("into", "")))
+            except (ValueError, service.SessionError) as e:
+                return 400, {"error": "invalid", "message": getattr(e, "message", None) or str(e)}
         if method == "POST" and path == "sauver":
             return save()
         if method == "POST" and path == "importer":

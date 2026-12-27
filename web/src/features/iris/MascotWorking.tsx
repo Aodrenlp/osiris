@@ -54,7 +54,7 @@ const OF_KIND: Partial<Record<ToolKind, Form>> = {
   read: 'read', search: 'search', write: 'write', edit: 'write', shell: 'shell', fetch: 'web', web_search: 'web', subagent: 'team',
 }
 
-export function MascotWorking({ kind, big }: { /** the step in progress; none while it is still thinking */ kind?: ToolKind; big?: boolean }) {
+export function MascotWorking({ kind, big, small }: { /** the step in progress; none while it is still thinking */ kind?: ToolKind; big?: boolean; /** in a line of a list */ small?: boolean }) {
   const form: Form = kind ? (OF_KIND[kind] ?? 'other') : 'think'
   const [tick, setTick] = React.useState(0)
   React.useEffect(() => {
@@ -63,7 +63,7 @@ export function MascotWorking({ kind, big }: { /** the step in progress; none wh
   }, [])
   const { fx = null, ...pose } = FORMS[form][tick % FORMS[form].length]!
   return (
-    <span aria-hidden data-capture-skip data-mascot-form={form} className={cn('relative inline-block shrink-0', big ? 'mr-3 h-[50px] w-12' : 'mr-3 h-[36px] w-[34px]')}>
+    <span aria-hidden data-capture-skip data-mascot-form={form} className={cn('relative inline-block shrink-0', big ? 'mr-3 h-[50px] w-12' : small ? 'mr-1 h-[22px] w-[21px]' : 'mr-3 h-[36px] w-[34px]')}>
       <Mascot {...pose} className="size-full" />
       <Props fx={fx} />
       {form === 'team' && (

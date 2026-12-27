@@ -1,12 +1,13 @@
 // The file viewer: one window for every file and folder, opened from a conversation, the Files page or
-// anywhere (`openFileViewer`). Side panel or fullscreen, ← / → (and a swipe) between the files of the
-// conversation or the folder, "up" to the parent folder, neighbours preloaded. Read-only: editing stays
-// on the Files page ("Open in Files"); a folder's grid can still select, download, rename and delete entries.
+// anywhere (`openFileViewer`). On a wide screen it sits beside the app, which narrows; on a small one over it;
+// or fullscreen. ← / → (and a swipe) between the files of the conversation or the folder, "up" to the parent
+// folder, neighbours preloaded. Text files are edited here (InlineEditor) or on the Files page; a folder's grid
+// can still select, download, rename and delete entries.
 import * as React from 'react'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import * as DialogPrimitive from '@radix-ui/react-dialog'
-import { ChevronLeft, ChevronRight, Code2, Download, Eye, FileQuestion, Folder, FolderDown, FolderOpen, FolderUp, Maximize2, Minimize2, MoreVertical, Pencil, Workflow, X } from 'lucide-react'
+import { Check, ChevronLeft, ChevronRight, Code2, Download, Eye, FileQuestion, Folder, FolderDown, FolderOpen, FolderUp, Maximize2, Minimize2, MoreVertical, Pencil, Workflow, X } from 'lucide-react'
 import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, EmptyState, Segmented, Sensitive, Tooltip } from '@/components/ui'
 import { isApiError } from '@/lib/api'
 import { api } from '@/lib/api'
@@ -26,6 +27,7 @@ import { warmCodeEditor, warmMarkdown, warmMediaPlayer } from './viewers'
 import { DiagramView } from './DiagramView'
 import { canPrefetch } from '@/lib/prefetchIdle'
 import { FileSkeleton } from './skeletons'
+import { InlineEditor } from './InlineEditor'
 import { videoInfoQuery } from './videoQuality'
 import { CodeBlock, CopyButton } from '@/components/ui/code-block'
 import { DIAGRAM_PREFIX, DiagramSave, diagramCode } from '@/components/ui/diagram'
@@ -44,6 +46,23 @@ export default function FileViewerHost() {
   const path = list[index] ?? null
   const fullscreen = full || mobile
   const multi = list.length > 1
+  // wide screen: not a modal over the app but a column beside it (globals.css `html[data-dock]`)
+  const wide = useMediaQuery('(min-width: 1000px)') && !mobile
+  const docked = open && wide && !fullscreen
+  const panel = React.useRef<HTMLDivElement>(null)
+  React.useLayoutEffect(() => {
+    if (!docked) return
+    document.documentElement.dataset.dock = ''
+    return () => void delete document.documentElement.dataset.dock
+  }, [docked])
+  // another page: the file beside it belonged to the one left
+  const { pathname } = useLocation()
+  const page = React.useRef(pathname)
+  React.useEffect(() => {
+    if (page.current === pathname) return
+    page.current = pathname
+    close()
+  }, [pathname, close])
 
   // ← / → before anything else on the page (an image of the Files page behind, the composer…).
   React.useEffect(() => {
@@ -51,30 +70,40 @@ export default function FileViewerHost() {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.altKey || e.metaKey || e.ctrlKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return
       const el = e.target as HTMLElement | null
+      // beside the app, the arrows are the app's unless the viewer has the focus
+      if (docked && !panel.current?.contains(el)) return
       if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.closest('.cm-editor, [data-media-player]'))) return
       e.preventDefault()
       go(e.key === 'ArrowLeft' ? -1 : 1)
     }
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
-  }, [open, multi, go])
+  }, [open, multi, go, docked])
 
   usePrefetchNeighbours(open ? list : [], index)
   const swipe = useSwipe((d) => go(d), multi)
 
   return (
-    <DialogPrimitive.Root open={open} onOpenChange={(o) => !o && close()}>
+    <DialogPrimitive.Root open={open} modal={!wide} onOpenChange={(o) => !o && close()}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className={cn('fixed inset-0 z-50 data-[state=open]:animate-overlay-in', fullscreen ? 'bg-background' : 'bg-overlay')} />
         <DialogPrimitive.Content
+          ref={panel}
           onOpenAutoFocus={(e) => e.preventDefault()}
+          onInteractOutside={(e) => wide && e.preventDefault()}
+          onEscapeKeyDown={(e) => {
+            const at = document.activeElement
+            if (wide && (!panel.current?.contains(at) || at?.closest('.cm-editor'))) e.preventDefault()
+          }}
           aria-describedby={undefined}
           data-testid="file-viewer"
           className={cn(
             'fixed z-50 flex flex-col bg-popover text-popover-foreground outline-none',
             fullscreen
               ? 'inset-0 pt-[var(--safe-top)] pb-[var(--safe-bottom)]'
-              : 'inset-y-0 right-0 w-[min(860px,94vw)] border-l shadow-pop data-[state=open]:animate-sheet-right',
+              : docked
+                ? 'inset-y-0 right-0 w-[var(--mx-dock)] border-l'
+                : 'inset-y-0 right-0 w-[min(860px,94vw)] border-l shadow-pop data-[state=open]:animate-sheet-right',
           )}
         >
           <DialogPrimitive.Title className="sr-only">{path ? (isChangesPath(path) ? t('code.title') : isPrPath(path) ? t('pr.title') : isDiagram(path) ? t('diagram.title') : basename(path)) : t('viewer.title')}</DialogPrimitive.Title>
@@ -104,6 +133,7 @@ function ViewerPane({ path, index, count, fullscreen, canFull, onFull }: { path:
   const name = basename(path) || '/'
   const kind = kindOf(name)
   const [view, setView] = React.useState<'preview' | 'source'>('preview')
+  const [editing, setEditing] = React.useState(false)
   // The probe (the parent folder's listing) tells a file from a folder or a missing path. A name with a known
   // extension does not wait for it: its text and its stamp are asked at the same time, and the first to answer
   // shows the file; the probe still decides when it says otherwise.
@@ -128,7 +158,7 @@ function ViewerPane({ path, index, count, fullscreen, canFull, onFull }: { path:
     setList(files, Math.max(0, files.indexOf(e.path)))
   }
   const up = () => setList([parent], 0)
-  /** Text files: "Edit" opens the Files page in edit mode - a new tab on desktop, in place on a phone (PWA). */
+  /** Text files: "Edit" edits here, or opens the Files page in edit mode. */
   const editable = isFile && isTextual(kind) && kind !== 'binary' && content.data?.editable !== false
   const editUrl = `/files?path=${encodeURIComponent(path)}&edit=1`
   const root = qc.getQueryData<FileList>(qk.files.list(''))?.root
@@ -156,7 +186,7 @@ function ViewerPane({ path, index, count, fullscreen, canFull, onFull }: { path:
         </div>
         {!isDir && (isTextDoc(name) || (isTextual(kind) && content.data && zoomsText(kind, view === 'preview'))) && <span className="contents max-sm:hidden"><TextZoomControl inlineFrom={100000} /></span>}
         {/* Preview / source: in the menu on a phone, where the name kept only 42 px of a 360 px header. */}
-        {!isDir && isRendered(kind) && (
+        {!isDir && !editing && isRendered(kind) && (
           <span className="contents max-sm:hidden" data-testid="viewer-view">
             <Segmented
               size="sm"
@@ -170,25 +200,35 @@ function ViewerPane({ path, index, count, fullscreen, canFull, onFull }: { path:
             />
           </span>
         )}
-        {editable && (
-          <Tooltip content={canFull ? t('viewer.editNewTab') : t('common.edit')}>
-            <Button asChild variant="ghost" size="icon-sm" className="max-sm:hidden" data-testid="viewer-edit">
-              <a
-                href={editUrl}
-                target={canFull ? '_blank' : undefined}
-                rel="noopener"
-                onClick={(e) => {
-                  if (canFull) return
-                  e.preventDefault()
+        {editable && !editing && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon-sm" aria-label={t('common.edit')} data-testid="viewer-edit">
+                <Pencil />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onSelect={() => setEditing(true)}>
+                <Pencil />
+                {t('viewer.editHere')}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onSelect={() => {
                   close()
                   navigate(editUrl)
                 }}
               >
-                <Pencil />
-                <span className="sr-only">{t('common.edit')}</span>
-              </a>
-            </Button>
-          </Tooltip>
+                <FolderOpen />
+                {t('viewer.editInFiles')}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
+        {editing && (
+          <Button variant="secondary" size="sm" onClick={() => setEditing(false)}>
+            <Check />
+            {t('viewer.editDone')}
+          </Button>
         )}
         {multi && (
           <>
@@ -212,18 +252,6 @@ function ViewerPane({ path, index, count, fullscreen, canFull, onFull }: { path:
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-56">
-            {editable && (
-              <DropdownMenuItem
-                className="sm:hidden"
-                onSelect={() => {
-                  close()
-                  navigate(editUrl)
-                }}
-              >
-                <Pencil />
-                {t('common.edit')}
-              </DropdownMenuItem>
-            )}
             {!isDir && isRendered(kind) && (
               <DropdownMenuItem className="sm:hidden" onSelect={() => setView(view === 'preview' ? 'source' : 'preview')} data-testid="viewer-more-view">
                 {view === 'preview' ? <Code2 /> : <Eye />}
@@ -269,8 +297,10 @@ function ViewerPane({ path, index, count, fullscreen, canFull, onFull }: { path:
           </Button>
         </DialogPrimitive.Close>
       </div>
-      <div ref={docRef} className="relative flex min-h-0 flex-1 flex-col" {...swipe}>
-        {isFile ? (
+      <div ref={docRef} className="relative flex min-h-0 flex-1 flex-col" {...(editing ? {} : swipe)}>
+        {editing ? (
+          <InlineEditor path={path} />
+        ) : isFile ? (
           STAMPED.has(kind) && !stamp.ready ? (
             <FileSkeleton kind={kind} preview={view === 'preview'} name={name} />
           ) : (
@@ -296,7 +326,7 @@ function ViewerPane({ path, index, count, fullscreen, canFull, onFull }: { path:
             }}
           />
         )}
-        {isFile && view === 'preview' && <DocComments path={path} scope={docRef} />}
+        {isFile && !editing && view === 'preview' && <DocComments path={path} scope={docRef} />}
       </div>
     </>
   )

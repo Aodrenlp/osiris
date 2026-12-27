@@ -203,7 +203,9 @@ function fold(st: LogState, evs: SessionEvent[], next: number, sid: string, keyP
         }
         const r = req >= 0 ? items[req] : undefined
         // only a summary turn's: the answer to another message of Harness (a check to fix, a review) is a real answer
-        if (r?.kind === 'request' && r.ev.kind && !ev.error) items[req] = { ...r, summary: [r.summary, ev.text].filter(Boolean).join('\n\n') }
+        // a checkpoint's writing report is a real answer too (its proposals, fenced blocks, live in the card)
+        const report = r?.kind === 'request' && r.ev.kind === 'checkpoint_reply' && !ev.text.includes('```checkpoint')
+        if (r?.kind === 'request' && r.ev.kind && !report && !ev.error) items[req] = { ...r, summary: [r.summary, ev.text].filter(Boolean).join('\n\n') }
         else items.push({ kind: 'assistant', key, ev })
         break
       }

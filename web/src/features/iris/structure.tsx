@@ -4,7 +4,7 @@
 // by its "Déplacer" menu on a phone), a topic is created or deleted, an archived conversation restored or deleted.
 import * as React from 'react'
 import { useNavigate } from 'react-router'
-import { Archive, ArchiveRestore, FolderInput, FolderPlus, GripVertical, Hash, MessageSquarePlus, Pencil, Trash2 } from 'lucide-react'
+import { Archive, ArchiveRestore, FolderInput, FolderPlus, GripVertical, Hash, Merge, MessageSquarePlus, Pencil, Trash2 } from 'lucide-react'
 import { useDeleteSession, useDeleteTopic, usePatchSession, useSessions } from '@/lib/queries'
 import { cn } from '@/lib/utils'
 import type { Project, Session } from '@/lib/types'
@@ -24,6 +24,7 @@ import {
 } from '@/components/ui'
 import { projectLabel } from '@/components/shell/IrisSidebar'
 import { openRename } from './rename'
+import { openMerge, openMove } from './conversations'
 
 const NewTopicDialog = React.lazy(() => import('@/pages/sessions/Tree').then((m) => ({ default: m.NewTopicDialog })))
 type Topic = Project['topics'][number]
@@ -45,10 +46,19 @@ export function useSessionTools() {
     })
     if (ok) del.mutate(s.id, { onSuccess: () => toast.success('Conversation supprimée.'), onError: (e) => toast.error(errText(e)) })
   }
-  const move = (s: Session, to: Topic | { path: string; name: string }) => {
+  const move = (s: Session, to: Topic | { path: string; name: string }, then?: () => void) => {
     if (s.path === to.path) return
     if (s.state === 'running') return void toast.error('Cette conversation travaille encore : déplace-la quand elle a fini.')
-    patch.mutate({ id: s.id, path: to.path }, { onSuccess: () => toast.success(`Rangée dans « ${projectLabel(to.name) || 'le projet'} ».`), onError: (e) => toast.error(errText(e)) })
+    patch.mutate(
+      { id: s.id, path: to.path },
+      {
+        onSuccess: () => {
+          toast.success(`Rangée dans « ${projectLabel(to.name) || 'le projet'} ».`)
+          then?.()
+        },
+        onError: (e) => toast.error(errText(e)),
+      },
+    )
   }
   return { archive, remove, move }
 }
@@ -61,6 +71,17 @@ export function SessionMenuItems({ s }: { s: Session }) {
       <DropdownMenuItem onSelect={() => openRename({ kind: 'session', s })}>
         <Pencil /> Renommer…
       </DropdownMenuItem>
+      {/* an agent's runs stay in its own folder */}
+      {!s.archived && s.path.startsWith('projects/') && !s.path.includes('/agents/') && (
+        <>
+          <DropdownMenuItem onSelect={() => openMove(s)}>
+            <FolderInput /> Déplacer…
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => openMerge(s)}>
+            <Merge /> Fusionner avec…
+          </DropdownMenuItem>
+        </>
+      )}
       <DropdownMenuItem onSelect={() => archive(s, !s.archived)}>
         {s.archived ? <ArchiveRestore /> : <Archive />} {s.archived ? 'Restaurer' : 'Archiver'}
       </DropdownMenuItem>

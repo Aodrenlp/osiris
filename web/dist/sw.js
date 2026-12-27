@@ -6,14 +6,14 @@
  *   navigations (HTML)      network-first, never cached (index.html is no-store) → offline.html on failure
  *   /assets/* (hashed)      cache-first (immutable), filled at install (app shell) and on demand (lazy chunks)
  *   other static files      stale-while-revalidate (icons, fonts, manifest, favicon)
- *   /api/*, /ext/*, non-GET, cross-origin   never touched (straight to the network)
+ *   /api/*, /ext/*, /s/* (shared pages), non-GET, cross-origin   never touched (straight to the network)
  *
  * Web Push ("Harness has finished", server/maxxing/webpush.py): the server sends an EMPTY push; the worker then asks
  * POST /api/push/pending (same origin, the app's cookie) what to show, one notification per session or per event of
  * the Notifications feed (with its Allow / Deny buttons when it waits for an answer); a tap opens it.
  */
-const VERSION = "592daf80b6db"
-const PRECACHE = ["/assets/index-BWbbZAbJ.js","/assets/rolldown-runtime-BLXQ4ufn.js","/assets/vendor-react-B-TpFxQF.js","/assets/ui-DdWlXMeT.js","/assets/react-C_3qqk9d.js","/assets/middleware-CpWMw2yu.js","/assets/preload-helper-BX4g8YCu.js","/assets/vendor-query-CRAfJ-v8.js","/assets/media-ChamuWw3.js","/assets/pwa-DAKyu68D.js","/assets/queries-B4B-FewP.js","/assets/files-B3RA7Sti.js","/assets/toast-Bq_mvbib.js","/assets/vendor-ui-BR-3F4vE.js","/assets/agents-DFdsKFG6.js","/assets/settings-oBFQs4U1.js","/assets/format-DhfEWas6.js","/assets/prefetchIdle-CgSep5iq.js","/assets/icons-Bu1kYs9h.js","/assets/utils-CL4sxhop.js","/assets/vendor-router-MFym_IGF.js","/assets/button-CnjVzEiC.js","/assets/spinner-kiz55tX5.js","/assets/input-Dmz-qDMa.js","/assets/tooltip-DCxQgl5T.js","/assets/registry-Dib_42qD.js","/assets/TouchNav-YG7ZhpTr.js","/assets/sheet-drag-C_lpU-Ml.js","/assets/store-CRF6xQh0.js","/assets/count-badge-CYOtVbhN.js","/assets/presence-CTk67VGB.js","/assets/dropdown-menu-Cv4P-OA_.js","/assets/icon-DnjZpSuo.js","/assets/nav-BKxcHuoq.js","/assets/JarvisIcon-DFV64uGm.js","/assets/Mascot-r3o9VV8u.js","/assets/UpdateIndicator-BEpbDP23.js","/assets/dialog-stores-BpYnkXgb.js","/assets/long-press-opWk84pU.js","/assets/index-C4EVMoRM.css","/assets/inter-latin-wght-normal-B-_oQOMI.woff2"]
+const VERSION = "c17c18958d0b"
+const PRECACHE = ["/assets/index-BY_T9s7p.js","/assets/rolldown-runtime-BLXQ4ufn.js","/assets/vendor-react-B-TpFxQF.js","/assets/ui-CJHk2SP4.js","/assets/react-C_3qqk9d.js","/assets/middleware-CpWMw2yu.js","/assets/preload-helper-BX4g8YCu.js","/assets/vendor-query-BbJI9hef.js","/assets/media-CtbQDWsD.js","/assets/pwa-C36PjVYN.js","/assets/Sidebar-Bcli69ya.js","/assets/vendor-router-MFym_IGF.js","/assets/icons-C94bCYTY.js","/assets/TouchNav-Cb0up8IO.js","/assets/utils-CL4sxhop.js","/assets/vendor-ui-BR-3F4vE.js","/assets/registry-Dib_42qD.js","/assets/sheet-drag-dq1mzBqe.js","/assets/store-DZh_YEuX.js","/assets/queries-Bs4oyiKh.js","/assets/files-mnnNSYPn.js","/assets/toast-DLb_UZKg.js","/assets/agents-DCG9wwIU.js","/assets/settings-dTynREkQ.js","/assets/format-DhfEWas6.js","/assets/button-CnjVzEiC.js","/assets/spinner-kiz55tX5.js","/assets/tooltip-DCxQgl5T.js","/assets/count-badge-AqomfJ7_.js","/assets/presence-CTk67VGB.js","/assets/dropdown-menu-C4SeJTlR.js","/assets/kbd-BS7whxCG.js","/assets/icon-BOghAxO0.js","/assets/nav-C15PrQov.js","/assets/JarvisIcon-Cg-nMNwE.js","/assets/colors-D4tlRYzi.js","/assets/Logo-Bwaz01ex.js","/assets/Mascot-r3o9VV8u.js","/assets/badge-b3MLGPpo.js","/assets/dialog-CDbcBb3D.js","/assets/popover-CReQLllz.js","/assets/progress-d_qtWbE8.js","/assets/sensitive-Cs6KAJpP.js","/assets/skeleton-DpfAeQGR.js","/assets/store-BXsaiMzJ.js","/assets/meta-DTCIvaBX.js","/assets/useWorkspaceTime-BaEtPNUo.js","/assets/UpdateIndicator-0b0gFKoS.js","/assets/dialog-stores-BpYnkXgb.js","/assets/prefetchIdle-BWlRqgrd.js","/assets/alert-dialog-CAx9IY6T.js","/assets/input-Dmz-qDMa.js","/assets/origin-D9ZwbClh.js","/assets/textarea-DJQcFr5i.js","/assets/context-menu-GYycoFGM.js","/assets/long-press-opWk84pU.js","/assets/index-BvSFqicq.css","/assets/inter-latin-wght-normal-B-_oQOMI.woff2"]
 const SHELL = `mx-shell-${VERSION}`
 const ASSETS = `mx-assets-${VERSION}`
 const OFFLINE = '/offline.html'
@@ -47,7 +47,7 @@ self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'VERSION') event.ports[0] && event.ports[0].postMessage(VERSION)
 })
 
-const bypass = (url) => url.pathname.startsWith('/api/') || url.pathname === '/api' || url.pathname.startsWith('/ext/') || url.pathname === '/sw.js'
+const bypass = (url) => url.pathname.startsWith('/api/') || url.pathname === '/api' || url.pathname.startsWith('/ext/') || url.pathname.startsWith('/s/') || url.pathname === '/sw.js'
 
 // Shared to the installed app from another one (manifest share_target: a photo, a file, a link, a text): kept in a
 // cache of this browser, then the app opens a new session with it (web/src/pwa/share.ts). Nothing is sent before the

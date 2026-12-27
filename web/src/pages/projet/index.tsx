@@ -5,8 +5,8 @@
 import * as React from 'react'
 import { useParams, useSearchParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowUp, CalendarDays as CalendarIcon, Check, ChevronDown, Pencil, ChevronRight, FileText, Folder, MessageSquare, MoreHorizontal, Play, Plus, Search, Sparkles, StickyNote, Trash2, User as UserIcon, X } from 'lucide-react'
-import { useCreateSession, useCreateTask, useDeleteTask, usePatchTask, useSessions, useTasks, useWorkspace } from '@/lib/queries'
+import { ListTree, CalendarDays as CalendarIcon, Check, ChevronDown, Pencil, MoreHorizontal, Play, Plus, Sparkles, StickyNote, Trash2, User as UserIcon, X } from 'lucide-react'
+import { useCreateSession, useCreateTask, useDeleteTask, usePatchTask, usePatchSession, useSendMessage, useSessions, useTasks, useWorkspace } from '@/lib/queries'
 import { api } from '@/lib/api'
 import { cn } from '@/lib/utils'
 import type { Project, Session, Task } from '@/lib/types'
@@ -15,9 +15,12 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { useDocumentTitle } from '@/components/shell/Page'
 import { ProjectIcon, projectLabel, useArchiveProject, useArchivedProjects } from '@/components/shell/IrisSidebar'
 import { NewSessionColumn, SessionColumn } from '@/pages/sessions/Column'
+import { PreviewProvider } from '@/pages/sessions/FilePreview'
 import type { Col } from '@/pages/sessions/store'
-import { openFileViewer } from '@/features/files/viewerStore'
 import { useProjectActions } from '@/features/iris/projectActions'
+import { ProjectFiles } from '@/features/iris/ProjectFiles'
+import { NoteEditor } from '@/features/iris/NoteEditor'
+import { TaskWork, TaskWorkLine, taskBrief } from '@/features/iris/TaskWork'
 
 type Tab = 'conversation' | 'taches' | 'notes'
 
@@ -89,8 +92,8 @@ export default function ProjetPage() {
       </div>
       <div className="min-h-0 flex-1">
         {tab === 'conversation' && <Conversation project={project} sessions={sessions} />}
-        {tab === 'taches' && <Taches project={project} tasks={tasks} onOpenSession={(id) => setTab('conversation', { s: id })} />}
-        {tab === 'notes' && <Notes notes={notes} project={project.name} />}
+        {tab === 'taches' && <Taches project={project} tasks={tasks} />}
+        {tab === 'notes' && <ProjectFiles notes={notes} project={project.name} />}
       </div>
     </div>
   )
@@ -200,7 +203,10 @@ export function Conversation({ project, sessions, listLabel = 'Conversations du 
         </div>
       )}
       <div className={cn('iris-conv relative mx-auto flex min-h-0 w-full max-w-[680px] flex-1 flex-col', sessions.length > 0 && 'iris-conv-has-switch')}>
-        {col.kind === 'session' ? <SessionColumn key={col.key} col={col} sid={col.id} index={0} count={1} variant="solo" /> : <NewSessionColumn key={col.key} col={col} index={0} count={1} variant="solo" />}
+        {/* opens the images, pages and files of the conversation (as on the Sessions page) */}
+        <PreviewProvider>
+          {col.kind === 'session' ? <SessionColumn key={col.key} col={col} sid={col.id} index={0} count={1} variant="solo" /> : <NewSessionColumn key={col.key} col={col} index={0} count={1} variant="solo" />}
+        </PreviewProvider>
       </div>
     </div>
   )
@@ -217,7 +223,7 @@ function shortDate(sec: number): string {
 
 const has = (t: Task, l: string) => t.labels.includes(l)
 
-function Taches({ project, tasks, onOpenSession }: { project: Project; tasks: { projectId: string | null; list: Task[] }; onOpenSession: (id: string) => void }) {
+function Taches({ project, tasks }: { project: Project; tasks: { projectId: string | null; list: Task[] } }) {
   const [showDone, setShowDone] = React.useState(false)
   const [draft, setDraft] = React.useState('')
   const [openId, setOpenId] = React.useState<string | null>(null)
@@ -225,6 +231,8 @@ function Taches({ project, tasks, onOpenSession }: { project: Project; tasks: { 
   const patch = usePatchTask()
   const del = useDeleteTask()
   const createSession = useCreateSession()
+  const send = useSendMessage()
+  const patchSession = usePatchSession()
   const list = tasks.list
   const sorted = (xs: Task[]) => [...xs].sort((a, b) => a.order - b.order || a.created - b.created)
   const working = sorted(list.filter((t) => t.status !== 'done' && has(t, 'iris') && !has(t, 'valider')))
@@ -245,19 +253,26 @@ function Taches({ project, tasks, onOpenSession }: { project: Project; tasks: { 
   const toggleDone = (t: Task) => patch.mutate({ id: t.id, status: t.status === 'done' ? 'todo' : 'done', labels: t.status === 'done' ? t.labels : without(t, 'propose', 'valider') })
   const accept = (t: Task) => patch.mutate({ id: t.id, labels: without(t, 'propose') })
   const validate = (t: Task) => patch.mutate({ id: t.id, status: 'done', labels: without(t, 'valider') })
+  const work = async (t: Task, title: string, message: string) => {
+    if (t.session && (await send.mutateAsync({ id: t.session, text: message }).then(() => true, () => false))) return
+    const s = await createSession.mutateAsync({ path: homePath(project), title, message })
+    await api.post(`/api/tasks/${encodeURIComponent(t.id)}/session`, { session: s.id })
+  }
+  /** Back in Osiris's hands: it is no longer waiting to be checked. */
+  const resume = (t: Task) => patch.mutate({ id: t.id, status: 'doing', labels: [...without(t, 'valider', 'propose', 'iris'), 'iris'] })
   const handOver = async (t: Task) => {
     const message = [
       `Travaille sur cette tâche du projet « ${projectLabel(project.name)} » : ${t.title}`,
       t.notes ? `Notes : ${t.notes}` : '',
-      `Quand c'est fait, ou si tu as besoin de moi pour avancer, ajoute l'étiquette « valider » à la tâche ${t.id} du tableau des tâches (skill maxxing-tasks) et dis-moi en deux phrases ce qu'il me reste à regarder.`,
+      taskBrief,
+      `Quand c'est fait, ou si tu as besoin de moi pour avancer, ajoute l'étiquette « valider » à la tâche ${t.id} du tableau des tâches (skill maxxing-tasks).`,
     ]
       .filter(Boolean)
       .join('\n')
     try {
-      const s = await createSession.mutateAsync({ path: homePath(project), title: t.title.slice(0, 60), message })
-      await api.post(`/api/tasks/${encodeURIComponent(t.id)}/session`, { session: s.id }).catch(() => undefined)
-      patch.mutate({ id: t.id, status: 'doing', labels: [...without(t, 'propose'), 'iris'] })
-      toast.success('Osiris s\'en occupe.')
+      await work(t, t.title.slice(0, 60), message)
+      resume(t)
+      setOpenId(t.id)
     } catch (e) {
       toast.error(e instanceof Error ? e.message : String(e))
     }
@@ -289,13 +304,22 @@ function Taches({ project, tasks, onOpenSession }: { project: Project; tasks: { 
       .filter(Boolean)
       .join('\n')
     try {
-      const s = await createSession.mutateAsync({ path: homePath(project), title: `Préciser · ${t.title.slice(0, 50)}`, message })
-      await api.post(`/api/tasks/${encodeURIComponent(t.id)}/session`, { session: s.id }).catch(() => undefined)
-      toast.success('Osiris précise la tâche : elle se mettra à jour ici.')
+      await work(t, `Préciser · ${t.title.slice(0, 50)}`, message)
     } catch (e) {
       toast.error(e instanceof Error ? e.message : String(e))
     }
   }
+
+  /* subtasks sit under their task while it is in the main list; one that Osiris holds or proposes keeps its own place */
+  const main = sorted([...doing, ...todo])
+  const mainIds = new Set(main.map((t) => t.id))
+  const byId = new Map(list.map((t) => [t.id, t]))
+  const nested = (t: Task) => !!t.parent && mainIds.has(t.parent) && !mainIds.has(byId.get(t.parent)?.parent || '') && mainIds.has(t.id)
+  const childrenOf = (id: string) => sorted(list.filter((c) => c.parent === id))
+  const addSubtask = (t: Task, title: string) =>
+    createTask
+      .mutateAsync({ title, status: 'todo', project_id: tasks.projectId, topic_path: t.topic_path || homePath(project), parent: t.id })
+      .catch((e) => toast.error(String(e?.message || e)))
 
   const row = (t: Task, actions?: React.ReactNode, tone?: string) =>
     openId === t.id ? (
@@ -311,10 +335,18 @@ function Taches({ project, tasks, onOpenSession }: { project: Project; tasks: { 
         onHandOver={() => handOver(t)}
         onDelete={() => {
           setOpenId(null)
+          // its work session does not come back among the conversations
+          if (t.session) patchSession.mutate({ id: t.session, archived: true })
           del.mutate(t.id)
         }}
-        onOpenSession={onOpenSession}
+        onResume={() => resume(t)}
         actions={actions}
+        parent={(t.parent && byId.get(t.parent)) || null}
+        subtasks={childrenOf(t.id)}
+        parents={list.filter((p) => p.id !== t.id && p.status !== 'done' && !byId.has(p.parent || ''))}
+        onAddSubtask={(title) => addSubtask(t, title)}
+        onToggleTask={toggleDone}
+        onOpenTask={setOpenId}
       />
     ) : (
     <li key={t.id} className="group flex min-w-0 items-center gap-3 rounded-lg px-2 py-[7px] transition-colors hover:bg-accent/70 max-md:py-2.5" data-task={t.id}>
@@ -326,17 +358,20 @@ function Taches({ project, tasks, onOpenSession }: { project: Project; tasks: { 
       >
         {t.status === 'done' && <Check className="size-2.5" strokeWidth={3.5} />}
       </button>
-      <button type="button" onClick={() => setOpenId(t.id)} className={cn('min-w-0 flex-1 truncate text-left text-[14px] max-md:text-[15px]', t.status === 'done' && 'text-muted-foreground line-through')}>
+      <div className="grid min-w-0 flex-1 gap-0.5">
+      <button type="button" onClick={() => setOpenId(t.id)} className={cn('min-w-0 truncate text-left text-[14px] max-md:text-[15px]', t.status === 'done' && 'text-muted-foreground line-through')}>
         {t.title}
+        {childrenOf(t.id).length > 0 && (
+          <span className="ml-2 text-[12px] text-muted-foreground tabular-nums">
+            {childrenOf(t.id).filter((c) => c.status === 'done').length}/{childrenOf(t.id).length}
+          </span>
+        )}
         {t.notes && <StickyNote className="ml-1.5 inline size-3 -translate-y-px text-muted-foreground/50" />}
       </button>
+      {t.session && t.status !== 'done' && has(t, 'iris') && <TaskWorkLine t={t} onOpen={() => setOpenId(t.id)} />}
+      </div>
       {tone && <span className="size-1.5 shrink-0 rounded-full" style={{ background: tone }} />}
       {t.due && <span className="shrink-0 text-[12px] text-muted-foreground tabular-nums">{new Date(t.due).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}</span>}
-      {t.session && (
-        <button type="button" onClick={() => onOpenSession(t.session!)} className="shrink-0 text-xs text-muted-foreground opacity-0 group-hover:opacity-100 hover:text-foreground">
-          Voir
-        </button>
-      )}
       {actions}
     </li>
     )
@@ -377,9 +412,21 @@ function Taches({ project, tasks, onOpenSession }: { project: Project; tasks: { 
             className="min-w-0 flex-1 bg-transparent text-[14px] text-foreground outline-none placeholder:text-muted-foreground"
           />
         </div>
-        {section(null, [...doing, ...todo], (t) => row(t, btn('Confier à Osiris', () => handOver(t), false, <Sparkles className="size-3" />)))}
         {section('Osiris y travaille', working, (t) => row(t, null), 'var(--primary)')}
         {section('À valider', toValidate, (t) => row(t, btn('Valider', () => validate(t), true, <Check className="size-3" />)), 'var(--iris-green)')}
+        {section(working.length || toValidate.length ? 'À faire' : null, main.filter((t) => !nested(t)), (t) => (
+          <React.Fragment key={t.id}>
+            {row(t, btn('Confier à Osiris', () => handOver(t), false, <Sparkles className="size-3" />))}
+            {/* the open card of the task already lists them */}
+            {openId !== t.id && main.filter((c) => c.parent === t.id && nested(c)).length > 0 && (
+              <li>
+                <ul className="ml-7 grid grid-cols-1 gap-px border-l border-border pl-1.5">
+                  {main.filter((c) => c.parent === t.id && nested(c)).map((c) => row(c, btn('Confier à Osiris', () => handOver(c), false, <Sparkles className="size-3" />)))}
+                </ul>
+              </li>
+            )}
+          </React.Fragment>
+        ))}
         {section('Osiris propose', proposed, (t) => row(t, <>{btn('Écarter', () => del.mutate(t.id), false, <X className="size-3" />)}{btn('Garder', () => accept(t), true)}</>), 'oklch(0.62 0.13 70)')}
         {empty && <p className="px-2 py-10 text-center text-[13px] text-muted-foreground">Rien à faire pour l'instant.</p>}
         <div className="mt-8 flex items-center gap-4 px-2 text-[12.5px]">
@@ -394,124 +441,6 @@ function Taches({ project, tasks, onOpenSession }: { project: Project; tasks: { 
           )}
         </div>
         {showDone && done.length > 0 && <ul className="mt-3 grid grid-cols-1 gap-px opacity-80">{done.slice(0, 100).map((t) => row(t))}</ul>}
-      </div>
-    </div>
-  )
-}
-
-/* ------------------------------------------------------------------ Notes */
-
-type TreeEntry = { name: string; dir: boolean; path: string; size: number; mtime: number }
-type TreePayload = { dir: string; entries: TreeEntry[]; total: number; roots: string[]; error?: string; message?: string }
-
-const fileSize = (n: number) => (n < 1024 ? `${n} o` : n < 1024 * 1024 ? `${Math.round(n / 1024)} Ko` : `${(n / 1024 / 1024).toFixed(1)} Mo`)
-
-/** Fichiers = the project's folder: the Iris folder and the same project on the Harness side, seen as one folder
- *  (connexions api `tree`), browsed folder by folder; the search looks through every document of the project. */
-function Notes({ notes, project }: { notes: ReturnType<typeof useProjectNotes>; project: string }) {
-  const [sp, setSp] = useSearchParams()
-  const dir = sp.get('dir') || ''
-  const go = (d: string) => setSp({ tab: 'notes', ...(d ? { dir: d } : {}) }, { replace: true })
-  const [q, setQ] = React.useState('')
-  const tree = useQuery({
-    queryKey: ['iris-tree', project, dir],
-    queryFn: () => api.get<TreePayload>('/api/ext/connexions/tree', { project, dir }),
-    staleTime: 15_000,
-  })
-  const data = notes.data
-  const needle = q.trim().toLowerCase()
-  const found = needle && data ? data.items.filter((n) => n.name.toLowerCase().includes(needle) || (n.folder || '').toLowerCase().includes(needle)) : []
-  const entries = tree.data?.entries || []
-  const files = entries.filter((e) => !e.dir)
-  // a file opens in the reading panel on the right (← / → go through the files of the list shown)
-  const open = (p: string, list: string[]) => openFileViewer(p, list)
-  const crumbs = dir ? dir.split('/') : []
-  const row = 'flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left hover:bg-accent/60 max-md:py-2.5'
-  return (
-    <div className="h-full overflow-y-auto">
-      <div className="mx-auto max-w-[680px] px-4 pb-16 max-md:px-3">
-        {!dir && !needle && data && data.pinned.length > 0 && (
-          <ul className="mb-3 grid">
-            {data.pinned.map((n) => (
-              <li key={n.path}>
-                <button type="button" onClick={() => open(n.path, data.pinned.map((x) => x.path))} className={row}>
-                  <Sparkles className="size-4 shrink-0 text-primary" />
-                  <span className="min-w-0 flex-1 truncate text-sm">{n.name}</span>
-                  <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{shortDate(n.mtime)}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-        <label className="mb-2 flex items-center gap-2 rounded-md bg-fill-1 px-2.5 py-1.5 text-sm max-md:py-2">
-          <Search className="size-3.5 shrink-0 text-muted-foreground" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Rechercher un document du projet" className="min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground" />
-          {q && (
-            <button type="button" aria-label="Effacer" onClick={() => setQ('')} className="text-muted-foreground hover:text-foreground">
-              <X className="size-3.5" />
-            </button>
-          )}
-        </label>
-        {needle ? (
-          <>
-            <ul className="grid grid-cols-1">
-              {found.map((n) => (
-                <li key={n.path}>
-                  <button type="button" onClick={() => open(n.path, found.map((x) => x.path))} className={row}>
-                    <FileText className="size-4 shrink-0 text-muted-foreground" />
-                    <span className="min-w-0 flex-1 truncate text-sm">{n.name}</span>
-                    {n.folder && <span className="max-w-[40%] shrink-0 truncate text-xs text-muted-foreground">{n.folder}</span>}
-                  </button>
-                </li>
-              ))}
-            </ul>
-            {!found.length && <p className="px-2 py-6 text-center text-sm text-muted-foreground">Aucun document ne correspond.</p>}
-          </>
-        ) : (
-          <>
-            {/* where we are in the folder */}
-            <nav aria-label="Dossier" className="mb-1 flex min-w-0 flex-wrap items-center gap-0.5 px-1 text-[13px] text-muted-foreground">
-              <button type="button" onClick={() => go('')} className={cn('rounded px-1 py-0.5 hover:bg-accent hover:text-foreground', !dir && 'font-semibold text-foreground')}>
-                Dossier du projet
-              </button>
-              {crumbs.map((c, i) => (
-                <React.Fragment key={i}>
-                  <ChevronRight className="size-3.5 shrink-0 opacity-50" />
-                  <button type="button" onClick={() => go(crumbs.slice(0, i + 1).join('/'))} className={cn('max-w-[40vw] truncate rounded px-1 py-0.5 hover:bg-accent hover:text-foreground', i === crumbs.length - 1 && 'font-semibold text-foreground')}>
-                    {c}
-                  </button>
-                </React.Fragment>
-              ))}
-            </nav>
-            <ul className="grid grid-cols-1">
-              {dir && (
-                <li>
-                  <button type="button" onClick={() => go(crumbs.slice(0, -1).join('/'))} className={cn(row, 'text-muted-foreground')}>
-                    <ArrowUp className="size-4 shrink-0" />
-                    <span className="text-sm">Dossier parent</span>
-                  </button>
-                </li>
-              )}
-              {entries.map((e) => (
-                <li key={e.name}>
-                  <button
-                    type="button"
-                    onClick={() => (e.dir ? go(dir ? `${dir}/${e.name}` : e.name) : open(e.path, files.map((f) => f.path)))}
-                    className={row}
-                  >
-                    {e.dir ? <Folder className="size-4 shrink-0 text-primary/80" /> : <FileText className="size-4 shrink-0 text-muted-foreground" />}
-                    <span className="min-w-0 flex-1 truncate text-sm">{e.name}</span>
-                    {!e.dir && <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{fileSize(e.size)}</span>}
-                    <span className="w-14 shrink-0 text-right text-xs text-muted-foreground tabular-nums">{shortDate(e.mtime)}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-            {tree.data && !entries.length && <p className="px-2 py-6 text-center text-sm text-muted-foreground">Dossier vide.</p>}
-            {tree.data?.error && <p className="px-2 py-6 text-center text-sm text-muted-foreground">{tree.data.message}</p>}
-            {tree.data && tree.data.total > entries.length && <p className="px-2 py-2 text-xs text-muted-foreground">… et {tree.data.total - entries.length} autres.</p>}
-          </>
-        )}
       </div>
     </div>
   )
@@ -543,9 +472,22 @@ function TaskCard({
   onPrecise,
   onHandOver,
   onDelete,
-  onOpenSession,
+  onResume,
   actions,
+  parent,
+  subtasks,
+  parents,
+  onAddSubtask,
+  onToggleTask,
+  onOpenTask,
 }: {
+  parent: Task | null
+  subtasks: Task[]
+  /** The tasks this one could be put under. */
+  parents: Task[]
+  onAddSubtask: (title: string) => void
+  onToggleTask: (t: Task) => void
+  onOpenTask: (id: string) => void
   t: Task
   project: Project
   tone?: string
@@ -555,29 +497,21 @@ function TaskCard({
   onPrecise: () => void
   onHandOver: () => void
   onDelete: () => void
-  onOpenSession: (id: string) => void
+  onResume: () => void
   actions?: React.ReactNode
 }) {
   const [title, setTitle] = React.useState(t.title)
-  const [notes, setNotes] = React.useState(t.notes || '')
+  const [sub, setSub] = React.useState('')
   React.useEffect(() => setTitle(t.title), [t.title])
-  React.useEffect(() => setNotes(t.notes || ''), [t.notes])
   const ref = React.useRef<HTMLLIElement>(null)
-  const area = React.useRef<HTMLTextAreaElement>(null)
-  React.useLayoutEffect(() => {
-    const a = area.current
-    if (a) {
-      a.style.height = '0px'
-      a.style.height = `${a.scrollHeight}px`
-    }
-  }, [notes])
+  const subInput = React.useRef<HTMLInputElement>(null)
   // a click outside the card closes it (Esc too), like Things
   React.useEffect(() => {
     const down = (e: MouseEvent) => {
       const el = e.target as HTMLElement
       if (ref.current && !ref.current.contains(el) && !el.closest('[role="menu"],[data-radix-popper-content-wrapper]')) onClose()
     }
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && !e.defaultPrevented && onClose()
     document.addEventListener('mousedown', down)
     document.addEventListener('keydown', key)
     return () => {
@@ -589,7 +523,7 @@ function TaskCard({
   const line = 'flex items-center gap-2.5 text-[13px]'
   const icon = 'size-3.5 shrink-0 text-muted-foreground'
   return (
-    <li ref={ref} data-task={t.id} data-open className="group my-2 grid gap-2.5 rounded-xl border border-border bg-background px-3.5 py-3 shadow-md">
+    <li ref={ref} data-task={t.id} data-open className="group my-2 grid min-w-0 grid-cols-1 gap-2.5 rounded-xl border border-border bg-background px-3.5 py-3 shadow-md">
       <div className="flex items-start gap-2.5">
         <button
           type="button"
@@ -608,15 +542,48 @@ function TaskCard({
         />
         {tone && <span className="mt-1.5 size-1.5 shrink-0 rounded-full" style={{ background: tone }} />}
       </div>
-      <textarea
-        ref={area}
-        value={notes}
-        onChange={(e) => setNotes(e.target.value)}
-        onBlur={() => notes !== (t.notes || '') && onSave({ notes })}
-        placeholder="Notes"
-        rows={1}
-        className="ml-[27px] resize-none bg-transparent text-[13px] leading-relaxed text-muted-foreground outline-none placeholder:text-muted-foreground/60"
-      />
+      {t.session && (
+        <div className="ml-[27px] min-w-0">
+          <TaskWork t={t} onResume={onResume} />
+        </div>
+      )}
+      <div className="ml-[27px]">
+        <NoteEditor value={t.notes || ''} onSave={(notes) => onSave({ notes })} onSubtask={parent ? undefined : () => subInput.current?.focus()} />
+      </div>
+      {!parent && (
+        <ul className="ml-[27px] grid gap-0.5" aria-label="Sous-tâches">
+          {subtasks.map((c) => (
+            <li key={c.id} className="flex items-center gap-2.5 py-0.5">
+              <button
+                type="button"
+                aria-label={c.status === 'done' ? 'Rouvrir' : 'Terminer'}
+                onClick={() => onToggleTask(c)}
+                className={cn('flex size-4 shrink-0 items-center justify-center rounded-[4px] border-[1.5px] border-muted-foreground/35 hover:border-primary', c.status === 'done' && 'border-primary bg-primary text-primary-foreground')}
+              >
+                {c.status === 'done' && <Check className="size-2.5" strokeWidth={3.5} />}
+              </button>
+              <button type="button" onClick={() => onOpenTask(c.id)} className={cn('min-w-0 flex-1 truncate text-left text-[13px]', c.status === 'done' && 'text-muted-foreground line-through')}>
+                {c.title}
+              </button>
+            </li>
+          ))}
+          <li className="flex items-center gap-2.5 py-0.5 text-muted-foreground">
+            <Plus className="size-4 shrink-0" strokeWidth={1.8} />
+            <input
+              ref={subInput}
+              value={sub}
+              onChange={(e) => setSub(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key !== 'Enter' || !sub.trim()) return
+                onAddSubtask(sub.trim())
+                setSub('')
+              }}
+              placeholder="Sous-tâche"
+              className="min-w-0 flex-1 bg-transparent text-[13px] text-foreground outline-none placeholder:text-muted-foreground/60"
+            />
+          </li>
+        </ul>
+      )}
       <button type="button" onClick={onPrecise} className="ml-[27px] flex w-fit items-center gap-1.5 text-xs text-muted-foreground hover:text-primary">
         <Sparkles className="size-3.5" /> Préciser la tâche
       </button>
@@ -644,15 +611,42 @@ function TaskCard({
           <UserIcon className={icon} />
           <span>{iris ? 'Osiris' : 'Moi'}</span>
         </div>
+        {parent ? (
+          <div className={line}>
+            <ListTree className={icon} />
+            <button type="button" onClick={() => onOpenTask(parent.id)} className="min-w-0 truncate text-left hover:text-primary">
+              Sous-tâche de « {parent.title} »
+            </button>
+            <span className="flex-1" />
+            <button type="button" onClick={() => onSave({ parent: null })} className="shrink-0 text-xs text-muted-foreground hover:text-foreground">
+              Détacher
+            </button>
+          </div>
+        ) : (
+          subtasks.length === 0 &&
+          parents.length > 0 && (
+            <div className={line}>
+              <ListTree className={icon} />
+              <select
+                aria-label="Tâche parente"
+                value=""
+                onChange={(e) => e.target.value && onSave({ parent: e.target.value })}
+                className="min-w-0 max-w-full cursor-pointer appearance-none truncate bg-transparent text-muted-foreground outline-none hover:text-foreground"
+              >
+                <option value="">Pas de tâche parente</option>
+                {parents.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.title}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )
+        )}
         <div className={line}>
           <ProjectIcon p={project} size={14} />
           <span>{projectLabel(project.name)}</span>
         </div>
-        {t.session && (
-          <button type="button" onClick={() => onOpenSession(t.session!)} className={cn(line, 'w-fit text-muted-foreground hover:text-foreground')}>
-            <MessageSquare className={icon} /> Voir la conversation
-          </button>
-        )}
       </div>
       <div className="ml-[27px] flex items-center gap-1.5 [&_button]:opacity-100">
         {actions ??

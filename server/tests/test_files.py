@@ -509,3 +509,16 @@ def test_two_names_shown_the_same_are_a_409_not_a_guess(client, mx):
     (mx["files"] / "caf�.txt").write_text("literal")
     r = client.get("/api/files/read", params={"path": str(mx["files"] / "caf�.txt")})
     assert r.status_code == 409 and r.json()["error"] == "ambiguous"
+
+
+def test_folder_sizes(client, tree):
+    (tree / "sizes" / "sub" / "deep").mkdir(parents=True)
+    (tree / "sizes" / "a.bin").write_bytes(b"x" * 10)
+    (tree / "sizes" / "sub" / ".hidden").write_bytes(b"x" * 20)
+    (tree / "sizes" / "sub" / "deep" / "b.bin").write_bytes(b"x" * 30)
+    (tree / "sizes" / "loop").symlink_to(tree / "sizes")          # never followed
+    r = client.get("/api/files/sizes", params={"path": str(tree / "sizes")}).json()
+    link = (tree / "sizes" / "loop").lstat().st_size
+    assert r["folders"] == {"sub": 50} and r["total"] == 60 + link and r["files"] == 4 and not r["partial"]
+    assert client.get("/api/files/sizes", params={"path": "/etc"}).status_code == 403
+    assert client.get("/api/files/sizes", params={"path": str(tree / "b.txt")}).status_code == 404

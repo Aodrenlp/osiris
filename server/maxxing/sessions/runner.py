@@ -62,7 +62,7 @@ if __package__ in (None, ""):                       # path invocation
 
 from maxxing import approval_mcp, codediff, config, engines, fallback, mcp_auto, providers, remote_run   # noqa: E402  (stdlib-only modules)
 from maxxing.engines import accounts, contract as C, rules             # noqa: E402
-from maxxing.sessions import resume, spawn, store      # noqa: E402
+from maxxing.sessions import checkpoint, resume, spawn, store      # noqa: E402
 
 SUMMARY_PROMPT = (
     "Summarize this conversation in at most 15 lines so that a NEW session (same folder, same "
@@ -620,7 +620,7 @@ class Runner:
         """Pop the queue head (under the session lock), with the summary turn first when the return is worth it."""
         window = store.window_for(m, cfg)              # thresholds follow the model: 300k is out of reach on 200k
         # never summarize away a proposal that waits for its answer
-        smart = None if m.get("checkpoint") else resume.candidate(m, q[0], cfg, now, window)
+        smart = None if checkpoint.pending(m) else resume.candidate(m, q[0], cfg, now, window)
         m.pop("warm_until", None)
         self.took = True
         item = q.pop(0)
@@ -930,7 +930,10 @@ class Runner:
         if item.get("kind") == "checkpoint":
             if copied := safety_copy():
                 self.note(f"Avant de proposer : {copied}")
-        elif answers_checkpoint(item, meta.get("checkpoint")):
+        elif (meta.get("checkpoint") or {}).get("state") == "done" and (item.get("kind") or "user") == "user":
+            with store.edit(self.sid) as m:            # on to the next thing: the card has said it
+                m.pop("checkpoint", None)
+        elif item.get("kind") == "checkpoint_reply" or answers_checkpoint(item, meta.get("checkpoint")):
             item = {**item, "preface": "\n\n".join(p for p in (item.get("preface") or "", checkpoint_reply()) if p)}
 
         def make_prompt(it: dict) -> str:
@@ -1275,7 +1278,7 @@ class Runner:
             return
         with store.edit(self.sid) as m:
             q = m.get("queue") or []
-            if store.unattended(m) or m.get("plan_ready") or m.get("checkpoint") \
+            if store.unattended(m) or m.get("plan_ready") or checkpoint.pending(m) \
                     or any(x.get("kind") in ("compact", "handoff", "checkpoint") for x in q):
                 return
             try:
@@ -1287,6 +1290,8 @@ class Runner:
             ask = bool(_checkpoint_parts()[0]) and not m.get("plan_mode")
             m["queue"] = [{"text": CHECKPOINT_LABEL if ask else SUMMARY_PROMPT, "attachments": [], "source": "system",
                            "kind": "checkpoint" if ask else "compact", "auto": True, "at": time.time()}] + q
+            if ask:
+                m["checkpoint"] = {"at": time.time(), "state": "preparing"}
         small = f" - this model's window is {window // 1000}k" if window and limit < asked else ""
         if ask:
             self.note(f"Le contexte atteint {a.context_tokens // 1000}k tokens : checkpoint avant de compacter. Rien "
@@ -1880,7 +1885,8 @@ class Runner:
                 if cw:
                     m["context_window"] = cw
             # a summary turn (compaction, handoff, handoff seed) keeps the preview of the last real answer
-            if a.final_text.strip() and (item.get("kind") or "user") not in ("compact", "handoff", "seed"):
+            if a.final_text.strip() and (item.get("kind") or "user") not in ("compact", "handoff", "seed", "checkpoint") \
+                    and not checkpoint.BLOCK.search(a.final_text):
                 m["last_text"] = a.final_text.strip()[:200]
             m["error"] = err
             m["updated"] = m["finished_at"] = time.time()
@@ -1896,29 +1902,54 @@ class Runner:
 
     # ---- compact / handoff ---------------------------------------------------------------
     def _checkpoint_after(self, item: dict, a: Attempt, err: str | None) -> None:
-        """After the proposal, or after an answer to it: wait, or close and compact."""
+        """After the proposal, or after an answer to it: show the card and wait, or close and compact."""
         if err is not None or a.stopped:
+            with store.edit(self.sid) as m:
+                cp = checkpoint.pending(m)
+                if cp is None:
+                    return
+                if cp.get("state") == "writing" or cp.get("proposal") or cp.get("text"):
+                    cp["state"] = "ready"              # the proposal is still there: it can be answered again
+                else:
+                    m.pop("checkpoint", None)
             return
-        lines = a.final_text.strip().splitlines()
+        final = a.final_text.strip()
+        lines = final.splitlines()
         last = lines[-1].strip(" *_.") if lines else ""
         done = last.startswith(CHECKPOINT_DONE)
         if done or last.startswith(CHECKPOINT_CANCELLED):
             copied = safety_copy() if done else ""
             with store.edit(self.sid) as m:
-                m.pop("checkpoint", None)
+                cp = m.pop("checkpoint", None)
                 if done:                               # before any message that waits
+                    cp = cp if isinstance(cp, dict) else {"at": time.time()}
+                    m["checkpoint"] = {**cp, "state": "compacting", "copy": copied,
+                                       "written": bool(cp.get("proposal") or cp.get("text"))}
                     m["queue"] = [{"text": SUMMARY_PROMPT, "attachments": [], "source": "system", "kind": "compact",
                                    "auto": True, "at": time.time()}] + (m.get("queue") or [])
-            if done:
-                self.note(f"{copied + ' ' if copied else ''}Checkpoint réglé : la conversation est compactée.")
-        elif item.get("kind") == "checkpoint":
-            with store.edit(self.sid) as m:
-                m["checkpoint"] = {"at": time.time()}
+            if done and copied:
+                self.note(copied)
+            return
+        proposal = checkpoint.parse(final)
+        with store.edit(self.sid) as m:
+            cp = checkpoint.pending(m)
+            if cp is None:
+                if item.get("kind") != "checkpoint":
+                    return
+                cp = m["checkpoint"] = {}
+            if proposal:
+                cp.update(proposal=proposal, text="")
+                checkpoint.talk(cp, "ai", proposal["reply"])
+            elif item.get("kind") == "checkpoint" or not cp.get("proposal"):
+                cp.update(proposal=None, text=final)
+            elif item.get("kind") == "checkpoint_reply":
+                checkpoint.talk(cp, "ai", " ".join(final.split()))
+            cp.update(state="ready", at=time.time())
 
     def _post(self, item: dict, a: Attempt, err: str | None) -> None:
         kind = item.get("kind")
         summary = a.final_text.strip()
-        if kind == "checkpoint" or ((kind or "user") == "user"
+        if kind in ("checkpoint", "checkpoint_reply") or ((kind or "user") == "user"
                                     and answers_checkpoint(item, (store.read(self.sid) or {}).get("checkpoint"))):
             self._checkpoint_after(item, a, err)
         elif kind == "compact":
@@ -1929,10 +1960,19 @@ class Runner:
                     # of the session carries it (turn), the one that waited for an idle compaction included.
                     m["seed"] = SEED_COMPACT.format(summary=summary)
                     m["context_tokens"] = m.get("base_tokens") or None   # the fresh thread, until its first call
-                    m.pop("checkpoint", None)          # compacted without it: its proposal left with the history
-                self.note("Context compacted: the next message starts a fresh thread seeded with the summary "
-                          "above; the history stays displayed here.")
+                    cp = m.get("checkpoint")
+                    ended = isinstance(cp, dict) and cp.get("state") == "compacting"
+                    if ended:
+                        cp["state"] = "done"
+                    else:
+                        m.pop("checkpoint", None)      # compacted without it: its proposal left with the history
+                self.note("Conversation compactée : le prochain message repart du résumé, tout reste affiché ici."
+                          if ended else "Context compacted: the next message starts a fresh thread seeded with the "
+                          "summary above; the history stays displayed here.")
             else:
+                with store.edit(self.sid) as m:
+                    if isinstance(m.get("checkpoint"), dict) and m["checkpoint"].get("state") == "compacting":
+                        m.pop("checkpoint", None)
                 self.note("Compaction impossible (the summary turn failed) - session unchanged.", "warn")
         elif kind == "handoff":
             self._handoff(item.get("target") or "", summary if err is None and not a.stopped else "")
@@ -2056,8 +2096,8 @@ def checkpoint_prompt() -> str:
     rule = _checkpoint_parts()[0] or CHECKPOINT_DEFAULT
     return (f"{rule}\n\n---\n\n[Checkpoint requested before compacting this conversation. Follow the rule above: read "
             "the files you need, write nothing yet, answer in the language of this conversation with your proposal and "
-            "end by asking: yes, no or a correction? Only if there is truly nothing worth recording, say so in one line "
-            f"and end with this exact line alone: {CHECKPOINT_DONE}]")
+            "wait for the answer. Only if there is truly nothing worth recording, say so in one line "
+            f"and end with this exact line alone: {CHECKPOINT_DONE}]\n\n{checkpoint.CARD}")
 
 
 def checkpoint_reply() -> str:
@@ -2065,7 +2105,8 @@ def checkpoint_reply() -> str:
     after = _checkpoint_parts()[1]
     return (f"{after}\n\n" if after else "") + (
         "[A checkpoint is waiting for the user's approval (your proposal above). A yes: write exactly what was "
-        "proposed. A no: write nothing. A correction: show the corrected lines and ask again (nothing written yet). "
+        "proposed. A no: write nothing. A correction or a question about the proposal: write nothing yet and answer with "
+        "the whole updated checkpoint block alone. "
         "Anything else: do what is asked, write nothing of the proposal, then remind in one line that the checkpoint "
         f"waits. Once a yes or a no settles it, end your answer with this exact line alone: {CHECKPOINT_DONE} "
         f"(the conversation is then compacted). If the user drops the whole checkpoint, end with: "
@@ -2074,7 +2115,8 @@ def checkpoint_reply() -> str:
 
 def answers_checkpoint(item: dict, pending: object) -> bool:
     """A message of the owner typed after the proposal was shown: only that one can approve it."""
-    if not isinstance(pending, dict) or (item.get("kind") or "user") != "user" or item.get("relay"):
+    if not isinstance(pending, dict) or (pending.get("state") or "ready") != "ready" \
+            or (item.get("kind") or "user") != "user" or item.get("relay"):
         return False
     return item.get("source") not in ("system", "cron") and (item.get("at") or 0) >= (pending.get("at") or 0)
 

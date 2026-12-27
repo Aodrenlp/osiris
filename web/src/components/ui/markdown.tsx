@@ -173,7 +173,7 @@ export const Markdown = React.memo(function Markdown({ children, className, onLi
           )
         // Internal app routes stay in the SPA (no full reload).
         const external = EXTERNAL.test(href)
-        if (href.startsWith('/') && !external && !href.startsWith('/api/'))
+        if (href.startsWith('/') && !external && !href.startsWith('/api/') && !href.startsWith('/s/'))
           return (
             <Link to={href} {...(rest as object)}>
               {c}
