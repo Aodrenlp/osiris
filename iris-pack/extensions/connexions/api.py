@@ -127,7 +127,7 @@ def connexions() -> dict:
     return {"connexions": out}
 
 
-HARNESS_WS = "/root/maxxing"   # le même projet côté Harness Maxxing : ses notes comptent aussi
+HARNESS_WS = "/root/maxxing"   # le même projet côté Osiris : ses notes comptent aussi
 
 
 def _scan(root: Path, origin: str, items: list) -> None:

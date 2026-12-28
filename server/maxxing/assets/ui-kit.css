@@ -1,4 +1,4 @@
-/* Harness Maxxing UI kit for extensions: the app's look in plain CSS classes (`ui-*`), for page extensions
+/* Osiris UI kit for extensions: the app's look in plain CSS classes (`ui-*`), for page extensions
    (loaded by the app around /x/<id>) and HTML widgets (inlined in the widget frame). Everything reads the app's
    theme variables, so light/dark, the accent colour, the background tint, the density and the material (Solid / Glass,
    end of file) follow by themselves.

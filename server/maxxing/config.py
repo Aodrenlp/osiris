@@ -70,7 +70,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "timezone": "UTC",
     "system_clock": "follow",          # follow: system zone = timezone | keep: never touch it (shared server)
     # Claude Code folder (skills, ~/.claude/CLAUDE.md, transcripts, sign-in) - "" = ~/.claude. Another folder keeps
-    # Harness Maxxing apart from a Claude Code already used on this server (passed as CLAUDE_CONFIG_DIR).
+    # Osiris apart from a Claude Code already used on this server (passed as CLAUDE_CONFIG_DIR).
     "claude_dir": "",
     "language": "en",
     "default_model": "",
@@ -921,7 +921,7 @@ def no_systemd_shim(folder: Path | None = None) -> Path | None:
         for name in NO_SYSTEMD:
             f = folder / name
             if not f.exists():
-                f.write_text("#!/bin/sh\n# Harness Maxxing: there is no systemd on macOS\nexit 1\n")
+                f.write_text("#!/bin/sh\n# Osiris: there is no systemd on macOS\nexit 1\n")
                 f.chmod(0o755)
     except OSError:
         return None

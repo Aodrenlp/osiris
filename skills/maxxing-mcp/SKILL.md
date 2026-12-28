@@ -1,6 +1,6 @@
 ---
 name: maxxing-mcp
-description: Add, connect, check or remove an MCP server for Claude Code in Harness Maxxing (Settings -> MCP). Use when the user wants Claude to use a service through MCP ("connect the Google Ads MCP", "add the Notion MCP", "install this MCP server", a URL ending in /mcp or /sse, an `npx …-mcp` command), when an MCP tool is missing or "needs authentication", or asks which MCP servers exist.
+description: Add, connect, check or remove an MCP server for Claude Code in Osiris (Settings -> MCP). Use when the user wants Claude to use a service through MCP ("connect the Google Ads MCP", "add the Notion MCP", "install this MCP server", a URL ending in /mcp or /sse, an `npx …-mcp` command), when an MCP tool is missing or "needs authentication", or asks which MCP servers exist.
 ---
 
 # MCP servers

@@ -1,6 +1,6 @@
 # Engine template
 
-A starting point to make a coding agent CLI run Harness Maxxing's turns. Read `docs/dev/ENGINES.md` first (the
+A starting point to make a coding agent CLI run Osiris's turns. Read `docs/dev/ENGINES.md` first (the
 contract, section 3 for the matrix, section 5 for the steps).
 
 | File | What it is |

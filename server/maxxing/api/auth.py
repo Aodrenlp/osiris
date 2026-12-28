@@ -402,7 +402,7 @@ def _alert(request: Request, what: str, loud: bool) -> None:
     ip = security.client_key(request)           # the peer uvicorn trusts (proxy headers only from 127.0.0.1)
     try:
         from ..telegram import gateway
-        gateway.alert(f"Harness Maxxing: {what}\n{ip}\n{ua}", loud=loud)
+        gateway.alert(f"Osiris: {what}\n{ip}\n{ua}", loud=loud)
     except Exception:
         pass
     try:

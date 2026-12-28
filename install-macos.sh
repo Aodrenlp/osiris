@@ -1,11 +1,11 @@
 #!/bin/bash
-# Harness Maxxing on macOS. Started by install.sh when it runs on a Mac (the same command as on Linux):
+# Osiris on macOS. Started by install.sh when it runs on a Mac (the same command as on Linux):
 #   curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/Aodrenlp/osiris/main/install-macos.sh | bash
 # or directly, from a copy of the code:  bash install-macos.sh
 #
 # Always installed by you, without sudo, in your home folder - like "Install without root" on Linux:
-#   ~/.harness-maxxing/app     the code            ~/.harness-maxxing/state   settings, sessions, keys, tools
-#   ~/maxxing                  your workspace      ~/.local/bin               the commands (maxxing, uv, claude)
+#   ~/.osiris/app     the code            ~/.osiris/state   settings, sessions, keys, tools
+#   ~/Osiris                  your workspace      ~/.local/bin               the commands (maxxing, uv, claude)
 #   ~/Library/LaunchAgents/com.harness-maxxing.server.plist    the service (launchd): starts when you sign in
 # It answers on http://127.0.0.1:8787, on this Mac only. Nothing of the system is changed.
 # Not on a Mac: the sandbox mode (bubblewrap is Linux only), domain access (HTTPS with Caddy), the server hardening.
@@ -13,9 +13,9 @@
 # Written for the bash 3.2 and the BSD tools of macOS: no associative array, no GNU option.
 #
 # Settings (environment, all optional): PORT (8787), BRANCH (stable), REPO, SOURCE_DIR (a local copy of the code),
-#   TOOLS (1 = Node.js, Chromium, Remotion, Scrapling installed now - the default -, 0 = later: maxxing deps update),
-#   CLAUDE_TOKEN / ANTHROPIC_API_KEY (stored in the keys of Harness Maxxing).
-# Remove: maxxing uninstall
+#   TOOLS (1 = Node.js, Chromium, Remotion, Scrapling installed now - the default -, 0 = later: osiris deps update),
+#   CLAUDE_TOKEN / ANTHROPIC_API_KEY (stored in the keys of Osiris).
+# Remove: osiris uninstall
 set -euo pipefail
 
 PORT_GIVEN="${PORT:+1}"   # not set: a re-run keeps the port of the installed config.json
@@ -27,10 +27,10 @@ TOOLS="${TOOLS:-1}"
 CLAUDE_TOKEN="${CLAUDE_TOKEN:-}"
 ANTHROPIC_API_KEY="${ANTHROPIC_API_KEY:-}"
 
-USER_ROOT="$HOME/.harness-maxxing"
+USER_ROOT="$HOME/.osiris"
 INSTALL_DIR="$USER_ROOT/app"
 STATE_DIR="$USER_ROOT/state"
-WORKSPACE="$HOME/maxxing"
+WORKSPACE="$HOME/Osiris"
 BIN_DIR="$HOME/.local/bin"
 BIN="$BIN_DIR/maxxing"
 UV="$BIN_DIR/uv"
@@ -85,7 +85,7 @@ dep_fetch() {
 check_mac() {
   section "This Mac"
   [ "$(uname -s)" = Darwin ] || die "this installer is for macOS (on Linux: install.sh)"
-  [ "$(id -u)" != 0 ] || die "run it as yourself, without sudo: on a Mac Harness Maxxing lives in your home folder"
+  [ "$(id -u)" != 0 ] || die "run it as yourself, without sudo: on a Mac Osiris lives in your home folder"
   local v major
   v=$(sw_vers -productVersion 2>/dev/null || echo 0)
   major=${v%%.*}
@@ -120,16 +120,16 @@ check_mac() {
 
 # ---- 2. the code ------------------------------------------------------------------------------
 fetch_code() {
-  section "Harness Maxxing code"
+  section "Osiris code"
   mkdir -p "$USER_ROOT"; chmod 700 "$USER_ROOT"
   local here=""
   [ -z "${BASH_SOURCE[0]:-}" ] || here=$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd -P)
   [ -n "$SOURCE_DIR" ] || { [ -n "$here" ] && [ -f "$here/server/pyproject.toml" ] && [ "$here" != "$INSTALL_DIR" ] && SOURCE_DIR=$here; } || true
   if [ -n "$SOURCE_DIR" ]; then
-    [ -f "$SOURCE_DIR/server/pyproject.toml" ] || die "$SOURCE_DIR is not a copy of Harness Maxxing (no server/pyproject.toml)"
+    [ -f "$SOURCE_DIR/server/pyproject.toml" ] || die "$SOURCE_DIR is not a copy of Osiris (no server/pyproject.toml)"
     mkdir -p "$INSTALL_DIR"
     if [ -d "$INSTALL_DIR/.git" ] && [ -n "$(git -C "$INSTALL_DIR" status --porcelain 2>/dev/null)" ]; then
-      warn "the code in $INSTALL_DIR has local changes: kept as it is (maxxing custom save, then run this again)"
+      warn "the code in $INSTALL_DIR has local changes: kept as it is (osiris custom save, then run this again)"
     else
       rsync -a --delete --exclude .git --exclude node_modules --exclude .venv --exclude __pycache__ "$SOURCE_DIR/" "$INSTALL_DIR/" \
         || die "could not copy $SOURCE_DIR"
@@ -138,7 +138,7 @@ fetch_code() {
   elif [ -d "$INSTALL_DIR/.git" ]; then
     git -C "$INSTALL_DIR" fetch --quiet origin "$BRANCH" || die "git fetch failed (network?)"
     if [ -n "$(git -C "$INSTALL_DIR" status --porcelain 2>/dev/null)" ]; then
-      warn "the code has local changes: kept as it is (maxxing update carries them over)"
+      warn "the code has local changes: kept as it is (osiris update carries them over)"
     else
       git -C "$INSTALL_DIR" checkout --quiet -B "$BRANCH" "origin/$BRANCH" || die "could not move the code to $BRANCH"
       ok "up to date on $BRANCH ($(git -C "$INSTALL_DIR" rev-parse --short HEAD))"
@@ -194,9 +194,10 @@ setup_python() {
   [ -x "$exe" ] || die "$exe missing after uv sync"
   mkdir -p "$BIN_DIR"
   rm -f "$BIN"
-  printf '#!/bin/bash\n# Harness Maxxing command (its state folder is in your home)\nexport MAXXING_STATE=%q\nexec %q "$@"\n' "$STATE_DIR" "$exe" > "$BIN"
+  printf '#!/bin/bash\n# Osiris command (its state folder is in your home)\nexport MAXXING_STATE=%q\nexec %q "$@"\n' "$STATE_DIR" "$exe" > "$BIN"
   chmod 755 "$BIN"
-  ok "$(mx --version 2>/dev/null || echo maxxing) -> $BIN"
+  ln -sfn maxxing "$BIN_DIR/osiris"
+  ok "osiris $(mx --version 2>/dev/null) -> $BIN_DIR/osiris"
 }
 
 # ---- 4. workspace, settings -------------------------------------------------------------------
@@ -205,7 +206,7 @@ init_state() {
   local log="$STATE_DIR/logs/install-init.log"
   rm -f "$log"
   mx init --workspace "$WORKSPACE" --port "$PORT" --bind 127.0.0.1 --public-url "" --system-clock keep > "$log" 2>&1 \
-    || { cat "$log"; die "maxxing init failed"; }
+    || { cat "$log"; die "osiris init failed"; }
   grep -E '^ *[✔!✘–]' "$log" | sed -E 's/^ *//; s/^/      /' || true
   if [ -n "$CLAUDE_TOKEN" ]; then
     printf '%s' "$CLAUDE_TOKEN" | mx init --quiet --no-crons --secret-from-stdin claude_oauth_token && ok "Claude token stored"
@@ -270,14 +271,14 @@ setup_service() {
 # ---- 6. tools ---------------------------------------------------------------------------------
 install_tools() {
   section "Tools (Node.js, Chromium, Remotion, Scrapling)"
-  if [ "$TOOLS" = 0 ]; then info "skipped (TOOLS=0) - later: maxxing deps update"; return 0; fi
+  if [ "$TOOLS" = 0 ]; then info "skipped (TOOLS=0) - later: osiris deps update"; return 0; fi
   local log="$STATE_DIR/logs/install-tools.log"
   info "a few minutes..."
   if mx deps update >"$log" 2>&1; then
     ok "tools ready: $(mx deps list 2>/dev/null | awk '$2 ~ /^(node|chromium|remotion|scrapling)$/ {printf "%s %s · ", $2, $3}' | sed 's/ · $//')"
   else
     grep -E 'failed' "$log" | tail -n 5 | sed 's/^/      | /'
-    warn "some tools could not be installed - re-run: maxxing deps update (log: $log)"
+    warn "some tools could not be installed - re-run: osiris deps update (log: $log)"
   fi
 }
 
@@ -286,17 +287,17 @@ banner() {
   took=$(( $(date +%s) - T0 ))
   link=$(mx setup-link 2>/dev/null | grep -Eo 'https?://[^ ]+' | head -n 1 || true)
   rm -f "$STATE_DIR/logs/install-init.log"
-  printf '\n  %s✔  Harness Maxxing is installed%s  %s(%s s)%s\n\n' "$C_G$C_B" "$C_0" "$C_D" "$took" "$C_0"
+  printf '\n  %s✔  Osiris is installed%s  %s(%s s)%s\n\n' "$C_G$C_B" "$C_0" "$C_D" "$took" "$C_0"
   if [ -n "$link" ]; then
     printf '  Open this link in the browser of this Mac to create your password:\n\n    %s%s%s\n\n' "$C_B" "$link" "$C_0"
-    printf '  %s! One-time link, valid 1 hour. Expired or lost? run: maxxing setup-link%s\n\n' "$C_Y" "$C_0"
+    printf '  %s! One-time link, valid 1 hour. Expired or lost? run: osiris setup-link%s\n\n' "$C_Y" "$C_0"
   else
     printf '  Open http://127.0.0.1:%s in the browser of this Mac.\n\n' "$PORT"
   fi
   case ":$PATH_AT_START:" in *":$BIN_DIR:"*) ;; *)
     printf '  The commands are in %s, which is not in your PATH yet:\n    echo '"'"'export PATH="$HOME/.local/bin:$PATH"'"'"' >> ~/.zshrc && exec zsh\n\n' "$BIN_DIR" ;;
   esac
-  printf '  maxxing doctor   check everything      maxxing update   update      maxxing uninstall   remove\n\n'
+  printf '  osiris doctor   check everything      osiris update   update      osiris uninstall   remove\n\n'
 }
 
 # the options of install.sh (passed on by it): on a Mac only an install, never one started by --check or --uninstall
@@ -305,8 +306,8 @@ mac_args() {
     case "$1" in
       -y|--yes) ;;
       -h|--help) sed -n '2,17p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
-      --uninstall|--purge|--purge-workspace) die "on a Mac, remove Harness Maxxing with: maxxing uninstall" ;;
-      --update) die "on a Mac, update with: maxxing update" ;;
+      --uninstall|--purge|--purge-workspace) die "on a Mac, remove Osiris with: osiris uninstall" ;;
+      --update) die "on a Mac, update with: osiris update" ;;
       *) die "$1 is not available on macOS: run the installer without options" ;;
     esac
     shift
@@ -315,7 +316,7 @@ mac_args() {
 
 [ "${MAXXING_INSTALL_LIB:-0}" != 1 ] || return 0      # tests: the functions only
 mac_args "$@"
-printf '\n  %sHarness Maxxing%s - installation on macOS\n' "$C_B" "$C_0"
+printf '\n  %sOsiris%s - installation on macOS\n' "$C_B" "$C_0"
 check_mac
 fetch_code
 install_uv

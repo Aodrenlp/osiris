@@ -64,7 +64,7 @@ def _save_meta(m: dict) -> None:
 
 
 def _vault(verb: str, key: str, value: str | None = None) -> str | None:
-    """Le coffre de clés d'Osiris (aussi depuis une session de Harness Maxxing). None = absent."""
+    """Le coffre de clés d'Osiris (aussi depuis une session de Osiris). None = absent."""
     test = os.environ.get("GOOGLE_TEST_STORE")   # tests seulement : un dossier à la place du coffre
     if test:
         p = Path(test) / key

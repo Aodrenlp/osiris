@@ -1,9 +1,9 @@
 ---
-section: Using Harness Maxxing
+section: Using Osiris
 ---
 # Team
 
-Chat with the people you work with - a colleague, a partner, a client who also uses Harness Maxxing - right next
+Chat with the people you work with - a colleague, a partner, a client who also uses Osiris - right next
 to your sessions: direct messages and groups, files, polls, and a summary by Claude when you want one.
 
 Turn it on in **Settings -> Features -> Team**. The **Team** entry appears in the sidebar, and on a computer a round
@@ -23,7 +23,7 @@ On the Team page, on a computer, the chats sit in the second bar next to the sid
 
 ## Connecting with someone
 
-Every Harness talks straight to the other one, server to server: no Harness Maxxing server in between, ours
+Every Harness talks straight to the other one, server to server: no Osiris server in between, ours
 included.
 
 1. **Team -> Friends -> Add a friend -> Create an invitation**: a link `https://ui.example.com#...`, valid 15 minutes, usable

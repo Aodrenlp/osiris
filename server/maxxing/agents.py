@@ -848,7 +848,7 @@ RUN_NOTE = ("Each run is one pass: do the work that can be done now, then end th
             "something to happen (sleep, polling loops, waiting for background jobs, sub-agents, replies or mails): "
             "start long work in the background, then `maxxing agents later <you> 20m \"check X\"` (a run of yours "
             "then; 5m to 7d) and end. A run stopped by its time limit loses its answer but still costs its tokens.")
-OWNER_NOTE = ("You run as a Harness Maxxing agent. Your memory.md is yours: keep there what will matter next time. "
+OWNER_NOTE = ("You run as an Osiris agent. Your memory.md is yours: keep there what will matter next time. "
               "Your role (CLAUDE.md) and settings (agent.json) belong to the owner: never edit them. If something you "
               "need is missing (a key, a site, the browser, a device, a tool), ask for it once with `maxxing agents "
               "need <you> keys=NAME --why \"reason\"` (or domains=, browser.enabled=true, devices=, writable=, "
@@ -868,7 +868,7 @@ SECURITY_FIELDS = ("sandbox", "domains", "keys", "permission_mode", "approvals",
                    "allowed_tools", "disallowed_tools", "mail", "subagent", "browser", "devices", "mcp")
 SECURITY_LIMITS = ("usd_per_day", "runs_per_hour", "timeout_s")
 
-MANAGER_NOTE = ("You run as a Harness Maxxing agent, in a conversation with your owner: you are the manager of this "
+MANAGER_NOTE = ("You run as an Osiris agent, in a conversation with your owner: you are the manager of this "
                 "agent. Your routine (the work your role describes for each run) never runs in this conversation: "
                 "when the owner asks for it now (\"run your routine\", \"launch your automation\", \"write today's "
                 "article\"...), run `maxxing agents run {path}` (alone on its line; a short instruction after it if "
@@ -1253,7 +1253,7 @@ def change_problem(d: dict) -> str:
     if not exists(path):
         return f"The agent {path or '?'} no longer exists (deleted or moved): nothing applied."
     if not isinstance(d.get("change"), dict):
-        return "This request was made by an older version of Harness Maxxing: nothing applied. Ask again."
+        return "This request was made by an older version of Osiris: nothing applied. Ask again."
     try:
         a = load(path)
         _not_broken(path, a)

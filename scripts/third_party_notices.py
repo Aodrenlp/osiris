@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate THIRD_PARTY_NOTICES.md: the third-party code Harness Maxxing ships or installs, with its license.
+"""Generate THIRD_PARTY_NOTICES.md: the third-party code Osiris ships or installs, with its license.
 
     python3 scripts/third_party_notices.py            (writes THIRD_PARTY_NOTICES.md at the repository root)
     python3 scripts/third_party_notices.py --check    (exit 1 when the file is not up to date)
@@ -291,8 +291,8 @@ def render(items: list[dict]) -> str:
     lines = [
         "# Third-party notices",
         "",
-        "Harness Maxxing includes or installs the third-party software below. Each one keeps its own license, reproduced",
-        "here with its copyright notice. Harness Maxxing itself is under the [LICENSE](LICENSE) of this repository.",
+        "Osiris includes or installs the third-party software below. Each one keeps its own license, reproduced",
+        "here with its copyright notice. Osiris itself is under the [LICENSE](LICENSE) of this repository.",
         "",
         "- **JavaScript**: bundled into the web interface (`web/dist`), fonts included (SIL Open Font License 1.1).",
         "- **Python**: installed from PyPI into the server's virtual environment by the installer and `maxxing update`.",

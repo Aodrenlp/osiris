@@ -26,7 +26,7 @@ MEM_MIN = 500 * 1024 * 1024
 BACKUP_MAX_AGE_H = 48
 CORE_SERVICES = ["claude-maxxing", "caddy", "tailscaled", "cron"]
 SELF_UNIT = "claude-maxxing"
-LABELS = {"claude-maxxing": "Harness Maxxing", "caddy": "Caddy (HTTPS)", "tailscaled": "Tailscale",
+LABELS = {"claude-maxxing": "Osiris", "caddy": "Caddy (HTTPS)", "tailscaled": "Tailscale",
           "cron": "Cron scheduler"}
 WATCHED = ("claude-maxxing", "caddy", "cron")       # inactive while enabled -> issue
 
@@ -814,7 +814,7 @@ def _endpoint_usage(force: bool, now: float) -> dict:
 
 
 def _oauth_token() -> tuple[str | None, str | None]:
-    """(token, reason when none): the long-lived token stored in Harness Maxxing (`claude setup-token`, what the
+    """(token, reason when none): the long-lived token stored in Osiris (`claude setup-token`, what the
     sessions use) first, else the `claude login` credentials file. An API key has no plan usage."""
     tok = config.get_secret("claude_oauth_token")
     if tok:

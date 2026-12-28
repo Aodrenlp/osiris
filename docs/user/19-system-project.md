@@ -1,9 +1,9 @@
 ---
-section: Using Harness Maxxing
+section: Using Osiris
 ---
 # The system project
 
-Every workspace comes with a project `system` dedicated to Harness Maxxing itself. Each topic has
+Every workspace comes with a project `system` dedicated to Osiris itself. Each topic has
 instructions telling Claude exactly how to behave there: open the topic, start a session and ask
 in your own words.
 

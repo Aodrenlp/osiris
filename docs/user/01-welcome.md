@@ -1,9 +1,9 @@
 ---
 section: Getting started
 ---
-# Welcome to Harness Maxxing
+# Welcome to Osiris
 
-Harness Maxxing is a self-hosted control room for **Claude Code** on your own server. It lets you
+Osiris is a self-hosted control room for **Claude Code** on your own server. It lets you
 run many persistent Claude conversations organised by project and topic, from a browser or from
 Telegram, together with the files, tasks, scheduled jobs and memory that make them useful.
 
@@ -20,7 +20,7 @@ you about and which you turn on or off in Settings → Profile - see [License](l
 | **Topic** | A sub-folder `projects/<project>/topics/<topic>/`: one stream of work inside a project (for example `acme / blog`). Every session runs inside a topic. |
 | **Session** | One Claude conversation. A topic can have many sessions; each one keeps its history and can be resumed weeks later. |
 | **Memory** | Plain markdown files: `CLAUDE.md` (instructions) and `memory.md` (what was learned) at three levels: workspace, project, topic. Claude loads them automatically. |
-| **Skills** | Instructions Claude Code loads when they are relevant. Harness Maxxing ships skills to set itself up, diagnose problems, write extensions and keep memory tidy. |
+| **Skills** | Instructions Claude Code loads when they are relevant. Osiris ships skills to set itself up, diagnose problems, write extensions and keep memory tidy. |
 | **Cron (job)** | A shell command or a Harness prompt run on a schedule, with history and Telegram reports. |
 
 A session started in `projects/acme/topics/blog/` automatically knows the global memory, the
@@ -33,7 +33,7 @@ A new workspace is not empty: it explains and maintains itself.
 | Project | Topics | What for |
 |---|---|---|
 | `general` | `inbox` | quick questions and one-off tasks |
-| `system` | `harness`, `help`, `tutorial` | Harness Maxxing itself: `harness` updates the product, builds extensions and adds starter packs; `help` answers how to do something and looks after the server; `tutorial` holds four interactive 5-minute lessons (start a session there and say "hi"; delete the topic when you are done, updates never bring it back). See [The system project](system-project). |
+| `system` | `harness`, `help`, `tutorial` | Osiris itself: `harness` updates the product, builds extensions and adds starter packs; `help` answers how to do something and looks after the server; `tutorial` holds four interactive 5-minute lessons (start a session there and say "hi"; delete the topic when you are done, updates never bring it back). See [The system project](system-project). |
 
 These are ordinary projects: rename, extend or delete them. Updates only add files that are
 missing and never re-create a project or topic you deleted. A workspace made before 2.0.0a33 keeps its former

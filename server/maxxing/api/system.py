@@ -69,7 +69,7 @@ async def get_services():
 def _service_action(name: str, action: str) -> None:
     if name == health.SELF_UNIT:
         if action == "stop":
-            raise _err(400, "refused", "Stopping Harness Maxxing from its own UI would lock you out")
+            raise _err(400, "refused", "Stopping Osiris from its own UI would lock you out")
         # restart (or start) ourselves: deferred so this response can be sent first
         if mac.is_mac():
             mac.restart_later()

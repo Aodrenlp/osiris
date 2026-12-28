@@ -186,7 +186,7 @@ class Channel(abc.ABC):
     async def space(self, home: str) -> str:
         """Where the session places of the sync live (modes "threads" / "mirror"): the `chat` given to new_thread and
         carried by the Incoming written in a place. Default: the home conversation (threads hung in it). Apps with
-        caps.rooms return their own key (Discord: the id of the "Harness Maxxing" category, created when missing).
+        caps.rooms return their own key (Discord: the id of the "Osiris" category, created when missing).
         Raises ChannelError when it cannot (no server to create channels in, a missing permission...)."""
         return home
 

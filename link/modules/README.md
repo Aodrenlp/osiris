@@ -67,7 +67,7 @@ failure removes the version folder and records nothing.
 
 ## Add a module
 
-**On one server only** (a module of your own, no change to Harness Maxxing): write the card, then
+**On one server only** (a module of your own, no change to Osiris): write the card, then
 
 ```bash
 maxxing devices modules add demo.json demo-1.0.tar.gz   # the card + the files it lists

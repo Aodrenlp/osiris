@@ -15,7 +15,7 @@ section: Getting started
 - For HTTPS access: a domain name whose DNS A/AAAA record points to the server, and ports 80/443
   open. Alternatively Tailscale, or an SSH tunnel.
 
-We recommend a server dedicated to Harness Maxxing: on a new installation a session works in the sandbox of its
+We recommend a server dedicated to Osiris: on a new installation a session works in the sandbox of its
 topic, but the `system` project, and every topic you give **Full access**, run with full permissions on the server
 (see [Security](security)). A server that already runs other things works too - see
 [Installing on a server already in use](#installing-on-a-server-already-in-use).
@@ -34,7 +34,7 @@ It asks a few questions (access mode, domain, the engine, restore a backup, the 
 (`github.com/makushingu/harness-maxxing`, branch `stable` = the published versions) - no key, no account. Updates then come from that branch
 (`maxxing update`). Unattended install:
 `curl --proto '=https' --tlsv1.2 -fsSL https://get.harness-maxxing.com | ACCESS=domain DOMAIN=ui.example.com ASSUME_YES=1 bash`.
-Harness Maxxing is free and open source (AGPL-3.0-only): see [License](license).
+Osiris is free and open source (AGPL-3.0-only): see [License](license).
 
 **Which engine will run your sessions?** Claude Code (recommended, the default), Codex or OpenCode (both beta).
 Claude Code is installed in every case; another choice installs that engine too and makes it the active one. With
@@ -84,7 +84,7 @@ succeeds) and is not downloaded again. Re-run one part alone on an existing serv
 
 ### Install from a local copy
 
-No download at all: unpack a Harness Maxxing archive (with its built `web/dist`) on the server and run its
+No download at all: unpack an Osiris archive (with its built `web/dist`) on the server and run its
 installer, `bash /path/to/harness-maxxing/install.sh` (or `SOURCE_DIR=/path/to/harness-maxxing bash install.sh`).
 The code is copied to `/opt/claude-maxxing`; such an install has no update source, so "Check for updates" is off
 and `maxxing update` says "updates unavailable". To update it, unpack the newer copy and run its installer again.
@@ -105,7 +105,7 @@ maxxing deps check     # known vulnerabilities (osv.dev; also every Monday, with
 On an installation made before 2.0.0-alpha.70, the two weekly jobs are created **turned off** (Settings -> Crons: turn them
 on if you want them), and `maxxing update` keeps a working server Python and a `uv` it did not install where they are
 (`maxxing deps update python` / `uv` moves them). Node.js is never linked into `/usr/local/bin` when the server
-already has its own `node`: Harness Maxxing uses its copy, your programs keep theirs.
+already has its own `node`: Osiris uses its copy, your programs keep theirs.
 
 Each `maxxing update` moves them to the versions of the new release (installed next to the old ones, switched once
 they work). Claude Code is updated apart: by hand (`claude update`), or by the server when **Update Claude Code automatically**
@@ -116,7 +116,7 @@ Open the link: the [onboarding](onboarding) does the rest.
 
 ## Fedora and Arch
 
-The same command installs Harness Maxxing on Fedora (and systems of its family that use `dnf`) and on Arch Linux
+The same command installs Osiris on Fedora (and systems of its family that use `dnf`) and on Arch Linux
 (`pacman`), as root or [without root](#install-without-root). What differs from Ubuntu and Debian:
 
 | | Ubuntu, Debian | Fedora | Arch |
@@ -159,7 +159,7 @@ What a Mac does not have: the **sandbox mode** (it relies on bubblewrap, which i
 with your own rights, in mode ask or bypass), domain access with automatic HTTPS, and the server hardening
 (firewall, fail2ban). Attaching a file to a mail from a session is not available there yet.
 
-When it runs: the launchd agent belongs to your account, so Harness Maxxing **starts when you sign in** to the Mac
+When it runs: the launchd agent belongs to your account, so Osiris **starts when you sign in** to the Mac
 (not when the Mac boots) and stops when you sign out. While the Mac sleeps, nothing runs: no session, no scheduled
 job, no Telegram message; they resume when it wakes (a job that was due during the sleep is not replayed). To keep
 it reachable, change the energy settings of the Mac (System Settings -> Battery or Energy: prevent automatic sleeping
@@ -170,7 +170,7 @@ when the display is off) or run `caffeinate -s` in a terminal. For a server that
 
 ## Windows (WSL 2)
 
-On Windows 10 (version 2004 or later) and Windows 11, Harness Maxxing runs inside WSL 2, the Linux that ships with
+On Windows 10 (version 2004 or later) and Windows 11, Osiris runs inside WSL 2, the Linux that ships with
 Windows. In PowerShell:
 
 ```powershell
@@ -184,11 +184,11 @@ The script does what is missing, and can be run again at any time:
 2. installs an Ubuntu 24.04 distribution in WSL (or uses the one you name: `$env:HM_DISTRO = "Debian"` before the
    command; Ubuntu, Debian, Fedora and Arch based distributions work, as on Linux) and turns systemd on in it;
 3. runs the Linux installer inside it, as root: the same one as on a server, with **local** access;
-4. adds a Windows task, "Harness Maxxing (WSL)", that starts the distribution when you sign in and keeps it
-   running - Windows stops a WSL distribution nobody uses, and Harness Maxxing with it
+4. adds a Windows task, "Osiris (WSL)", that starts the distribution when you sign in and keeps it
+   running - Windows stops a WSL distribution nobody uses, and Osiris with it
    (`$env:HM_KEEPALIVE = "0"` skips the task).
 
-Harness Maxxing then answers on `http://localhost:8787` in the browser of that PC. Your files are in the Linux
+Osiris then answers on `http://localhost:8787` in the browser of that PC. Your files are in the Linux
 distribution (`\\wsl$\Ubuntu-24.04\root\maxxing` in the Explorer); the drives of Windows are under `/mnt/c`.
 A terminal inside it: `wsl -d Ubuntu-24.04 -u root`; every `maxxing` command of this documentation runs there.
 
@@ -201,7 +201,7 @@ irm https://raw.githubusercontent.com/makushingu/harness-maxxing/stable/uninstal
 ```
 
 It asks before each step: `maxxing uninstall` inside the distribution (your workspace is kept unless you say
-otherwise there), the "Harness Maxxing (WSL)" task, and - only when `install.ps1` created the distribution, and only
+otherwise there), the "Osiris (WSL)" task, and - only when `install.ps1` created the distribution, and only
 if you type its name - the distribution itself with everything in it. WSL stays installed.
 
 `maxxing doctor` knows it runs under WSL: it checks that systemd is on and reminds you of the task that keeps the
@@ -261,13 +261,13 @@ When the server is already in use, the installer asks for confirmation and then:
 | nginx, Apache or another web server on 80/443 | does not install Caddy; with a domain, saves the reverse-proxy block to add to your web server in `/var/lib/claude-maxxing/reverse-proxy.conf` |
 | a proxy in Docker on 80/443 (the Traefik of Dokploy or Coolify, or your own) | does not install Caddy; with a domain, opens a second private address for it (`maxxing proxy on`, see [Behind a proxy in Docker](#behind-a-proxy-in-docker)) and saves the Traefik block in `/var/lib/claude-maxxing/reverse-proxy.conf` |
 | a Caddy you already use | adds its own site with one `import` line, your sites stay as they are |
-| other scheduled jobs | **never changes the server clock**: your jobs keep their times, Harness Maxxing jobs run at the times you pick in your own zone |
-| a Node.js of its own | keeps it; Harness Maxxing gets its Node.js 22 in `/var/lib/claude-maxxing/tools/nodejs`, used only by its sessions and tools |
+| other scheduled jobs | **never changes the server clock**: your jobs keep their times, Osiris jobs run at the times you pick in your own zone |
+| a Node.js of its own | keeps it; Osiris gets its Node.js 22 in `/var/lib/claude-maxxing/tools/nodejs`, used only by its sessions and tools |
 | port 8787 taken | uses the next free port |
-| Claude Code already signed in, with skills or a `~/.claude/CLAUDE.md` | keeps everything, and **asks**: give Harness Maxxing its own Claude Code folder (`~/.claude-harness`, the default - your `~/.claude` is not touched, you sign in again in the web setup and bring skills over when you need them) or share `~/.claude` (its global instructions and skills then also apply to Harness Maxxing sessions; a skill with the same name as a product skill is moved to the trash first). Without a terminal: own folder. Re-running the installer keeps the choice made the first time |
-| another Telegram bridge or agent | warns you: give Harness Maxxing **a new bot** (one bot token can only be read by one program) |
+| Claude Code already signed in, with skills or a `~/.claude/CLAUDE.md` | keeps everything, and **asks**: give Osiris its own Claude Code folder (`~/.claude-harness`, the default - your `~/.claude` is not touched, you sign in again in the web setup and bring skills over when you need them) or share `~/.claude` (its global instructions and skills then also apply to Osiris sessions; a skill with the same name as a product skill is moved to the trash first). Without a terminal: own folder. Re-running the installer keeps the choice made the first time |
+| another Telegram bridge or agent | warns you: give Osiris **a new bot** (one bot token can only be read by one program) |
 | SSH password logins on | turned off only when the session running the installer is proven to use a key (asked first when you answer questions); otherwise left on, with a warning |
-| your crontab, fail2ban SSH jail, automatic-update settings | kept (Harness Maxxing only edits its own crontab block) |
+| your crontab, fail2ban SSH jail, automatic-update settings | kept (Osiris only edits its own crontab block) |
 
 `maxxing uninstall` lists what the installer changed on the server (firewall turned on, SSH by key only, time zone)
 and how to undo it.
@@ -284,15 +284,15 @@ The server never listens on `0.0.0.0` or a public address.
 
 ### Behind a proxy in Docker
 
-Dokploy, Coolify, Portainer and other tools run on a Harness Maxxing server like on any server: install them with
-their own script, nothing to change in Harness Maxxing. Only the domain mode needs care, because these tools put
+Dokploy, Coolify, Portainer and other tools run on an Osiris server like on any server: install them with
+their own script, nothing to change in Osiris. Only the domain mode needs care, because these tools put
 their own proxy (Traefik) on ports 80/443 and a proxy inside a container cannot reach `127.0.0.1` of the server.
 Three ways:
 
-- **Tailscale or local mode** for Harness Maxxing: nothing to set up.
-- **The tool on another server**: Harness Maxxing reaches it through its API (key in the vault).
-- **The same server, through their Traefik**: install the tool first, then Harness Maxxing with a domain. The
-  installer sees Docker on 80/443 and runs `maxxing proxy on`: Harness Maxxing also listens on the address of Docker's
+- **Tailscale or local mode** for Osiris: nothing to set up.
+- **The tool on another server**: Osiris reaches it through its API (key in the vault).
+- **The same server, through their Traefik**: install the tool first, then Osiris with a domain. The
+  installer sees Docker on 80/443 and runs `maxxing proxy on`: Osiris also listens on the address of Docker's
   bridge, port 8790 (`172.17.0.1:8790` by default: the server as seen from Docker; another private address: `maxxing proxy on 10.0.0.1:8790`) and writes the block to copy
   into Traefik's dynamic configuration folder to `/var/lib/claude-maxxing/reverse-proxy.conf`. On an existing
   install: `maxxing proxy on`, copy the block, `systemctl restart claude-maxxing`.
@@ -324,7 +324,7 @@ curl --proto '=https' --tlsv1.2 -fsSL https://get.harness-maxxing.com | ACCESS=d
 | `DOMAIN` | – | required for `domain` |
 | `TIMEZONE` | system zone | IANA name, e.g. `Europe/Paris`. Usually chosen in the web onboarding instead. On a fresh server the system zone is switched (`timedatectl set-timezone`) so scheduled jobs fire at the times shown in the UI |
 | `SYSTEM_CLOCK` | `auto` | `follow` = the system zone follows yours (default on a fresh server), `keep` = never touch it (default on a server already in use; jobs still run at your times) |
-| `CLAUDE_DIR` | `~/.claude` (`~/.claude-harness` when Claude Code is already used and you keep the default answer) | Claude Code folder used by Harness Maxxing; set it to skip the question. Another folder (e.g. `/root/.claude-harness`) keeps it apart from a Claude Code you already use on this server: its own skills, global `CLAUDE.md`, conversations and sign-in; your `~/.claude` is not touched. Bring skills over one by one when you need them |
+| `CLAUDE_DIR` | `~/.claude` (`~/.claude-harness` when Claude Code is already used and you keep the default answer) | Claude Code folder used by Osiris; set it to skip the question. Another folder (e.g. `/root/.claude-harness`) keeps it apart from a Claude Code you already use on this server: its own skills, global `CLAUDE.md`, conversations and sign-in; your `~/.claude` is not touched. Bring skills over one by one when you need them |
 | `RESTORE_FROM`, `RESTORE_TOKEN` | – | restore an existing memory backup (see below) |
 | `ENGINE` | asked (`claude-code` without a terminal) | the engine every session runs on: `claude-code`, or one of the beta engines `codex`, `opencode`, `kimi`, `deepseek-harness`, `qwen`, `copilot`, `vibe`, `grok`, `antigravity` (the question on screen offers the first three; see [Engines](engines)); Claude Code is installed in every case (optional with another engine: a refused download only warns), Settings -> Engine changes it later |
 | `RESTORE_TRUST` | `0` | `1` = turn on what the restore brought back and kept off (scheduled jobs, extensions, Claude Code hooks, local MCP servers, customizations of the product) without asking |

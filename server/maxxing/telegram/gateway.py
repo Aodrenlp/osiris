@@ -4088,7 +4088,7 @@ def send_test() -> dict:
     Sending only proves the bot can WRITE; what it receives depends on the poller (running, last
     successful getUpdates) and on no webhook being set -> {ok, sent, poller:{running, last_poll_ok,
     last_poll_age, error, error_code}, webhook:{url, pending_updates, last_error}|None, problems:[str]}."""
-    sent = _send_sync(ROOT, ["✅ <b>Harness Maxxing</b> is connected. Write here to talk to Harness."], False)
+    sent = _send_sync(ROOT, ["✅ <b>Osiris</b> is connected. Write here to talk to Harness."], False)
     st = status()
     webhook = None
     tok = token()

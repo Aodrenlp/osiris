@@ -1,6 +1,6 @@
 ---
 name: maxxing-agents
-description: Create (from a session, asking only what is missing), configure, run, switch off or debug a Harness Maxxing agent - a lasting role inside a topic (its own CLAUDE.md, memory and agent.json) started by a schedule, a webhook, a feed event, a Telegram message or another agent, within a daily budget. Also agent groups: 2-6 agents of a project in one conversation with the owner. Use when the user wants "an agent that…", a bot that handles orders / e-mails / leads / posts by itself, wants to hand work from one agent to another, wants several agents working together ("a team of agents", "a group"), or asks why an agent did not run.
+description: Create (from a session, asking only what is missing), configure, run, switch off or debug an Osiris agent - a lasting role inside a topic (its own CLAUDE.md, memory and agent.json) started by a schedule, a webhook, a feed event, a Telegram message or another agent, within a daily budget. Also agent groups: 2-6 agents of a project in one conversation with the owner. Use when the user wants "an agent that…", a bot that handles orders / e-mails / leads / posts by itself, wants to hand work from one agent to another, wants several agents working together ("a team of agents", "a group"), or asks why an agent did not run.
 ---
 
 # Agents

@@ -23,7 +23,7 @@ Session places (modes threads / mirror of sync.py), setup option "places":
   the session's first message (new_thread returns its ts). Renamed / archived by editing that first message. A message
   written in a thread carries the parent's ts as `thread` (the core finds the session placed there) and as reply_to
   (simple mode: a reply continues the session its parent message belongs to). Slack runs no slash command in a thread:
-  `!close` (or `@Harness Maxxing /close`) there.
+  `!close` (or `@Osiris /close`) there.
 An installation made before the places has none of their scopes: Slack answers missing_scope, shown as
 "reinstall the app with the new manifest" (ChannelError "forbidden").
 
@@ -95,14 +95,14 @@ def api_base() -> str:
 def manifest() -> dict:
     """The app manifest pasted in api.slack.com/apps -> Create New App -> From a manifest."""
     return {
-        "display_information": {"name": "Harness Maxxing",
-                                "description": "Your Harness Maxxing server: talk to Claude Code sessions from Slack.",
+        "display_information": {"name": "Osiris",
+                                "description": "Your Osiris server: talk to Claude Code sessions from Slack.",
                                 "background_color": "#111827"},
         "features": {
             "app_home": {"home_tab_enabled": False, "messages_tab_enabled": True,
                          "messages_tab_read_only_enabled": False},
-            "bot_user": {"display_name": "Harness Maxxing", "always_online": True},
-            "slash_commands": [{"command": SLASH, "description": "Sessions of Harness Maxxing",
+            "bot_user": {"display_name": "Osiris", "always_online": True},
+            "slash_commands": [{"command": SLASH, "description": "Sessions of Osiris",
                                 "usage_hint": "new | sessions | open N | stop | status | help",
                                 "should_escape": False}],
         },
@@ -315,8 +315,8 @@ class SlackChannel(Channel):
                 ("Basic Information -> App-Level Tokens -> Generate Token and Scopes: add connections:write, "
                  "copy the token (xapp-…)."),
                 ("Paste both tokens here and save, then send the link code to the bot in a direct message "
-                 "(Slack sidebar -> Apps -> Harness Maxxing)."),
-                "In a channel: /invite @Harness Maxxing, then mention it (@Harness Maxxing …) or use /harness.",
+                 "(Slack sidebar -> Apps -> Osiris)."),
+                "In a channel: /invite @Osiris, then mention it (@Osiris …) or use /harness.",
                 ("Modes Threads / Mirror: a private channel per session (hm-…), or a thread per session with the "
                  "option places = threads. An app installed before needs the new manifest: App Manifest -> paste it, "
                  "Save, then reinstall the app."),

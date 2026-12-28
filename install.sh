@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # =============================================================================================
-#  Harness Maxxing - one-line installer (Linux with systemd: Ubuntu, Debian, Fedora, Arch; a Mac and Windows are handled by install-macos.sh and install.ps1, x86_64 or arm64)
+#  Osiris - one-line installer (Linux with systemd: Ubuntu, Debian, Fedora, Arch; a Mac and Windows are handled by install-macos.sh and install.ps1, x86_64 or arm64)
 #
 #  As root: the whole server is set up (packages, service, HTTPS, firewall). As a normal user, without sudo:
-#  everything in ~/.harness-maxxing and ~/maxxing, a service of your own systemd, this machine only, and nothing
+#  everything in ~/.osiris and ~/Osiris, a service of your own systemd, this machine only, and nothing
 #  of the system is touched (USERMODE below).
 #
 #  Install from the public git repository (no key needed; updates come from git):
@@ -14,8 +14,8 @@
 #    bash /path/to/harness-maxxing/install.sh        (or SOURCE_DIR=/path/to/harness-maxxing bash install.sh)
 #  Options (pass them after `bash -s --` when piping):
 #    --check              only look at this server and say what the install would do (changes nothing)
-#    --update             update an existing install (= maxxing update)
-#    --uninstall          remove service + integrations (= maxxing uninstall), keeps the workspace
+#    --update             update an existing install (= osiris update)
+#    --uninstall          remove service + integrations (= osiris uninstall), keeps the workspace
 #      --purge            ... also remove the code and the state directory
 #      --purge-workspace  ... also remove the workspace (irreversible)
 #    -h, --help
@@ -34,7 +34,7 @@
 #    VOICE (local - default: Whisper on this server, model downloaded in the background; under 3 GB of memory it is
 #      off unless you set VOICE=local and confirm | groq | openai | off)
 #    TOOLS (background - default: Node.js, Chromium, Remotion, Scrapling, the voice model are installed by
-#      `maxxing deps update` once the service runs | foreground: wait for them | 0: skip, `maxxing deps update` later)
+#      `osiris deps update` once the service runs | foreground: wait for them | 0: skip, `osiris deps update` later)
 #    SWAP (auto - a 2 GB /swapfile when the server has under 4 GB of memory and no swap, on a fresh server only |
 #          1 - the same on a server already in use | 0 never)
 #    SOURCE_DIR (a local copy of the code to install instead of a git download)
@@ -45,7 +45,7 @@
 #    SSH_HARDEN (auto - SSH password logins are turned off only when this very session is proven to use a key
 #      | 1 also when a key is installed but the session cannot be checked | 0 never touch SSH)
 #    SYSTEM_CLOCK (auto | follow: the system zone follows yours | keep: never touch it - default on used servers)
-#    CLAUDE_DIR (~/.claude - another folder, e.g. /root/.claude-harness, keeps Harness Maxxing apart from a Claude
+#    CLAUDE_DIR (~/.claude - another folder, e.g. /root/.claude-harness, keeps Osiris apart from a Claude
 #      Code already used here: its own skills, global CLAUDE.md, transcripts and sign-in. When Claude Code is
 #      already used and CLAUDE_DIR is not set, the installer asks: own folder ~/.claude-harness (default) or share)
 #
@@ -85,7 +85,7 @@ LICENSED=0          # 1 = an install from before 2.0.0a87 still on signed archiv
 
 # ---- third-party downloads ------------------------------------------------------------------
 # Versions, URLs and sha256 of uv, Claude Code, Node.js, Caddy's key... are in server/maxxing/deps.toml (the same
-# manifest `maxxing deps` reads): `dep` below reads it from the code once it is here, and every download goes through
+# manifest `osiris deps` reads): `dep` below reads it from the code once it is here, and every download goes through
 # fetch_verified (HTTPS, private work folder, sha256 checked before anything runs or is extracted).
 # USERMODE=1: run by a normal user (no root, no sudo). Everything then lives in that user's home, the service is a
 # unit of their own systemd (`systemctl --user`), the server listens on this machine only, and nothing of the system
@@ -95,9 +95,9 @@ USERMODE=0
 PORT_GIVEN="${PORT:+1}"          # set by the caller: otherwise a re-run keeps the port and workspace it installed
 WORKSPACE_GIVEN="${WORKSPACE:+1}"
 if [ "$USERMODE" = 1 ]; then
-  USER_ROOT="${HOME:?HOME is not set}/.harness-maxxing"
+  USER_ROOT="${HOME:?HOME is not set}/.osiris"
   INSTALL_DIR="${INSTALL_DIR:-$USER_ROOT/app}"
-  WORKSPACE="${WORKSPACE:-$HOME/maxxing}"
+  WORKSPACE="${WORKSPACE:-$HOME/Osiris}"
   STATE_DIR="${STATE_DIR:-$USER_ROOT/state}"
 else
   INSTALL_DIR="${INSTALL_DIR:-/opt/claude-maxxing}"
@@ -168,7 +168,7 @@ AFTER=""
 TOKEN_USED=0
 # filled by detect_server (pre-flight check of a server that may already be in use)
 EXISTING=0          # 1 = the server already runs other things: be careful
-PRIOR=0             # 1 = Harness Maxxing was already installed here (a re-run)
+PRIOR=0             # 1 = Osiris was already installed here (a re-run)
 PUBLIC_OTHER=""     # other services listening on public interfaces ("port/process ...")
 WEB_BUSY=""         # process holding port 80/443 that is not Caddy (nginx, apache2, docker-proxy...)
 FW_ACTIVE=""        # ufw | nftables | "" (no firewall rules)
@@ -535,7 +535,7 @@ check_inputs() {
   safe_path CACHE_DIR "$CACHE_DIR"; not_system_dir CACHE_DIR "$CACHE_DIR"
   [ -z "$TIMEZONE" ] || valid_tz_name "$TIMEZONE" || die "TIMEZONE is not a time zone name (got '$TIMEZONE')"
 }
-# keep_installed_settings - a re-run without PORT / WORKSPACE keeps those of config.json: `maxxing init` would
+# keep_installed_settings - a re-run without PORT / WORKSPACE keeps those of config.json: `osiris init` would
 # otherwise move the server back to 8787 (maybe taken) and to an empty default workspace
 keep_installed_settings() {
   local v
@@ -554,12 +554,12 @@ mx() { MAXXING_STATE="$STATE_DIR" "$BIN" "$@"; }
 
 usage() {
   cat <<'USAGE'
-Harness Maxxing installer
+Osiris installer
   curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/Aodrenlp/osiris/main/install.sh | bash   install or repair from the public git repository (re-runnable)
   GH_TOKEN=<token> REPO=owner/name bash install.sh         from a private fork or mirror
-  bash /opt/claude-maxxing/install.sh --update              update (= maxxing update)
+  bash /opt/claude-maxxing/install.sh --update              update (= osiris update)
   bash /opt/claude-maxxing/install.sh --uninstall [--purge] [--purge-workspace]
-  bash /opt/claude-maxxing/install.sh --tools               (re)install Node.js, Chromium, Remotion, Scrapling (= maxxing deps update)
+  bash /opt/claude-maxxing/install.sh --tools               (re)install Node.js, Chromium, Remotion, Scrapling (= osiris deps update)
   bash ./install.sh                                          from an unpacked copy of the code (or SOURCE_DIR=DIR)
   bash /opt/claude-maxxing/install.sh --secure              security updates, SSH by key, fail2ban, firewall (FIREWALL=0, SSH_HARDEN=0)
   curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/Aodrenlp/osiris/main/install.sh | bash -s -- --check   look at this server first, change nothing
@@ -624,7 +624,7 @@ check_system() {
 # ---- pre-flight check: is this server already in use? ----------------------------------------
 # Nothing is changed here: detect_server fills the variables above, preflight prints them and says
 # what the installer will do differently. `install.sh --check` stops after it.
-manifest() { # remember what the installer changed on this server (read by maxxing uninstall)
+manifest() { # remember what the installer changed on this server (read by osiris uninstall)
   mkdir -p "$STATE_DIR"
   grep -qxF "$1" "$STATE_DIR/install-manifest" 2>/dev/null || echo "$1" >> "$STATE_DIR/install-manifest"
 }
@@ -664,7 +664,7 @@ detect_server() {
     case "$ssh_p" in *" $port "*) continue ;; esac
     case "$port:$name" in 53:systemd-resolve|5355:systemd-resolve) continue ;; esac   # DNS stub, LLMNR (Debian)
     if [ "$port" = "$PORT" ] && our_unit_active; then continue; fi
-    if [ -n "$proxy_p" ] && [ "$port" = "$proxy_p" ] && our_unit_active; then continue; fi   # maxxing proxy on
+    if [ -n "$proxy_p" ] && [ "$port" = "$proxy_p" ] && our_unit_active; then continue; fi   # osiris proxy on
     case "$port" in
       80|443) case "$name" in caddy) [ -f "$CADDY_SITE" ] && continue ;; *) WEB_BUSY=${WEB_BUSY:-$name} ;; esac ;;
     esac
@@ -719,7 +719,7 @@ detect_server() {
   [ -d "$HOME/.claude/projects" ] && conv=$(ls -A "$HOME/.claude/projects/" 2>/dev/null | wc -l)
   [ "$conv" -gt 0 ] && parts+=("conversations in $conv folder(s)")
   [ ${#parts[@]} -gt 0 ] && CLAUDE_SETUP=$(IFS=,; echo "${parts[*]}" | sed 's/,/, /g')
-  [ -f "$STATE_DIR/config.json" ] && CLAUDE_SETUP=""   # a re-run: that setup is Harness Maxxing's own (its skills)
+  [ -f "$STATE_DIR/config.json" ] && CLAUDE_SETUP=""   # a re-run: that setup is Osiris's own (its skills)
   [ -f "$STATE_DIR/config.json" ] && PRIOR=1
 
   if [ "$USERMODE" = 1 ]; then                 # nothing of the system is set up: its services and firewall do not matter
@@ -774,46 +774,46 @@ preflight() {
     warn "other services reachable from outside: $PUBLIC_OTHER"
   fi
   case "$FIREWALL:$FW_ACTIVE" in
-    add:ufw) ok "firewall: your ufw rules are kept - only the ports Harness Maxxing needs are added" ;;
-    add:firewalld) ok "firewall: your firewalld is kept - only what Harness Maxxing needs is added (80 + 443 for a domain, tailscale0)" ;;
+    add:ufw) ok "firewall: your ufw rules are kept - only the ports Osiris needs are added" ;;
+    add:firewalld) ok "firewall: your firewalld is kept - only what Osiris needs is added (80 + 443 for a domain, tailscale0)" ;;
     add:*)   ok "firewall: your $FW_ACTIVE rules are left as they are (open 80/443 yourself for a domain)" ;;
     0:*)     [ "$USERMODE" = 1 ] || warn "firewall: not enabled, it could cut these services off (to force it: FIREWALL=1 install.sh --secure)" ;;
   esac
   [ "$HAS_DOCKER" = 1 ] && info "Docker found: its published ports bypass ufw - the firewall is left alone"
   if [ -n "$WEB_BUSY" ] && web_busy_docker; then
-    warn "$(web_busy_name) holds ports 80/443: Caddy is not installed; with a domain, maxxing proxy on"
+    warn "$(web_busy_name) holds ports 80/443: Caddy is not installed; with a domain, osiris proxy on"
     warn "gives it a private address and a ready-made Traefik block (or pick tailscale / local)"
   elif [ -n "$WEB_BUSY" ]; then
     warn "$WEB_BUSY already serves ports 80/443: Caddy is not installed; with a domain you get a ready-made"
     warn "reverse-proxy block to paste into $WEB_BUSY (or pick tailscale / local)"
   fi
-  [ -n "${PORT_MOVED_FROM:-}" ] && warn "port $PORT_MOVED_FROM is taken by another program: Harness Maxxing uses $PORT"
+  [ -n "${PORT_MOVED_FROM:-}" ] && warn "port $PORT_MOVED_FROM is taken by another program: Osiris uses $PORT"
   if [ "$SYSTEM_CLOCK" = keep ] && [ "$USERMODE" = 0 ]; then
     ok "server clock: left as it is ($(system_tz)) - your jobs still run at the times you choose"
   fi
-  [ -n "$NODE_OLD" ] && ok "Node.js: your $NODE_OLD is kept, the pinned one goes to $STATE_DIR/tools/nodejs for Harness Maxxing only"
+  [ -n "$NODE_OLD" ] && ok "Node.js: your $NODE_OLD is kept, the pinned one goes to $STATE_DIR/tools/nodejs for Osiris only"
   if [ -n "$CLAUDE_DIR" ]; then
-    ok "Claude Code folder for Harness Maxxing: $CLAUDE_DIR (your ~/.claude is not used nor touched)"
+    ok "Claude Code folder for Osiris: $CLAUDE_DIR (your ~/.claude is not used nor touched)"
   elif [ -n "$CLAUDE_SETUP" ]; then
     ok "Claude Code already used on this server ($CLAUDE_SETUP): kept as it is"
     if [ -f "$STATE_DIR/config.json" ]; then
-      info "Harness Maxxing already shares it - its setting is kept"
+      info "Osiris already shares it - its setting is kept"
     else
-      info "next question: give Harness Maxxing its own Claude Code folder, or share this one"
+      info "next question: give Osiris its own Claude Code folder, or share this one"
     fi
   fi
   if [ -n "$BRIDGES" ]; then
     warn "other Telegram bridge / agent running: $BRIDGES"
-    warn "give Harness Maxxing a NEW bot (BotFather): one bot token can only be read by one program"
+    warn "give Osiris a NEW bot (BotFather): one bot token can only be read by one program"
   fi
-  [ "$OTHER_CRON" = 1 ] && ok "your crontab lines are kept (Harness Maxxing only edits its own block)"
+  [ "$OTHER_CRON" = 1 ] && ok "your crontab lines are kept (Osiris only edits its own block)"
   info "nothing else is touched: your files, services and settings stay as they are"
 }
 
 # ---- choices (asked up front, then everything runs unattended) ------------------------------
 # Claude Code folder. Asked only when Claude Code is already used on this server (sign-in, skills, CLAUDE.md or
-# conversations in ~/.claude) and Harness Maxxing is not installed yet: its own folder (default) keeps that setup
-# untouched; sharing makes the existing skills and global instructions apply to Harness Maxxing sessions.
+# conversations in ~/.claude) and Osiris is not installed yet: its own folder (default) keeps that setup
+# untouched; sharing makes the existing skills and global instructions apply to Osiris sessions.
 # An existing installation keeps its setting (switching would lose its sign-in and its conversations).
 CLAUDE_DIR_DEFAULT_NAME=".claude-harness"
 choose_claude_dir() {
@@ -827,14 +827,14 @@ choose_claude_dir() {
   if has_tty; then
     echo "      Claude Code is already used on this server ($CLAUDE_SETUP)."
     printf '        %s1%s  %sown folder%s  %s - your ~/.claude is not touched %s(recommended)%s\n' "$C_A$C_B" "$C_0" "$C_B" "$C_0" "$own" "$C_G" "$C_0"
-    printf '        %s2%s  %sshare%s       ~/.claude - your skills, CLAUDE.md and sign-in also apply to Harness Maxxing\n' "$C_A$C_B" "$C_0" "$C_B" "$C_0"
+    printf '        %s2%s  %sshare%s       ~/.claude - your skills, CLAUDE.md and sign-in also apply to Osiris\n' "$C_A$C_B" "$C_0" "$C_B" "$C_0"
     ask CDIR "Choice (1/2)" "$n"
     case "${CDIR:-$n}" in 2|share|shared) CLAUDE_DIR="" ;; *) CLAUDE_DIR=$own ;; esac
   else
     CLAUDE_DIR=$own
   fi
   if [ -n "$CLAUDE_DIR" ]; then
-    ok "Claude Code folder for Harness Maxxing: $CLAUDE_DIR (sign in again in the web setup; bring skills over later)"
+    ok "Claude Code folder for Osiris: $CLAUDE_DIR (sign in again in the web setup; bring skills over later)"
   else
     ok "Claude Code folder shared with your existing setup (~/.claude)"
   fi
@@ -866,7 +866,7 @@ choose_engine() {
 # which the web onboarding (Settings -> Engine) asks for; until then a session says what is missing.
 install_engine() {
   local log="$WORK/engine-install.log"
-  mx engines install "$ENGINE" >"$log" 2>&1 || { cat "$log"; die "$ENGINE could not be installed (maxxing engines install $ENGINE)"; }
+  mx engines install "$ENGINE" >"$log" 2>&1 || { cat "$log"; die "$ENGINE could not be installed (osiris engines install $ENGINE)"; }
   mx engines use "$ENGINE" --before-sign-in >>"$log" 2>&1 || { cat "$log"; die "could not switch to $ENGINE"; }
   ok "$(tail -n1 "$log")"
 }
@@ -939,7 +939,7 @@ choose_access() {
   ok "access: $ACCESS${PUBLIC_URL:+ ($PUBLIC_URL)}, server bound to $BIND:$PORT"
 
   if [ -z "$RESTORE_FROM" ] && [ ! -f "$WORKSPACE/memory.md" ] && has_tty; then
-    if ask_yn "Restore your memory from an existing Harness Maxxing GitHub backup?" n; then
+    if ask_yn "Restore your memory from an existing Osiris GitHub backup?" n; then
       ask RESTORE_FROM "Backup repository (owner/name)" ""
     fi
   fi
@@ -1288,7 +1288,7 @@ install_uv() {
 
 # rcodesign: signs the Mac app that Settings -> Devices serves (Apple's codesign does not exist on Linux). The pinned
 # build of deps.toml, its sha256 checked, in $BIN_DIR. Not fatal: without it only that download is refused, with a
-# message that says `maxxing deps update rcodesign`.
+# message that says `osiris deps update rcodesign`.
 install_rcodesign() {
   local want have d="$WORK/rcodesign"
   [ "$(uname -s 2>/dev/null)" != Darwin ] || return 0            # a Mac host (install-macos.sh): Linux builds only, like deps' `wanted`
@@ -1300,7 +1300,7 @@ install_rcodesign() {
      && mkdir -p "$BIN_DIR" && install -m 755 "$d/rcodesign" "$BIN_DIR/rcodesign"; then
     ok "rcodesign $want in $BIN_DIR (sha256 checked)"
   else
-    warn "rcodesign could not be installed: the Mac app download of Settings -> Devices stays off (fix: maxxing deps update rcodesign)"
+    warn "rcodesign could not be installed: the Mac app download of Settings -> Devices stays off (fix: osiris deps update rcodesign)"
   fi
 }
 # the step "Python toolchain": uv, then the tools the server needs next to it
@@ -1309,7 +1309,7 @@ install_toolchain() { install_uv && install_rcodesign; }
 # Claude Code: the pinned build of deps.toml, its sha256 checked, then its own `claude install` (what Anthropic's
 # install.sh does, without running a script fetched at install time). It updates itself afterwards.
 # Needed when Claude Code is the engine; with another engine a failure only warns (Anthropic refuses some countries
-# and some providers' addresses) and the installation goes on: `maxxing deps update claude` adds it later.
+# and some providers' addresses) and the installation goes on: `osiris deps update claude` adds it later.
 install_claude() {
   local log="$WORK/claude-install.log" v fresh=
   if ! command -v claude >/dev/null 2>&1 && [ ! -x "$HOME/.local/bin/claude" ]; then
@@ -1367,7 +1367,7 @@ claude_install_failed() { # explain the most common causes, then stop - or, with
   fi
   if [ "${ENGINE:-claude-code}" != claude-code ]; then
     warn "Claude Code is skipped: the $ENGINE engine does not need it (the Claude engine stays unavailable;"
-    warn "\`maxxing deps update claude\` adds it later)."
+    warn "\`osiris deps update claude\` adds it later)."
     STEP_STATUS=warn
     return 0
   fi
@@ -1375,7 +1375,7 @@ claude_install_failed() { # explain the most common causes, then stop - or, with
 }
 
 # Node.js, Chromium (Playwright's, shared by Scrapling, Remotion and PDFs), Remotion, Scrapling and the voice model:
-# `maxxing deps update` installs the versions of deps.toml, each checked, next to the old ones. In the background
+# `osiris deps update` installs the versions of deps.toml, each checked, next to the old ones. In the background
 # once the service runs (TOOLS=background), or now (TOOLS=foreground, install.sh --tools).
 DEPS_LOG_NAME=deps-install.log
 install_tools_now() {
@@ -1385,12 +1385,12 @@ install_tools_now() {
     ok "tools ready: $(mx deps list 2>/dev/null | awk '$2 ~ /^(node|chromium|remotion|scrapling)$/ {printf "%s %s · ", $2, $3}' | sed 's/ · $//')"
   else
     grep -E 'failed' "$log" | tail -n 5 | sed 's/^/      | /'
-    warn "some tools could not be installed - re-run: maxxing deps update (log: $log)"
+    warn "some tools could not be installed - re-run: osiris deps update (log: $log)"
   fi
 }
 start_tools() {
   case "$TOOLS" in
-    0) info "tools skipped (TOOLS=0) - install them later: maxxing deps update"; return 0 ;;
+    0) info "tools skipped (TOOLS=0) - install them later: osiris deps update"; return 0 ;;
     foreground) run_step "Tools (Node.js, Chromium, Remotion, Scrapling)" install_tools_now; return 0 ;;
   esac
   local log="$STATE_DIR/logs/$DEPS_LOG_NAME"
@@ -1401,7 +1401,7 @@ start_tools() {
        "$BIN" deps update --notify >/dev/null 2>&1; then
     TOOLS_BG=1
   else
-    warn "could not start the background tools install - run: maxxing deps update"
+    warn "could not start the background tools install - run: osiris deps update"
   fi
 }
 
@@ -1474,7 +1474,7 @@ ssh_key_only() { # called by secure_server: adds to its "done" list
   prl=$(sshd -T 2>/dev/null | awk '$1=="permitrootlogin"{print $2}') || true
   mkdir -p "$(dirname "$SSH_DROPIN")"
   {
-    echo "# Harness Maxxing (install.sh --secure): SSH logins by key only. To undo: rm $SSH_DROPIN && systemctl reload ssh"
+    echo "# Osiris (install.sh --secure): SSH logins by key only. To undo: rm $SSH_DROPIN && systemctl reload ssh"
     echo "PasswordAuthentication no"
     echo "KbdInteractiveAuthentication no"
     [ "$prl" = yes ] && echo "PermitRootLogin prohibit-password"     # only tightened, never loosened
@@ -1526,7 +1526,7 @@ ufw_open_rules() {
 # ufw_tailscale - on the Tailscale interface: the web UI and SSH only (not every port of the server)
 ufw_tailscale() {
   local p
-  ufw allow in on tailscale0 to any port "$PORT" proto tcp comment 'Harness Maxxing (Tailscale)' >/dev/null
+  ufw allow in on tailscale0 to any port "$PORT" proto tcp comment 'Osiris (Tailscale)' >/dev/null
   for p in $(ssh_ports); do ufw allow in on tailscale0 to any port "$p" proto tcp comment 'SSH (Tailscale)' >/dev/null; done
 }
 
@@ -1538,7 +1538,7 @@ ufw_ipv6_warn() {
 
 # f2b_jail - our fail2ban jail for SSH, on the ports sshd really listens on (fail2ban's default is "ssh" = 22 only)
 f2b_jail() {
-  printf '# Harness Maxxing (written by install.sh, re-written by each run: put your own settings in another jail.d file)\n'
+  printf '# Osiris (written by install.sh, re-written by each run: put your own settings in another jail.d file)\n'
   printf '# ban an IP for 1 h after 5 failed SSH logins in 10 min, on the SSH ports of this server\n'
   printf '[sshd]\nenabled = true\nport = %s\nbackend = systemd\nmaxretry = 5\nfindtime = 10m\nbantime = 1h\n' \
     "$(ssh_ports | tr '\n' ',' | sed 's/,$//')"
@@ -1610,7 +1610,7 @@ dnf_auto_updates() {
   fi
   if [ ! -f "$conf" ] || [ "$EXISTING" = 0 ]; then          # a server in use keeps its own settings
     (umask 022; mkdir -p "$(dirname "$conf")"
-     printf '# Harness Maxxing (install.sh): security updates applied automatically\n[commands]\nupgrade_type = security\napply_updates = yes\n' > "$conf")
+     printf '# Osiris (install.sh): security updates applied automatically\n[commands]\nupgrade_type = security\napply_updates = yes\n' > "$conf")
   fi
   for t in "$timer" dnf-automatic.timer; do
     systemctl enable --now "$t" >/dev/null 2>&1 && systemctl is-enabled -q "$t" 2>/dev/null && { echo "$t"; return 0; }
@@ -1741,22 +1741,22 @@ secure_server() {
 # ---- code -----------------------------------------------------------------------------------
 # fetch_local - SOURCE_DIR copied into $INSTALL_DIR as a git repository without remote
 fetch_local() {
-  local src=$SOURCE_DIR ver id=(-c user.name="Harness Maxxing" -c user.email="local@localhost")
+  local src=$SOURCE_DIR ver id=(-c user.name="Osiris" -c user.email="local@localhost")
   if [ -z "$src" ]; then ok "local install in $INSTALL_DIR (no remote) - kept"; return; fi
   src=$(cd "$src" 2>/dev/null && pwd -P) || die "SOURCE_DIR=$SOURCE_DIR not found"
   # the install itself as its own source: its files would be deleted below before being copied
   [ "$src" != "$(cd "$INSTALL_DIR" 2>/dev/null && pwd -P)" ] \
     || die "SOURCE_DIR is the install folder $INSTALL_DIR itself - point it at another copy of the code"
-  [ -f "$src/server/maxxing/__init__.py" ] && [ -f "$src/install.sh" ] || die "$src is not a Harness Maxxing source tree"
+  [ -f "$src/server/maxxing/__init__.py" ] && [ -f "$src/install.sh" ] || die "$src is not an Osiris source tree"
   [ -f "$src/web/dist/index.html" ] || die "$src/web/dist is missing (the built web UI): use a release archive, or build it (cd web && npm ci && npm run build)"
   ver=$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' "$src/server/maxxing/__init__.py" | head -n1)
   if [ -d "$INSTALL_DIR/.git" ]; then
     if [ -n "$(git -C "$INSTALL_DIR" status --porcelain 2>/dev/null)" ]; then
-      warn "changes in $INSTALL_DIR are not committed - kept as it is (maxxing custom save, then run this again)"; return
+      warn "changes in $INSTALL_DIR are not committed - kept as it is (osiris custom save, then run this again)"; return
     fi
     git -C "$INSTALL_DIR" ls-files -z | (cd "$INSTALL_DIR" && xargs -0 -r rm -f)
   elif [ -e "$INSTALL_DIR" ] && [ -n "$(ls -A "$INSTALL_DIR" 2>/dev/null)" ]; then
-    die "$INSTALL_DIR exists and is not a Harness Maxxing install - move it away or set INSTALL_DIR"
+    die "$INSTALL_DIR exists and is not an Osiris install - move it away or set INSTALL_DIR"
   fi
   (umask 022; mkdir -p "$INSTALL_DIR")
   if git -C "$src" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
@@ -1769,7 +1769,7 @@ fetch_local() {
   [ -d "$INSTALL_DIR/.git" ] || git -C "$INSTALL_DIR" init -q -b "$BRANCH" --
   git -C "$INSTALL_DIR" add -A
   if git -C "$INSTALL_DIR" diff --cached --quiet 2>/dev/null; then ok "local copy $ver - unchanged"; return; fi
-  git "${id[@]}" -C "$INSTALL_DIR" commit -q -m "Harness Maxxing $ver (local copy of $src)" || die "git commit of the local copy failed"
+  git "${id[@]}" -C "$INSTALL_DIR" commit -q -m "Osiris $ver (local copy of $src)" || die "git commit of the local copy failed"
   ok "version $ver copied from $src into $INSTALL_DIR (no remote: updates come from a newer copy)"
 }
 
@@ -1778,7 +1778,7 @@ fetch_code() {
   export GIT_TERMINAL_PROMPT=0
   if [ "$LOCAL" = 1 ]; then fetch_local; return; fi
   if [ "$LICENSED" = 1 ]; then
-    ok "install from before 2.0.0a87 in $INSTALL_DIR - kept (it moves to the git repository by itself; now: maxxing update)"
+    ok "install from before 2.0.0a87 in $INSTALL_DIR - kept (it moves to the git repository by itself; now: osiris update)"
     return
   fi
   if [ -d "$INSTALL_DIR/.git" ]; then
@@ -1791,7 +1791,7 @@ fetch_code() {
       if git -C "$INSTALL_DIR" merge -q --ff-only "origin/$BRANCH" >/dev/null 2>&1; then
         ok "updated to $(git -C "$INSTALL_DIR" rev-parse --short HEAD)"
       else
-        warn "customizations in $INSTALL_DIR - kept; update with: maxxing update (carries them over)"
+        warn "customizations in $INSTALL_DIR - kept; update with: osiris update (carries them over)"
       fi
     else
       warn "could not reach $url - keeping the current code"
@@ -1847,30 +1847,31 @@ setup_python() {
       "$STATE_DIR" "$exe" > "$BIN"
     chmod 755 "$BIN"
   fi
-  ok "$(mx --version 2>/dev/null || echo maxxing) -> $BIN"
+  ln -sfn "$BIN" "$(dirname "$BIN")/osiris"
+  ok "osiris $(mx --version 2>/dev/null) -> $(dirname "$BIN")/osiris"
 }
 
 init_state() {
   mkdir -p -m 700 "$STATE_DIR" "$STATE_DIR/logs"
   chmod 700 "$STATE_DIR" "$STATE_DIR/logs"
   local args=(init --workspace "$WORKSPACE" --port "$PORT" --bind "$BIND" --public-url "$PUBLIC_URL")
-  "$(venv_py)" -m maxxing init --help 2>/dev/null | grep -- --system-clock >/dev/null && args+=(--system-clock "$SYSTEM_CLOCK")
+  "$(venv_py)" -m osiris init --help 2>/dev/null | grep -- --system-clock >/dev/null && args+=(--system-clock "$SYSTEM_CLOCK")
   if [ -n "$CLAUDE_DIR" ]; then
     mkdir -p "$CLAUDE_DIR" && chmod 700 "$CLAUDE_DIR"
     args+=(--claude-dir "$CLAUDE_DIR")
   fi
   [ -n "$TIMEZONE" ] && args+=(--timezone "$TIMEZONE")
   case "$ANON_COUNT" in 0|1)
-    "$(venv_py)" -m maxxing init --help 2>/dev/null | grep -- --count >/dev/null \
+    "$(venv_py)" -m osiris init --help 2>/dev/null | grep -- --count >/dev/null \
       && args+=(--count "$([ "$ANON_COUNT" = 1 ] && echo yes || echo no)") ;;
   esac
   :
   rm -f "$STATE_DIR/logs/install-init.log"     # holds the setup link: 0600 (umask), removed after the banner
-  mx "${args[@]}" > "$STATE_DIR/logs/install-init.log" 2>&1 || { cat "$STATE_DIR/logs/install-init.log"; die "maxxing init failed"; }
+  mx "${args[@]}" > "$STATE_DIR/logs/install-init.log" 2>&1 || { cat "$STATE_DIR/logs/install-init.log"; die "osiris init failed"; }
   grep -E '^ *[✔!✘–]' "$STATE_DIR/logs/install-init.log" | sed -E 's/^ *//; s/^/      /' || true
   if [ "$TOKEN_USED" = 1 ] && [ -n "$GH_TOKEN" ]; then
     printf '%s' "$GH_TOKEN" | mx init --quiet --no-crons --secret-from-stdin github_update_token \
-      && ok "update token stored in $STATE_DIR/secrets.json (used by maxxing update)"
+      && ok "update token stored in $STATE_DIR/secrets.json (used by osiris update)"
   fi
   if [ -n "$CLAUDE_TOKEN" ]; then
     printf '%s' "$CLAUDE_TOKEN" | mx init --quiet --no-crons --secret-from-stdin claude_oauth_token && ok "Claude token stored"
@@ -1881,7 +1882,7 @@ init_state() {
   if [ -n "$VOICE" ]; then
     mx voice set --engine "$VOICE" >/dev/null || warn "could not enable voice messages (Settings -> Voice)"
     case "$VOICE" in
-      local)                                    # the model comes with the tools (maxxing deps update)
+      local)                                    # the model comes with the tools (osiris deps update)
         info "the speech model (~150-500 MB) is downloaded with the tools" ;;
       groq|openai)
         info "add your ${VOICE^^}_API_KEY in Settings -> Voice to finish" ;;
@@ -1895,7 +1896,7 @@ restore_backup() {
     return
   fi
   if ! mx backup restore --help >/dev/null 2>&1; then
-    warn "this version has no 'maxxing backup restore' - restore later from Settings -> Backup"
+    warn "this version has no 'osiris backup restore' - restore later from Settings -> Backup"
     return
   fi
   # held like on a server in use: whoever can push to the backup repository must not get code run here before
@@ -1905,7 +1906,7 @@ restore_backup() {
     RESTORED=1
   else
     tail -n 5 "$WORK/restore.log" | sed 's/^/      | /'
-    warn "restore failed - retry with: maxxing backup restore --from $RESTORE_FROM  (it asks for the token)"
+    warn "restore failed - retry with: osiris backup restore --from $RESTORE_FROM  (it asks for the token)"
   fi
 }
 
@@ -1927,7 +1928,7 @@ restore_review() {
   info "they come from $RESTORE_FROM: whoever can write to that repository wrote them"
   if [ "$RESTORE_TRUST" = 1 ] || ask_yn "Turn all of this on now? (only if you trust everything in $RESTORE_FROM)" n; then
     mx backup release >/dev/null 2>&1 && ok "restored jobs, extensions, hooks and MCP servers turned on" \
-      || warn "could not turn them on - run: maxxing backup release"
+      || warn "could not turn them on - run: osiris backup release"
     if [ -n "$patches" ]; then
       if mx custom restore >/dev/null 2>&1; then
         ok "customizations of the product code re-applied (CUSTOMIZATIONS.md)"
@@ -1937,7 +1938,7 @@ restore_review() {
       fi
     fi
   else
-    ok "kept off - check them, then: maxxing backup release${patches:+ and maxxing custom restore} (or the Crons / Extensions pages)"
+    ok "kept off - check them, then: osiris backup release${patches:+ and osiris custom restore} (or the Crons / Extensions pages)"
   fi
 }
 
@@ -1962,7 +1963,7 @@ setup_caddy() {
   local before_cf=""
   [ -f "$CADDYFILE" ] && before_cf=$(cat "$CADDYFILE")
   (umask 022; cat > "$CADDY_SITE") <<EOF
-# Harness Maxxing (written by install.sh - re-run the installer to change it)
+# Osiris (written by install.sh - re-run the installer to change it)
 $DOMAIN {
 	encode zstd gzip
 	header {
@@ -2047,7 +2048,7 @@ caddy_ours() {
 caddy_admin_dropin() {
   local d=/etc/systemd/system/caddy.service.d
   [ -f "$d/harness-maxxing-admin.conf" ] && return 0
-  (umask 022; mkdir -p "$d" && printf '# Harness Maxxing: directory of the admin socket (admin unix//run/caddy/admin.sock)\n[Service]\nRuntimeDirectory=caddy\nRuntimeDirectoryPreserve=yes\n' \
+  (umask 022; mkdir -p "$d" && printf '# Osiris: directory of the admin socket (admin unix//run/caddy/admin.sock)\n[Service]\nRuntimeDirectory=caddy\nRuntimeDirectoryPreserve=yes\n' \
     > "$d/harness-maxxing-admin.conf")
   systemctl daemon-reload
   manifest "caddy admin socket"
@@ -2078,7 +2079,7 @@ proxy_snippet() {
   mkdir -p "$STATE_DIR"
   case "$WEB_BUSY" in
     nginx*) cat > "$f" <<NGINX
-# Harness Maxxing behind nginx - e.g. /etc/nginx/sites-available/harness-maxxing, then:
+# Osiris behind nginx - e.g. /etc/nginx/sites-available/harness-maxxing, then:
 #   ln -s /etc/nginx/sites-available/harness-maxxing /etc/nginx/sites-enabled/ && nginx -t && systemctl reload nginx
 #   certbot --nginx -d $DOMAIN        (HTTPS certificate)
 server {
@@ -2099,7 +2100,7 @@ server {
 NGINX
     ;;
     apache*|httpd*) cat > "$f" <<APACHE
-# Harness Maxxing behind Apache - e.g. /etc/apache2/sites-available/harness-maxxing.conf, then:
+# Osiris behind Apache - e.g. /etc/apache2/sites-available/harness-maxxing.conf, then:
 #   a2enmod proxy proxy_http && a2ensite harness-maxxing && systemctl reload apache2
 #   certbot --apache -d $DOMAIN       (HTTPS certificate)
 <VirtualHost *:80>
@@ -2119,19 +2120,19 @@ APACHE
       fi
       if [ -n "$bridge" ]; then
         # a proxy in a container (Traefik of Dokploy, Coolify...) cannot reach 127.0.0.1: a second, private
-        # address guarded by a secret header (maxxing proxy on, proxylisten.py) and a ready-made Traefik block
+        # address guarded by a secret header (osiris proxy on, proxylisten.py) and a ready-made Traefik block
         if mx proxy on "$bridge:8790" --domain "$DOMAIN" >>"$WORK/proxy.log" 2>&1; then
           ok "Docker keeps ports 80/443 - copy the Traefik block saved in $f into Traefik's dynamic configuration"
-          info "(Dokploy: /etc/dokploy/traefik/dynamic/, Coolify: /data/coolify/proxy/dynamic/), then https://$DOMAIN opens Harness Maxxing"
+          info "(Dokploy: /etc/dokploy/traefik/dynamic/, Coolify: /data/coolify/proxy/dynamic/), then https://$DOMAIN opens Osiris"
           return 0
         fi
-        warn "maxxing proxy on failed ($WORK/proxy.log) - generic block saved instead"
+        warn "osiris proxy on failed ($WORK/proxy.log) - generic block saved instead"
       elif [ "$HAS_DOCKER" = 1 ]; then
-        warn "Docker has no docker0 bridge here: for a proxy in a container, see maxxing proxy on (generic block saved)"
+        warn "Docker has no docker0 bridge here: for a proxy in a container, see osiris proxy on (generic block saved)"
       fi
       ;& # then the generic block below
     *) cat > "$f" <<OTHER
-# Harness Maxxing behind your own reverse proxy ($WEB_BUSY on ports 80/443):
+# Osiris behind your own reverse proxy ($WEB_BUSY on ports 80/443):
 #   https://$DOMAIN  ->  http://127.0.0.1:$PORT
 # keep responses unbuffered (live updates use server-sent events), allow uploads up to 500 MB
 # and long requests (1 h).
@@ -2139,7 +2140,7 @@ OTHER
     ;;
   esac
   ok "$(web_busy_name) keeps ports 80/443 - add the block saved in $f to it"
-  info "then https://$DOMAIN opens Harness Maxxing (Caddy was not installed)"
+  info "then https://$DOMAIN opens Osiris (Caddy was not installed)"
 }
 
 setup_access() {
@@ -2173,7 +2174,7 @@ service_memory_max() {
 unit_text() {
   cat <<EOF
 [Unit]
-Description=Harness Maxxing - web control room for Claude Code
+Description=Osiris - web control room for Claude Code
 After=network-online.target$AFTER
 Wants=network-online.target
 StartLimitIntervalSec=0
@@ -2201,7 +2202,7 @@ EOF
 user_unit_text() {
   cat <<EOF
 [Unit]
-Description=Harness Maxxing - web control room for Claude Code
+Description=Osiris - web control room for Claude Code
 StartLimitIntervalSec=0
 
 [Service]
@@ -2256,11 +2257,11 @@ setup_service() {
   [ "$USERMODE" = 0 ] || { setup_user_service; return; }
   mkdir -p "$WORKSPACE"
   (umask 022; unit_text > "$UNIT")
-  rm -f "$UNIT.d/20-memory.conf"                # added by `maxxing init` to units without MemoryMax
-  # sandboxing drop-in: same text as HARDENING in server/maxxing/cmd_core.py (`maxxing harden --undo` removes it)
+  rm -f "$UNIT.d/20-memory.conf"                # added by `osiris init` to units without MemoryMax
+  # sandboxing drop-in: same text as HARDENING in server/maxxing/cmd_core.py (`osiris harden --undo` removes it)
   (umask 022; mkdir -p "$UNIT.d")
   (umask 022; cat > "$UNIT.d/10-hardening.conf") <<'EOF'
-# Harness Maxxing - sandboxing of the server process (`maxxing harden --undo` removes it)
+# Osiris - sandboxing of the server process (`osiris harden --undo` removes it)
 [Service]
 NoNewPrivileges=yes
 ProtectKernelTunables=yes
@@ -2339,7 +2340,7 @@ banner() {
       box_row "$C_W$C_B$link$C_0"
       box_row ""
       box_row "$C_Y!$C_0 $C_D""One-time link, valid 1 hour: whoever opens it first owns$C_0"
-      box_row "$C_D""  this server. Expired or lost? run: maxxing setup-link$C_0" ;;
+      box_row "$C_D""  this server. Expired or lost? run: osiris setup-link$C_0" ;;
     *)
       box_row "Already set up - sign in at:"
       box_row "$C_W$C_B${PUBLIC_URL:-http://127.0.0.1:$PORT}$C_0"
@@ -2353,7 +2354,7 @@ banner() {
   box_row ""
   if [ "${TOOLS_BG:-0}" = 1 ]; then
     box_row "$C_D""Tools (browser, video, voice model) are installing in the$C_0"
-    box_row "$C_D""background - maxxing deps list shows them.$C_0"
+    box_row "$C_D""background - osiris deps list shows them.$C_0"
     box_row ""
   fi
   box_row "The web onboarding then connects your engine, your first project,"
@@ -2369,7 +2370,7 @@ banner() {
 
 # ---- entry points ---------------------------------------------------------------------------
 do_update() {
-  [ -x "$BIN" ] || die "Harness Maxxing is not installed ($BIN missing) - run the installer without --update"
+  [ -x "$BIN" ] || die "Osiris is not installed ($BIN missing) - run the installer without --update"
   mx update
 }
 
@@ -2421,7 +2422,7 @@ main() {
             detect_server
             TOTAL=1; run_step "Server security ($ACCESS)" secure_server; exit $? ;;
     tools) check_inputs
-           [ -x "$BIN" ] || die "Harness Maxxing is not installed ($BIN missing)"
+           [ -x "$BIN" ] || die "Osiris is not installed ($BIN missing)"
            TOTAL=1; run_step "Tools (Node.js, Chromium, Remotion, Scrapling)" install_tools_now; exit $? ;;
   esac
   logo
@@ -2446,7 +2447,7 @@ main() {
   else printf '      %s3 to 6 minutes on a small server - nothing else to answer%s\n\n' "$C_D" "$C_0"; fi
   run_step "System packages" install_packages
   align_tz
-  run_step "Harness Maxxing code" fetch_code
+  run_step "Osiris code" fetch_code
   prefetch                                    # Claude Code and uv downloads, in the background
   run_step "Python toolchain (uv)" install_toolchain
   python_start                                # Python environment in the background while Claude Code installs

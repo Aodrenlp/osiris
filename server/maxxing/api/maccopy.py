@@ -77,7 +77,7 @@ def forget(project: str) -> None:
 
 # ---- what is copied --------------------------------------------------------------------------------
 def bases(project: str) -> list[Path]:
-    """The project's folders on this server: Harness Maxxing's of the same name first (Osiris shows both as one in
+    """The project's folders on this server: Osiris's of the same name first (Osiris shows both as one in
     its Files tab), then this workspace's, which wins."""
     here = workspace.project_dir(project)
     other = Path("/root/maxxing/projects") / project

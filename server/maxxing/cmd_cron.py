@@ -163,7 +163,7 @@ def _handler(a) -> int:
         print(f"{j['id']}  {state:<3}  {when:<15} {j['name']}  [{j['kind']}{cap}]  {j['human']}  - {last_txt}")
     ext = crons.external_jobs()
     if ext:
-        print(f"\n{len(ext)} other crontab line(s) not managed by Harness Maxxing")
+        print(f"\n{len(ext)} other crontab line(s) not managed by Osiris")
     return 0
 
 

@@ -1,4 +1,4 @@
-# Harness Maxxing v2 — product & engineering plan
+# Osiris v2 — product & engineering plan
 
 Status: living document. Owner: product (Romain). Implementation: this repository.
 

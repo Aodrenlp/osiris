@@ -252,7 +252,7 @@ func (a *agent) run(ctx context.Context) error {
 		n++
 		a.logf("control link down (%v); retry in %s", err, d.Round(100*time.Millisecond))
 		if a.online || n == 1 {
-			a.say(lWarn, "Cannot reach Harness Maxxing ("+shortErr(err)+"), retrying...")
+			a.say(lWarn, "Cannot reach Osiris ("+shortErr(err)+"), retrying...")
 		}
 		a.online = false
 		a.noteOnline(false)
@@ -484,7 +484,7 @@ func (a *agent) handle(r request) bool {
 		if r.On != a.watched {
 			a.watched = r.On
 			if r.On {
-				a.say(lClaude, "Live view: your screen is shown in Harness Maxxing")
+				a.say(lClaude, "Live view: your screen is shown in Osiris")
 			} else {
 				a.say(lInfo, "Live view closed")
 			}
@@ -521,7 +521,7 @@ func (a *agent) handle(r request) bool {
 			case "claude":
 				a.say(lClaude, "Harness is using this computer")
 			case "human":
-				a.say(lWarn, "Someone took over in Harness Maxxing: Harness waits")
+				a.say(lWarn, "Someone took over in Osiris: Harness waits")
 			default:
 				a.say(lInfo, "Harness is not using this computer right now")
 			}
@@ -632,7 +632,7 @@ func (a *agent) worker(ctx context.Context) {
 // accessLine is what the live log says when the access of this computer changes.
 func accessLine(before, now string) (lineKind, string) {
 	if now == "wait" {
-		return lWarn, "Waiting for your OK: accept this computer in Harness Maxxing (Settings > Devices)"
+		return lWarn, "Waiting for your OK: accept this computer in Osiris (Settings > Devices)"
 	}
 	what := map[string]string{
 		"view":    "View only): Harness can look at the screen, not click or type",
@@ -674,7 +674,7 @@ func (a *agent) refreshModules() {
 	})
 }
 
-// autoUpdateOK: an update the owner asks for in Harness Maxxing installs without a word typed here only where Harness
+// autoUpdateOK: an update the owner asks for in Osiris installs without a word typed here only where Harness
 // may already run commands (Control mode and the Terminal function on): it gives the server no power it has not got.
 // Elsewhere the window asks the person to type "update".
 func (a *agent) autoUpdateOK() bool {

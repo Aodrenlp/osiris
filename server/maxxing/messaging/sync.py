@@ -8,7 +8,7 @@ Modes (Settings -> Messaging, `messaging.<id>.mode`):
   running, the most recent caps.max_threads - created for the sessions of the web UI too, renamed with the session,
   closed when it is archived or deleted (`/close` in a place archives its session), opened again when the user deletes
   it on the platform while the session is open. A place is a channel / room / group of its own (caps.rooms: Discord
-  channels in a private "Harness Maxxing" category, Slack private channels, Matrix rooms, Signal groups) or a thread of
+  channels in a private "Osiris" category, Slack private channels, Matrix rooms, Signal groups) or a thread of
   the home conversation (Teams posts in a team channel, Slack / Matrix / Discord "threads" options). Reports get places of their own, opened on first use: crons, alerts (alerts + server
   problems), notifications (the feed, agents). A message written outside its session's place (the home conversation)
   is copied into the place, where the answer comes.
@@ -483,7 +483,7 @@ class Sync:
                     if not sent:
                         return None
                     first = sent[0]
-                thread = await ch.new_thread(space, name, first, about="Harness Maxxing",
+                thread = await ch.new_thread(space, name, first, about="Osiris",
                                              **({"group": ""} if ch.groups else {}))
             except ChannelError as e:
                 log.info("messaging %s: no %s place: %s", cid, kind, e)

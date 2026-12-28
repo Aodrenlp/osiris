@@ -1,4 +1,4 @@
-/* Harness Maxxing service worker — hand-written, no dependency.
+/* Osiris service worker — hand-written, no dependency.
  * Built by the `maxxing-sw` Vite plugin (vite.config.ts): the VERSION and PRECACHE placeholders are replaced at
  * build time, so every build gets its own cache names and the browser sees a new sw.js (update flow).
  *

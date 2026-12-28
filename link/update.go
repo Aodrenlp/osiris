@@ -29,7 +29,7 @@ var errUpToDate = errors.New("already up to date")
 // relaunchPath is set once an update is installed by the running app: main starts it in place of this process.
 var relaunchPath atomic.Value
 
-// resumeEnv is set for the new version an update starts: it connects again to the Harness Maxxing in use (the last
+// resumeEnv is set for the new version an update starts: it connects again to the Osiris in use (the last
 // one used) without asking which one, so an update never leaves the computer offline waiting for an answer.
 const resumeEnv = "HARNESS_LINK_RESUMED"
 
@@ -152,7 +152,7 @@ func (a *agent) selfUpdate(ctx context.Context) {
 func cliUpdate(dir string) int {
 	cfg, err := loadConfig(dir)
 	if err != nil || cfg == nil {
-		cliOutput("Harness Link is not paired: add this computer in Harness Maxxing (Settings > Devices) first.\n")
+		cliOutput("Harness Link is not paired: add this computer in Osiris (Settings > Devices) first.\n")
 		return 2
 	}
 	cliOutput("Downloading the latest Harness Link from " + hostOf(cfg.Server) + "...\n")

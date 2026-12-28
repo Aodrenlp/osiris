@@ -23,7 +23,7 @@ const (
 	lockName      = "harness-link.lock"
 	runningName   = "harness-link.server" // the server of the running app (functions.go: allow / deny act on it)
 	onlineName    = "harness-link.online" // written while connected: server + version (the Mac menu bar icon reads it)
-	serversName   = "servers.json"        // every Harness Maxxing this computer is paired with; config.json = the one in use
+	serversName   = "servers.json"        // every Osiris this computer is paired with; config.json = the one in use
 )
 
 // Trailer is the pairing data the server appends to the generic binary.
@@ -181,7 +181,7 @@ func deleteConfig(dir string) error {
 	return removeFile(filepath.Join(dir, configName))
 }
 
-// ---- several Harness Maxxing servers ----
+// ---- several Osiris servers ----
 // servers.json keeps every pairing (one per server); config.json stays the pairing in use, so older versions,
 // `update` and the functions still read one file. A computer paired before this list existed has only config.json.
 

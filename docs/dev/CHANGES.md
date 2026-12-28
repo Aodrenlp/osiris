@@ -363,7 +363,7 @@ shown in the product. Newest first, same version headings as `CHANGELOG.md`.
 
 ## 2.2.0 - 2026-12-16
 
-- License: Fair Source 1.0 -> **AGPL-3.0-only** (`LICENSE` = verbatim FSF text, sha256 0d96a4ff...abcb0, so GitHub detects it). New `NOTICE.md` (copyright FEU and RomainPlus, SPDX, AGPL section 7 additional terms b/c/e: attribution, modified versions marked, no rights to the names/logos "Harness Maxxing" and "Makushingu") and `TRADEMARKS.md`. CLA unchanged except the outbound license name (relicensing clause kept). README, CONTRIBUTING, issue template, docs 02/23, help topic template, `about.desc` (8 languages), Settings search keywords. Enterprise key code (`license.py`, `cmd_license.py`, `LicenseKey.tsx`, `license.*` strings) left as is: removal by Romain.
+- License: Fair Source 1.0 -> **AGPL-3.0-only** (`LICENSE` = verbatim FSF text, sha256 0d96a4ff...abcb0, so GitHub detects it). New `NOTICE.md` (copyright FEU and RomainPlus, SPDX, AGPL section 7 additional terms b/c/e: attribution, modified versions marked, no rights to the names/logos "Osiris" and "Makushingu") and `TRADEMARKS.md`. CLA unchanged except the outbound license name (relicensing clause kept). README, CONTRIBUTING, issue template, docs 02/23, help topic template, `about.desc` (8 languages), Settings search keywords. Enterprise key code (`license.py`, `cmd_license.py`, `LicenseKey.tsx`, `license.*` strings) left as is: removal by Romain.
 - Installer: Claude Code optional with another engine. `claude_install_failed` returns 0 with `STEP_STATUS=warn` when
   `ENGINE != claude-code` (`run_step` passes `STEP_STATUS` to `step_end`, new state `warn` = yellow `!`, log shown in
   full); the diagnosis asks the HTTP code (`http_code URL [curl opts]`): 403 = refused (country / address range, plus
@@ -453,7 +453,7 @@ shown in the product. Newest first, same version headings as `CHANGELOG.md`.
 - Usage period: `GET /api/stats/tokens` and `/api/stats/export` take `from` / `to` (YYYY-MM-DD, Harness time zone, both or neither, `400 bad_period`). `stats.compute(since, until)`: tokens and cost from each session's meta `days` (exact), the rest (input / output / cache, turns, `engines`, `billing`) scaled to the session's share (`_share`, `_in_period`); sessions without use in the period are left out; `days` (the chart) is never cut; payload `today` + `period`. One cache per period (`_cache_periods`, PERIODS_KEPT 8). Web: `pages/settings/sections/UsagePeriod.tsx` (PeriodBar: Segmented + Popover calendar, DayBars, useRolling, period in localStorage `mx-usage-period`, default 30 days); query key `[...qk.stats.tokens, from, to]` (a turn's end still refreshes it by prefix). Mock: `/api/stats/tokens` scales to the period. Tests: `test_stats_period.py`.
 - Runner: an inject is not written while a foreground sub-agent runs (`_inject_step` waits for its tool_result): checked with the real CLI, Claude Code ends a foreground sub-agent at once (partial "Subagent hand-back", its background tasks stopped) when a user message comes in on stdin, so the first steer fix still cut it short. Applies to Add to task too.
 - Runner: a steer no longer interrupts a turn waiting for a foreground sub-agent (`interrupt` aborted it with its work; Harness asks Claude for foreground sub-agents). `_Proc.agents` = the turn's own `subagent` tool_use ids without tool_result (cleared at `result`); `_steer_step` -> `_steer_as_inject`: the steered head loses `steer`, gets `inject` = turn_id, `_inject_step` writes it to stdin (Claude reads it after the sub-agent's result). Voice / plan approval heads keep the interrupt. Tests in `test_steer_background.py`.
-- Harness Link: `link/VERSION` = the version of the `link/` sources (0.3.0; `build.sh` reads it), Android `versionName` 0.3.0 / `versionCode` 5. `publish.py` (cloud) refuses a Harness Maxxing version whose `server/maxxing/link.json` is behind `link/VERSION`: its servers would hand out the 0.2.0 app, which replaces the pairing of a computer with the new server instead of adding it.
+- Harness Link: `link/VERSION` = the version of the `link/` sources (0.3.0; `build.sh` reads it), Android `versionName` 0.3.0 / `versionCode` 5. `publish.py` (cloud) refuses an Osiris version whose `server/maxxing/link.json` is behind `link/VERSION`: its servers would hand out the 0.2.0 app, which replaces the pairing of a computer with the new server instead of adding it.
 - `engines/claude_code._LIMIT_RE`: the word before `limit` in "You've hit your … limit" may hold a hyphen (`[\w-]+`, e.g. `5-hour`); before, `failure_kind` returned None for that message, so neither `limitretry` (sessions) nor `agents._plan_limit_retry` / `crons.retry_plan` planned a retry. Test: `test_claude_code_usage_limit_messages_are_read_as_the_limit`.
 - Crons: `_clean` refuses `\x00` in `name`, `command`, `topic_path`, `prompt`, `model` and `check` (`CronError`
   `invalid_<field>`, 400 on `POST/PUT /api/crons`). `subprocess.Popen` raised `ValueError: embedded null byte` at
@@ -1045,7 +1045,7 @@ shown in the product. Newest first, same version headings as `CHANGELOG.md`.
 
 - Installers: default branch `stable` in `install-macos.sh`, `install.ps1` (`HM_BRANCH`) and the macOS hand-off of `install.sh`; `install.ps1` curl with `--proto '=https' --tlsv1.2`, apt/dnf/pacman for curl, writes `%LOCALAPPDATA%\HarnessMaxxing\wsl-install.json` (`distro`, `created`) read by the new `uninstall.ps1`.
 - `install.sh`: `align_tz` uses `$CRON_SVC`; `firewalld_on` removes the default-zone services except ssh and dhcpv6-client (only when we turn firewalld on); `pkg_install` pacman prints a notice (fd 3 when the spinner is on) before the `-Syu` fallback.
-- `cmd_core`: `is_wsl()` / `check_wsl()` (id `wsl`, WARN when systemd is off, INFO reminder otherwise); hints of `check_crontab`, `check_timezone`, `check_disk` per platform (mac, user mode); `cmd_uninstall` also recognises the macOS wrapper (`Harness Maxxing command`).
+- `cmd_core`: `is_wsl()` / `check_wsl()` (id `wsl`, WARN when systemd is off, INFO reminder otherwise); hints of `check_crontab`, `check_timezone`, `check_disk` per platform (mac, user mode); `cmd_uninstall` also recognises the macOS wrapper (`Osiris command`).
 - Cherry-picked from beta (-x): 4592b6586, 1358fc331, ee5538102, 8aa7d1171, cec8d50ba (pkg.install and no-root install fixes).
 - Tests: `test_install_reliability::test_install_from_a_local_copy` fails when `/tmp/.git` exists (the copy sees a git work tree): environment, not code.
 
@@ -4269,7 +4269,7 @@ Pull requests #6 and #7 (FEU), merged as they were.
 - #7 Removed cron jobs kept: `crons._save_raw(jobs, reason)` calls `_remember()` before and after the write; it
   compares with `<state>/crons/jobs.seen.json` (the list as last written or synced) and appends every job gone to
   `<state>/crons/deleted.jsonl` (`{at, reason, job}`, last `MAX_DELETED` = 200), reason `deleted` (from
-  `delete_job`) or `vanished (jobs.json edited outside Harness Maxxing)` (noticed at the next save or at
+  `delete_job`) or `vanished (jobs.json edited outside Osiris)` (noticed at the next save or at
   `sync_crontab()` without a job list). Never raises; warning in the server log. `crons.deleted_jobs()`,
   `crons.restore_job(id)` (CronError `exists` / `not_found`); CLI `maxxing cron deleted` and
   `maxxing cron restore <id>`. Existing installs start the trace at their first save (no `jobs.seen.json` yet).
@@ -4610,7 +4610,7 @@ Fair source (merged without a version bump: `tests/test_docs.py::test_all_update
 entry to be the current version, so the public entry is added by the release that ships this, with
 `docs/upgrade/<version>.md` "Nothing to do").
 
-- `LICENSE`: Harness Maxxing Fair Source License 1.0. New `CONTRIBUTING.md`, `CLA.md`, `CODE_OF_CONDUCT.md`,
+- `LICENSE`: Osiris Fair Source License 1.0. New `CONTRIBUTING.md`, `CLA.md`, `CODE_OF_CONDUCT.md`,
   `SECURITY.md`, `.github/` (PR and issue templates), `docs/dev/workflows/` (`ci.yml`: server pytest, web typecheck+build, pc-agent
   `go test`; `cla.yml`: CLA Assistant Lite, signatures on the branch `cla-signatures`) - to move to
   `.github/workflows/` with a token that has the `workflow` scope (see `docs/dev/workflows/README.md`).

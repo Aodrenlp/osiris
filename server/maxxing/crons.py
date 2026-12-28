@@ -448,7 +448,7 @@ def _load_for_write() -> list[dict]:
 def _save_raw(jobs: list[dict], reason: str = "removed") -> None:
     old = _read_raw()
     if old is not None:
-        _remember(old, "vanished (jobs.json edited outside Harness Maxxing)")
+        _remember(old, "vanished (jobs.json edited outside Osiris)")
     config.write_json(jobs_path(), {"version": 1, "jobs": jobs})
     _remember(jobs, reason)
 
@@ -1378,7 +1378,7 @@ def sync_crontab(jobs: list[dict] | None = None) -> str:
             if jobs is None:
                 log.warning("jobs.json cannot be read: crontab left as it is")
                 return read_crontab()
-            _remember(jobs, "vanished (jobs.json edited outside Harness Maxxing)")
+            _remember(jobs, "vanished (jobs.json edited outside Osiris)")
         current = _read_crontab_strict()
         outside, inside = split_crontab(current)
         while outside and not outside[-1].strip():
@@ -2007,7 +2007,7 @@ def tick(now: float | None = None) -> list[tuple[str, str]]:
     with _lock:                                        # read under the lock: a job saved meanwhile is not "vanished"
         jobs = _read_raw()
         if jobs is not None:                           # a hand edit of jobs.json: archived and reported now
-            _remember(jobs, "vanished (jobs.json edited outside Harness Maxxing)")
+            _remember(jobs, "vanished (jobs.json edited outside Osiris)")
     if not jobs:
         return []
     zone, started = fire_zone(), []
@@ -2376,7 +2376,7 @@ def spawn_run(cid: str, trigger: str = "manual", attempt: int = 1) -> None:
                 if k.startswith("MAXXING_") and k != DETACH_ENV]          # the unit runs it inline, not again detached
     try:
         r = subprocess.run(["systemd-run", "--collect", "--quiet", "--unit", unit_name(cid),
-                            "--description", f"Harness Maxxing job {cid}", *unit_properties(_raw_job(cid)),
+                            "--description", f"Osiris job {cid}", *unit_properties(_raw_job(cid)),
                             *env_args, "--", *cmd],
                            capture_output=True, text=True, timeout=15)
     except subprocess.TimeoutExpired as e:        # the unit may still start later: the caller must not run the job again

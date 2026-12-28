@@ -299,7 +299,7 @@ func (r *relay) open(ws *websocket.Conn, req request) {
 			return
 		}
 		connect = func() (endpoint, error) {
-			r.a.say(lClaude, "Terminal opened from Harness Maxxing")
+			r.a.say(lClaude, "Terminal opened from Osiris")
 			return startPty(clampSize(req.Cols, 100), clampSize(req.Rows, 30))
 		}
 	default:

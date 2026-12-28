@@ -1,9 +1,9 @@
 ---
-section: Using Harness Maxxing
+section: Using Osiris
 ---
 # Git & GitHub
 
-Harness Maxxing shows git as pictures: the branches, the commits, what is not pushed yet. Two places:
+Osiris shows git as pictures: the branches, the commits, what is not pushed yet. Two places:
 
 - **In a conversation**, for everyone: when Claude talks about a repository, it adds a small `git` block and the
   app draws the real graph of that repository, read live from the server (or from GitHub).
@@ -80,7 +80,7 @@ The server's clones need nothing. For your GitHub account, add a token:
 1. On GitHub: Settings -> Developer settings -> **Fine-grained tokens** -> Generate new token
    (github.com/settings/personal-access-tokens). Repository access: all repositories; permissions: **Contents**,
    **Metadata** and **Pull requests**, read-only.
-2. In Harness Maxxing: **Settings -> Keys** -> add it, for example as `GITHUB_TOKEN`.
+2. In Osiris: **Settings -> Keys** -> add it, for example as `GITHUB_TOKEN`.
 
 **Every GitHub token of the vault is used, whatever its name** (`GITHUB_TOKEN`, `GITHUB_PAT_BLOG`...), plus the one of
 the memory backup: add one per account to see several accounts, or tokens limited to a few repositories. The page

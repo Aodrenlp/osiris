@@ -70,7 +70,7 @@ if [ -f "$FM" ]; then
 fi
 
 echo "pdf"
-printf '<!doctype html><h1>Harness Maxxing</h1>' > "$W/p.html"
+printf '<!doctype html><h1>Osiris</h1>' > "$W/p.html"
 "$CHROME" --headless --no-sandbox --disable-gpu --no-pdf-header-footer --print-to-pdf="$W/p.pdf" "file://$W/p.html" \
   >/dev/null 2>&1 && [ -s "$W/p.pdf" ] && ok "HTML printed to PDF" || ko "HTML printed to PDF"
 

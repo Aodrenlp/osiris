@@ -86,5 +86,5 @@ Open a terminal on the server and run:
 ```bash
 cd /root/maxxing && claude
 ```
-then say **"set up Harness Maxxing"**. The `maxxing-setup` skill runs `maxxing doctor`, fixes what
+then say **"set up Osiris"**. The `maxxing-setup` skill runs `maxxing doctor`, fixes what
 it can, and walks you through the same steps.

@@ -62,7 +62,7 @@ HINTS = {
     "other": "Read every place where you keep memory, notes, instructions, skills and scheduled jobs.",
 }
 
-PROMPT = """I am moving to Harness Maxxing, a control room for Claude Code. Please export everything you know \
+PROMPT = """I am moving to Osiris, a control room for Claude Code. Please export everything you know \
 and keep about me and my work into ONE zip file that it can import. {hint}
 
 Build a folder `harness-maxxing-export/` with exactly this layout (Markdown, UTF-8):

@@ -1,11 +1,11 @@
-# Removes Harness Maxxing from Windows (installed by install.ps1, through WSL 2). Each step asks first.
+# Removes Osiris from Windows (installed by install.ps1, through WSL 2). Each step asks first.
 #
 #   irm https://raw.githubusercontent.com/makushingu/harness-maxxing/stable/uninstall.ps1 | iex
 #
 # What it does:
-#   1. removes Harness Maxxing from its WSL distribution (maxxing uninstall: the service, the code, the commands);
+#   1. removes Osiris from its WSL distribution (osiris uninstall: the service, the code, the commands);
 #      your workspace (projects, memory, files) is kept unless you answer yes to the question maxxing asks;
-#   2. removes the scheduled task "Harness Maxxing (WSL)" that keeps the distribution running;
+#   2. removes the scheduled task "Osiris (WSL)" that keeps the distribution running;
 #   3. offers to delete the distribution itself (wsl --unregister) - ONLY when install.ps1 created it, and only on
 #      your yes: everything inside it is lost, the workspace too.
 # WSL stays installed: other programs may use it (turn it off in Windows features if you want).
@@ -16,7 +16,7 @@
 $ErrorActionPreference = "Stop"
 $env:WSL_UTF8 = "1"
 
-$TaskName = "Harness Maxxing (WSL)"
+$TaskName = "Osiris (WSL)"
 $record = Join-Path $env:LOCALAPPDATA "HarnessMaxxing\wsl-install.json"
 $info = $null
 if (Test-Path $record) { try { $info = Get-Content $record -Raw | ConvertFrom-Json } catch { } }
@@ -37,7 +37,7 @@ function Wsl-Out {
 }
 
 Write-Host ""
-Write-Host "  Harness Maxxing - removal on Windows (WSL 2)" -ForegroundColor Cyan
+Write-Host "  Osiris - removal on Windows (WSL 2)" -ForegroundColor Cyan
 Write-Host ""
 
 $hasWsl = [bool](Get-Command wsl.exe -ErrorAction SilentlyContinue)
@@ -48,9 +48,9 @@ if ($hasWsl) {
 
 # ---- 1. inside the distribution ---------------------------------------------------------------
 if ($exists) {
-    if (Ask "Remove Harness Maxxing from $Distro (maxxing uninstall)?") {
-        & wsl.exe -d $Distro -u root --exec bash -c "command -v maxxing >/dev/null 2>&1 && maxxing uninstall || echo 'maxxing is not installed in this distribution.'"
-        if ($LASTEXITCODE -ne 0) { Say "! maxxing uninstall stopped (see above); the next steps go on." } else { Ok "removed from $Distro" }
+    if (Ask "Remove Osiris from $Distro (osiris uninstall)?") {
+        & wsl.exe -d $Distro -u root --exec bash -c "command -v maxxing >/dev/null 2>&1 && osiris uninstall || echo 'maxxing is not installed in this distribution.'"
+        if ($LASTEXITCODE -ne 0) { Say "! osiris uninstall stopped (see above); the next steps go on." } else { Ok "removed from $Distro" }
     }
 } else {
     Say "no distribution named $Distro (set `$env:HM_DISTRO if you used another): nothing to remove inside."

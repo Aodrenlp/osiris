@@ -179,7 +179,7 @@ def render() -> str:
     """The whole page. A part that fails is left out (and counted): a broken jobs file never hides the usage."""
     import logging
     o = _Out()
-    o.add("harness_build_info", "The Harness Maxxing version (always 1).", 1, {"version": __version__})
+    o.add("harness_build_info", "The Osiris version (always 1).", 1, {"version": __version__})
     failed = 0
     for part in (_usage, _plan, _health, _crons):
         try:

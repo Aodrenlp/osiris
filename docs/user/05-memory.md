@@ -1,9 +1,9 @@
 ---
-section: Using Harness Maxxing
+section: Using Osiris
 ---
 # Memory
 
-Claude has no memory between conversations – except what is written in files. Harness Maxxing
+Claude has no memory between conversations – except what is written in files. Osiris
 organises that memory in plain markdown files that Claude Code loads automatically.
 
 ## Three levels

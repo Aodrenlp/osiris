@@ -1,6 +1,6 @@
 # Harness Link - protocol (v3)
 
-Harness Link lets Claude sessions on a Harness Maxxing server see and use a device of the user: a computer
+Harness Link lets Claude sessions on an Osiris server see and use a device of the user: a computer
 (Linux, macOS, Windows: this folder) or an Android phone (same protocol). The device opens **one outbound TLS
 websocket** to the server; nothing listens on the network.
 
@@ -162,13 +162,13 @@ never run on the next one (the server retries them); one that waited more than 2
 - `{"t":"display","i":n}` (no reply): use screen `n` of `hello.screens` (`-1`: the main one) for pictures and input;
   the app sends its hello again. Sent on connect when a screen was chosen, and when it changes. Not sent to an app with the cap
   `follow`.
-- `{"t":"watch","on":bool}` (no reply): the live view opened / closed in Harness Maxxing. Its pictures are `shot`
+- `{"t":"watch","on":bool}` (no reply): the live view opened / closed in Osiris. Its pictures are `shot`
   requests with `"live":true`: the desktop live log shows "Live view" once instead of one line per picture (`live` is
 honoured on `shot` only: any other request is always shown).
 - `{"t":"access","ok":bool,"mode":"view"|"power"|"control"}` (no reply): sent on connect and whenever it changes.
   `power` (only to an app with the cap `update`; an older one hears `view`) refuses clicks and typing like `view`;
   the server then uses the device's models, renders and connection, never its terminal. `ok:false`:
-  waiting for the person's OK in Harness Maxxing; then `ok:true` once accepted, and again when the mode changes.
+  waiting for the person's OK in Osiris; then `ok:true` once accepted, and again when the mode changes.
   The desktop live log says it ("Waiting for your OK", "Accepted (Control)", "Now View only"). Desktop also
   (after 0.1.1) refuses `input`, `open`, `tap_node`, `set_text` with `view_only` after an `access` that is not `ok:true` +
   `control` (the server refuses them first; before any `access` frame, everything is allowed as before).

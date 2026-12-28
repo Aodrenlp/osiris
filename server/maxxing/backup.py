@@ -58,7 +58,7 @@ MAX_FILE = 5 * 1024 * 1024
 MAX_RESTORE = 500 * 1024 * 1024    # files read by one restore, in all
 REF_RE = re.compile(r"\A[A-Za-z0-9._/~^@{}][A-Za-z0-9._/~^@{}-]{0,199}\Z")   # a sha, a branch, HEAD~2...
 HISTORY_MAX = 500
-AUTHOR = ("Harness Maxxing", "backup@localhost")
+AUTHOR = ("Osiris", "backup@localhost")
 
 # Directories never descended into, files never copied (matched on the base name, case-insensitive).
 PRUNE_DIRS = {".git", "node_modules", "attachments", ".venv", "venv", "__pycache__", ".cache", ".trash",
@@ -235,7 +235,7 @@ def create_repo(repo: str, tok: str) -> dict:
     if status != 200 or not isinstance(me, dict):
         raise _gh_error(status, me, "Token owner")
     body = {"name": name, "private": True, "auto_init": False,
-            "description": "Harness Maxxing memory backup (private)"}
+            "description": "Osiris memory backup (private)"}
     path = "/user/repos" if owner.lower() == str(me.get("login", "")).lower() else f"/orgs/{owner}/repos"
     status, data = _gh("POST", path, tok, body)
     if status not in (200, 201) or not isinstance(data, dict):
@@ -682,8 +682,8 @@ def snapshot() -> dict[str, bytes]:
             add(f"{META_DIR}/mcp.json", (json.dumps(servers, indent=2, ensure_ascii=False) + "\n").encode())
     except Exception as e:                                         # noqa: BLE001
         log.warning("backup: MCP servers not exported: %s", e)
-    add(f"{META_DIR}/README.md", (b"# Harness Maxxing memory backup\n\nPrivate backup of the workspace memory "
-                          b"(CLAUDE.md, memory.md, tasks, extensions, skills) made by Harness Maxxing.\n"
+    add(f"{META_DIR}/README.md", (b"# Osiris memory backup\n\nPrivate backup of the workspace memory "
+                          b"(CLAUDE.md, memory.md, tasks, extensions, skills) made by Osiris.\n"
                           b"Restore: Settings > Backup > Restore, or `maxxing backup restore`.\n"))
     if big or total > MAX_RESTORE:
         raise _too_large(big)

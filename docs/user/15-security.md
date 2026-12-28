@@ -3,7 +3,7 @@ section: Reference
 ---
 # Security
 
-Harness Maxxing gives a browser (and a Telegram chat) control over Claude Code on your server.
+Osiris gives a browser (and a Telegram chat) control over Claude Code on your server.
 Read this page once.
 
 ## What Claude may do on the server (permission mode)
@@ -26,7 +26,7 @@ menu → Permissions changes one topic.
 with `--dangerously-skip-permissions`: Claude can read and change any file (your secrets, SSH keys, other sites'
 data), install software, change the firewall, start or stop services and run any command, without asking.
 That is what makes unattended work, crons, server administration and phone conversations possible – and why
-we recommend **a server dedicated to Harness Maxxing**, with no other critical service or data on it.
+we recommend **a server dedicated to Osiris**, with no other critical service or data on it.
 
 **The risks:** a malicious instruction hidden in content Claude reads (a web page, an e-mail, a document, a
 forwarded message, a webhook) can make it act on the whole server; so can a mistake. Anyone who gets into the UI
@@ -303,7 +303,7 @@ A line that is not green says what to open or which command to run. The card onl
 
 ## Anthropic account
 
-Harness Maxxing runs the official Claude Code CLI with **your** account or API key on **your**
+Osiris runs the official Claude Code CLI with **your** account or API key on **your**
 server; it never shares or proxies credentials. Make sure your use complies with Anthropic's terms
 for your plan.
 

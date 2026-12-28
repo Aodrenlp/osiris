@@ -1042,7 +1042,7 @@ State under `<state>/browser/`: `profiles/<pid>/` (Chromium user data), `run/<pi
 (0600, removed with the turn), `exit-tests.json` (the last test of each exit and of `direct`, kept through a restart; a quick test keeps the speed of the last full one), `exits/<eid>/` (0700: port, tailscaled state + socket, wireproxy.conf 0600, authkey
 0600), `waiting.json` = `[{session, owner, exit, profile, at, resume}]` (50 newest; turns stopped by a down exit:
 `browser_exit` of the session in the sessions list, cleared when the exit is back - `resume` ones get a message
-"[Harness Maxxing] The browser's exit is back online..." through `service.send_message`, source `browser`). Vault:
+"[Osiris] The browser's exit is back online..." through `service.send_message`, source `browser`). Vault:
 `BROWSER_EXIT_<ID>` (proxy password, WireGuard config or Tailscale auth key; `expose: false`). Feed: a down exit posts
 "Browser exit offline" (source `health`, ref `browserexit:<eid>`, actions `retry` = check now, `resume` = every
 waiting turn of that exit goes on; `feed.HANDLERS["browserexit"] = browser.exits`), resolved "Back online".
@@ -1173,7 +1173,7 @@ clears the list - jobs of existing installs are never touched (their key is alre
   (install.sh clones without a trust anchor), the branches `beta` and `main`, a downgrade to an older signed version.
 
 ## External components (deps.toml, deps.py)
-- `server/maxxing/deps.toml` is the one list of what Harness Maxxing installs besides apt packages: version, URL
+- `server/maxxing/deps.toml` is the one list of what Osiris installs besides apt packages: version, URL
   template, sha256 per machine (`x86_64`, `aarch64`), path, links in `/usr/local/bin`, what `remove` deletes, update
   policy (`auto` = moved by every `maxxing update`; `self` = Claude Code; `apt`; `manual` = Garage, whose pins stay in
   `infra/actions.py`), the OSV package for `deps check`, lockfiles. Both `deps.py` (tomllib) and install.sh (`dep`, a

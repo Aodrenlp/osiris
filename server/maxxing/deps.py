@@ -450,7 +450,7 @@ def fm_dir() -> Path:
 
 
 def commands_dir() -> Path:
-    """Commands Harness Maxxing puts on the PATH of its sessions only (sessions/spawn.py base_env): `fm`."""
+    """Commands Osiris puts on the PATH of its sessions only (sessions/spawn.py base_env): `fm`."""
     return config.STATE / "tools" / "commands"
 
 
@@ -481,7 +481,7 @@ def fm_wrapper() -> Path | None:
         return None
     from .crons import maxxing_bin
     n, chrome = node_bin(), chromium_bin()
-    lines = ["#!/bin/bash", "# Harness Maxxing wrapper: Frame Maxxing (written by `maxxing deps update`)"]
+    lines = ["#!/bin/bash", "# Osiris wrapper: Frame Maxxing (written by `maxxing deps update`)"]
     if chrome:
         lines.append(f"export FM_CHROME=${{FM_CHROME:-{shlex.quote(str(chrome))}}}")
     hook = shlex.quote(f"{shlex.quote(maxxing_bin())} video rendered")
@@ -1063,7 +1063,7 @@ def _scrapling_wrappers(venv: Path) -> None:
     }
     for name, (what, target) in texts.items():
         dest = LINK_DIR / name
-        body = (f"#!/bin/bash\n# Harness Maxxing wrapper: {what} (written by `maxxing deps update`)\n"
+        body = (f"#!/bin/bash\n# Osiris wrapper: {what} (written by `maxxing deps update`)\n"
                 f"export PLAYWRIGHT_BROWSERS_PATH={shlex.quote(str(browsers_dir()))}\nexec {shlex.quote(str(target))} \"$@\"\n")
         tmp = dest.with_name(f".{name}.new")
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -1338,7 +1338,7 @@ def remove(name: str, force: bool = False) -> list[str]:
     """Delete what the manifest lists for a component -> the paths removed."""
     c = get(name)
     if name in ESSENTIAL and not force:
-        raise DepError(f"{name} is needed by Harness Maxxing itself (only `maxxing uninstall --purge` removes it)")
+        raise DepError(f"{name} is needed by Osiris itself (only `maxxing uninstall --purge` removes it)")
     if name == "caddy" and not force:
         raise DepError("Caddy serves the domain: remove it with the package manager of the system after `maxxing uninstall`")
     gone = []
@@ -1550,7 +1550,7 @@ def notify_vulnerable(result: dict) -> bool:
     lines = [f"{v['where']}: {v['name']} {v['version']} ({', '.join(x for x in v['ids'] if x)})" for v in vul]
     key = hashlib.sha256("\n".join(sorted(lines)).encode()).hexdigest()[:16]
     body = ("\n".join(lines[:20]) + ("\n..." if len(lines) > 20 else "")
-            + "\n\nA newer Harness Maxxing release may already fix it: maxxing update --check")
+            + "\n\nA newer Osiris release may already fix it: maxxing update --check")
     try:
         ev = feed.post(f"{len(lines)} dependency(ies) with a known vulnerability", body, "warning", "system",
                        "/settings/updates", dedupe=f"deps-check:{key}")
@@ -1560,7 +1560,7 @@ def notify_vulnerable(result: dict) -> bool:
         return False                                   # already reported (same advisories)
     with contextlib.suppress(Exception):               # Telegram is optional
         from .telegram import gateway
-        gateway.system_alert(f"Known vulnerability in {len(lines)} dependency(ies) of Harness Maxxing:\n" + "\n".join(lines[:10]))
+        gateway.system_alert(f"Known vulnerability in {len(lines)} dependency(ies) of Osiris:\n" + "\n".join(lines[:10]))
     return True
 
 

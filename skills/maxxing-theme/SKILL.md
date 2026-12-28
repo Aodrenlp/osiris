@@ -1,6 +1,6 @@
 ---
 name: maxxing-theme
-description: Make, check, install, change or remove a Harness Maxxing theme - the look of the whole interface (Settings -> Appearance -> Theme), as a theme.json of values on top of Solid or Glass, plus at most one field of advanced CSS, never code (`maxxing themes`). Use when the user wants a theme, other colors for Harness, "in the colors of my brand", a dark / light / pastel / retro look, a wallpaper behind the glass, rounder or sharper corners, their own logo instead of the Harness one, to install a theme from Community or GitHub, to share a theme on Community, a theme looks wrong or is "not usable", or its advanced CSS was switched off by an update.
+description: Make, check, install, change or remove an Osiris theme - the look of the whole interface (Settings -> Appearance -> Theme), as a theme.json of values on top of Solid or Glass, plus at most one field of advanced CSS, never code (`maxxing themes`). Use when the user wants a theme, other colors for Harness, "in the colors of my brand", a dark / light / pastel / retro look, a wallpaper behind the glass, rounder or sharper corners, their own logo instead of the Harness one, to install a theme from Community or GitHub, to share a theme on Community, a theme looks wrong or is "not usable", or its advanced CSS was switched off by an update.
 ---
 
 # Themes

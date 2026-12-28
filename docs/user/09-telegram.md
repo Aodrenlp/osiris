@@ -3,7 +3,7 @@ section: Connectivity
 ---
 # Telegram
 
-Talk to your sessions from your phone. Harness Maxxing includes its own Telegram gateway: no extra
+Talk to your sessions from your phone. Osiris includes its own Telegram gateway: no extra
 program to install. One bot, linked to **your** private chat only. Other apps (Discord, Slack, Signal, Matrix,
 Teams, WhatsApp, LINE, WeChat): [Messaging apps](messaging).
 
@@ -187,7 +187,7 @@ Settings -> Telegram shows the same: **Gateway** (running / stopped), **Last ans
 |---|---|
 | "Telegram rejected the bot token" | the token was revoked or replaced in BotFather (`/revoke`, `/token`): Settings -> Telegram shows the token field right away - paste the new token. Same bot: the chat and the threads are kept |
 | "This bot sends its messages to a webhook" | another program (n8n, Make, an old script…) receives the bot's messages through a webhook: press **Remove the webhook** (that program stops receiving them) or create a dedicated bot |
-| "Another program (n8n, Hermes, OpenClaw…) is already using this bot" | Telegram gives a bot's messages to one program only (error 409 Conflict): stop the other program, or create a bot dedicated to Harness Maxxing |
+| "Another program (n8n, Hermes, OpenClaw…) is already using this bot" | Telegram gives a bot's messages to one program only (error 409 Conflict): stop the other program, or create a bot dedicated to Osiris |
 | "This link expired or is not valid" in Telegram | the code is older than 15 minutes, or Start was pressed before the link was created: Settings -> Telegram -> **New link**, then open that link (or scan its QR code). A Start pressed before the link exists is ignored |
 | Nothing answers | the message comes from another chat than the linked one: **Link another chat** |
 | Too many threads | Settings -> Telegram -> Mode -> **Simple**: one chat, the threads are deleted |

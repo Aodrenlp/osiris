@@ -1278,7 +1278,7 @@ def _shell(h: dict, cid: str, units: bool) -> dict:
         env_args = [f"--setenv={k}={v}" for k, v in os.environ.items() if k.startswith("MAXXING_")]
         try:
             subprocess.run(["systemd-run", "--wait", "--collect", "--quiet", "--unit", _unit(h["id"], cid),
-                            "--description", f"Harness Maxxing webhook {h['id']}",
+                            "--description", f"Osiris webhook {h['id']}",
                             *crons.unit_properties({"timeout_s": h["action"].get("timeout_s") or SHELL_TIMEOUT}),
                             *env_args, "--", *cmd],
                            capture_output=True, text=True, timeout=int(h["action"].get("timeout_s") or SHELL_TIMEOUT) + 180)

@@ -1,5 +1,5 @@
 ---
-section: Using Harness Maxxing
+section: Using Osiris
 ---
 # Engine: Claude Code
 

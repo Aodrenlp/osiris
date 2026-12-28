@@ -1,4 +1,4 @@
-# Harness Maxxing v2 - development rules
+# Osiris v2 - development rules
 
 Product & architecture: docs/dev/PLAN.md · HTTP contract: docs/dev/API.md · module interfaces:
 docs/dev/INTERNALS.md · UI rules: docs/dev/DESIGN.md. Change the contract docs first, then the code.

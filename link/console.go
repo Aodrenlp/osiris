@@ -156,7 +156,7 @@ func textColor(k lineKind, col string) string {
 	return col
 }
 
-// logo is "LINK" in big letters, as the Harness Maxxing installer writes "MAXXING" (same blues, top to bottom).
+// logo is "LINK" in big letters, as the Osiris installer writes "MAXXING" (same blues, top to bottom).
 var logo = [...]string{
 	"██╗     ██╗███╗   ██╗██╗  ██╗",
 	"██║     ██║████╗  ██║██║ ██╔╝",

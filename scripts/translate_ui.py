@@ -11,7 +11,7 @@ correction made by hand in <lang>.ts therefore stays, until the English text cha
 removed.
 
 The translation is done by Claude Code in headless mode (`claude -p`), with the subscription of the machine that
-runs this script (or the sign-in of the Harness Maxxing installed on it): no API key here. Each answer is checked (scripts/i18n_check.py: same variables, tags, links and
+runs this script (or the sign-in of the Osiris installed on it): no API key here. Each answer is checked (scripts/i18n_check.py: same variables, tags, links and
 code as the English text); a text that fails twice keeps its English text and stays "late", which
 scripts/i18n_check.py reports and the publication of a version refuses.
 
@@ -74,7 +74,7 @@ LANGS = {
             "worktree / separate copy": "cópia separada", "webhook": "webhook"}),
 }
 
-PROMPT = """You translate the interface texts of Harness Maxxing (a web control room for Claude Code that runs on the
+PROMPT = """You translate the interface texts of Osiris (a web control room for Claude Code that runs on the
 user's own server: sessions with Claude, projects and topics, agents, scheduled jobs, files, tasks, Telegram) from
 English into {lang}.
 
@@ -91,7 +91,7 @@ Rules:
 - Keep exactly, untouched: variables in braces ({{count}}, {{name}}...), HTML tags, URLs, `code` spans, commands, file
   paths and file names (CLAUDE.md, memory.md, tasks.json), environment variables, keyboard keys (Ctrl+K), emojis,
   the characters … → · and the line breaks (\\n).
-- Never translate these names: Harness Maxxing, Harness, Claude, Claude Code, Anthropic, Telegram, GitHub, Git,
+- Never translate these names: Osiris, Harness, Claude, Claude Code, Anthropic, Telegram, GitHub, Git,
   Shopify, Stripe, Cloudflare, Tailscale, Caddy, MCP, Jarvis, Radar, and every product, model or service name.
   "AGPL" stays as is.
 - A key ending in "#one" is the singular of the same key without it (used when {{count}} is 1): translate it as a
@@ -113,7 +113,7 @@ def write_dict(lang: str, texts: dict[str, str], order: list[str]) -> None:
 
 @functools.cache
 def claude_env() -> dict[str, str]:
-    """The environment of `claude -p`: this shell's, plus the Claude sign-in of the Harness Maxxing installed on this
+    """The environment of `claude -p`: this shell's, plus the Claude sign-in of the Osiris installed on this
     machine when the shell has none (the shell of a session does not carry it). Nothing else of the vault."""
     env, names = dict(os.environ), ("CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_API_KEY")
     if not any(env.get(n) for n in names):

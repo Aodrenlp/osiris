@@ -1,7 +1,7 @@
 package main
 
 // Functions: what the person allows on this computer, whatever the server says. Everything is on while Harness Link
-// runs; Harness Maxxing chooses what Claude uses through the device's mode (View only, Power, Control). The person
+// runs; Osiris chooses what Claude uses through the device's mode (View only, Power, Control). The person
 // may still turn one off here, and the server can never turn it back on: `harness-link deny terminal` (any terminal)
 // or `deny terminal` typed in the window of the running app; `allow` undoes it. Only what is turned off is saved, in
 // functions.json (0600) next to the pairing, and it goes back to the defaults when the computer is paired with
@@ -62,7 +62,7 @@ func functionID(s string) (string, bool) {
 type functionsFile struct {
 	Server string   `json:"server"` // the server they were chosen for: another one = the defaults
 	Off    []string `json:"off"`    // what the person turned off (the file of 0.2 test builds had "on": ignored)
-	// Others keeps the choices made for the other saved servers (several Harness Maxxing), by server
+	// Others keeps the choices made for the other saved servers (several Osiris), by server
 	Others map[string][]string `json:"others,omitempty"`
 }
 
@@ -288,7 +288,7 @@ func functionsText(on map[string]bool) string {
 	b.WriteString("\n  harness-link deny <function>    turn one off here, whatever Harness says (also: type \"deny terminal\"\n")
 	b.WriteString("                                  in the running window)\n")
 	b.WriteString("  harness-link allow <function>   turn it back on\n")
-	b.WriteString("  Harness Maxxing chooses what it may use with the device's mode (Settings > Devices): View only,\n")
+	b.WriteString("  Osiris chooses what it may use with the device's mode (Settings > Devices): View only,\n")
 	b.WriteString("  Power (+ models, compute, browser exit) or Control (+ clicks, typing, terminal).\n")
 	return b.String()
 }

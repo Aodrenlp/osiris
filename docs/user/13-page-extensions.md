@@ -225,9 +225,9 @@ You can also install from **Settings -> Community**: the catalogue in three tabs
 the website when you open the page. **Check and install** downloads the listing at the commit we reviewed and shows
 the report of `maxxing community check` below; nothing is installed until you confirm, and a package with points in
 red asks you to tick that you read them. We review and scan each listing as well as we can, but a check can miss
-things: you are responsible for what you install, and Harness Maxxing is not liable for what a listing does.
+things: you are responsible for what you install, and Osiris is not liable for what a listing does.
 
-> **Not made by the Harness Maxxing maintainers: install them at your own risk.** We check that a listing looks right
+> **Not made by the Osiris maintainers: install them at your own risk.** We check that a listing looks right
 > before it appears, not the code. An extension's `api.py` runs inside the Harness server, with the server's rights
 > (root on a standard install): it can read your files, your keys and your sessions. Listings with an `api.py` say
 > **Runs code on the server**. Read the code first, and install only what comes from someone you trust.
@@ -285,7 +285,7 @@ Push it to a public GitHub repository, then list it on
 [harness-maxxing.com/community](https://harness-maxxing.com/community/account) (sign in with GitHub). Every listing is
 reviewed before it appears. To let Claude do it for you (repository, README, screenshots, listing), create an API key
 on that page, save it in **Settings -> Keys** as `HM_COMMUNITY_KEY`, and ask in a session: *"Publish my extension
-`<id>` to the Harness Maxxing community: follow https://harness-maxxing.com/community/publish.md"*. The full guide:
+`<id>` to the Osiris community: follow https://harness-maxxing.com/community/publish.md"*. The full guide:
 [harness-maxxing.com/community/publish](https://harness-maxxing.com/community/publish). A listing that no longer follows
 these rules is removed:
 

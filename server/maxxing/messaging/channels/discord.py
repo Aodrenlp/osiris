@@ -12,7 +12,7 @@ acknowledged at once with a short ephemeral echo, then handed to the core as the
 message components; a tap is acked with a deferred update (type 6) and goes to core.button().
 
 Session places (modes "threads" / "mirror", sync.py), option "places":
-- "channels" (default, like Telegram's topics): one text channel per session in a private "Harness Maxxing" category
+- "channels" (default, like Telegram's topics): one text channel per session in a private "Osiris" category
   of the server (option "server", else the only server the bot is in). The category is created when missing (its id
   kept in the state, checked again, found again by its name when lost); @everyone is denied View Channel on it AND on
   each channel (a channel created through the API does not sync its category's overwrites), the bot and the owners
@@ -81,7 +81,7 @@ EPHEMERAL = 1 << 6
 THREAD_TYPES = (10, 11, 12)                   # announcement / public / private thread
 TEXT, CATEGORY, FORUM = 0, 4, 15              # channel types
 PLACES = ("channels", "forum", "threads")     # option "places"; the first is the default
-CATEGORY_NAME = "Harness Maxxing"
+CATEGORY_NAME = "Osiris"
 FORUM_NAME = "harness-maxxing"
 SPACE_CHECK_EVERY = 120.0                     # the category / forum is asked again at most this often
 RENAME_WAIT = 5.0                             # a rename refused for longer (2 per 10 min per channel) is not waited
@@ -291,7 +291,7 @@ class DiscordChannel(Channel):
                 "https://discord.com/developers/applications -> New Application",
                 "Bot -> Reset Token -> paste it here",
                 "Bot -> Privileged Gateway Intents -> Message Content Intent: on",
-                ("Open the invite link to add the bot to your server: it creates a private \"Harness Maxxing\" "
+                ("Open the invite link to add the bot to your server: it creates a private \"Osiris\" "
                  "category there for the session channels (permission Manage Channels)"),
             ],
         }
@@ -901,7 +901,7 @@ class DiscordChannel(Channel):
         return str(c.get("id") or ""), listing
 
     async def space(self, home: str) -> str:
-        """The key of the places: the "Harness Maxxing" category (channels), its forum (forum), or the text channel the
+        """The key of the places: the "Osiris" category (channels), its forum (forum), or the text channel the
         threads hang in (threads). Checked again every SPACE_CHECK_EVERY seconds."""
         places = self.places
         opts = store.settings(CID)["options"] or {}
@@ -929,13 +929,13 @@ class DiscordChannel(Channel):
             saved = {}
         cat, listing = await self._find(str(saved.get("category") or ""), guild, CATEGORY, CATEGORY_NAME, "", None,
                                         {"name": CATEGORY_NAME, "type": CATEGORY, "permission_overwrites": ow},
-                                        "create the \"Harness Maxxing\" category")
+                                        "create the \"Osiris\" category")
         key, forum = cat, str(saved.get("forum") or "")
         if places == "forum":
             try:
                 forum, _ = await self._find(forum, guild, FORUM, FORUM_NAME, cat, listing,
                                             {"name": FORUM_NAME, "type": FORUM, "parent_id": cat,
-                                             "permission_overwrites": ow, "topic": "Harness Maxxing sessions"},
+                                             "permission_overwrites": ow, "topic": "Osiris sessions"},
                                             "create the session forum")
             except ChannelError as e:
                 if e.code in ("forbidden", "rate_limited", "network"):
@@ -958,7 +958,7 @@ class DiscordChannel(Channel):
     async def new_thread(self, chat: str, title: str, first: Sent | None = None, *, about: str = "",
                          group: str = "") -> str | None:
         """Open a session's place in `chat` (= space()): a private channel - in the category of its project `group`
-        (the "Harness Maxxing" category for the report places) -, a post of the forum, or a public thread hung from
+        (the "Osiris" category for the report places) -, a post of the forum, or a public thread hung from
         the session's first message (server text / announcement channels only)."""
         places = self.places
         if places == "channels":
@@ -999,7 +999,7 @@ class DiscordChannel(Channel):
 
     async def _group_category(self, group: str) -> str:
         """The private category of project `group`: the one kept (still there), else made, with the overwrites of
-        the "Harness Maxxing" category (never one of the server's found by name: it is ours to delete when empty)."""
+        the "Osiris" category (never one of the server's found by name: it is ours to delete when empty)."""
         cat = self._group_map().get(group, "")
         if cat:
             if cat in self._kinds:                      # known from the gateway (deleted -> _gone forgot it)
@@ -1030,7 +1030,7 @@ class DiscordChannel(Channel):
         return cat
 
     async def regroup(self, chat: str, thread: str, group: str) -> bool:
-        """A session channel goes to its project's category (a channel of an older version, in "Harness Maxxing"; a
+        """A session channel goes to its project's category (a channel of an older version, in "Osiris"; a
         renamed project). Moved, never made again: its history stays; it keeps its own overwrites."""
         if self.places != "channels":
             return False

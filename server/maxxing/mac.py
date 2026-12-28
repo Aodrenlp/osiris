@@ -1,4 +1,4 @@
-"""macOS: what the server reads from /proc and asks systemd on Linux, the Mac way. There Harness Maxxing is always
+"""macOS: what the server reads from /proc and asks systemd on Linux, the Mac way. There Osiris is always
 installed by a normal user (config.user_mode()), its service is a launchd agent of that user
 (~/Library/LaunchAgents/com.harness-maxxing.server.plist, written by install-macos.sh), turns and jobs are plain
 processes, and there is no sandbox mode (bubblewrap is Linux only)."""
@@ -46,11 +46,11 @@ def service_info() -> dict[str, str]:
     code, out = _out(["launchctl", "print", target()])
     if code != 0:
         return {"LoadState": "loaded" if plist_path().exists() else "not-found", "ActiveState": "inactive",
-                "UnitFileState": "disabled", "Id": LABEL, "Description": "Harness Maxxing"}
+                "UnitFileState": "disabled", "Id": LABEL, "Description": "Osiris"}
     m = re.search(r"^\s*state = (\S+)", out, re.M)
     pid = re.search(r"^\s*pid = (\d+)", out, re.M)
     return {"LoadState": "loaded", "ActiveState": "active" if m and m.group(1) == "running" else "inactive",
-            "UnitFileState": "enabled", "Id": LABEL, "Description": "Harness Maxxing", "pid": pid.group(1) if pid else ""}
+            "UnitFileState": "enabled", "Id": LABEL, "Description": "Osiris", "pid": pid.group(1) if pid else ""}
 
 
 def service(action: str) -> tuple[int, str]:

@@ -30,9 +30,9 @@ LIVE, NORMAL, BACKGROUND = "live", "normal", "background"
 SLICES = {LIVE: "maxxing-live.slice", NORMAL: "maxxing-turns.slice", BACKGROUND: "maxxing-jobs.slice"}
 WEIGHTS = {LIVE: 1000, NORMAL: 100, BACKGROUND: 30}
 EQUAL = 100                                   # systemd's default weight: the setting off
-SLICE_DESC = {LIVE: "Harness Maxxing - what the user watches (web server)",
-              NORMAL: "Harness Maxxing - turns of sessions and agents",
-              BACKGROUND: "Harness Maxxing scheduled jobs"}
+SLICE_DESC = {LIVE: "Osiris - what the user watches (web server)",
+              NORMAL: "Osiris - turns of sessions and agents",
+              BACKGROUND: "Osiris scheduled jobs"}
 SLICE_DIR = Path("/etc/systemd/system")       # monkeypatched in tests (never /etc there)
 SYSTEMD_DIR = Path("/run/systemd/system")     # present when systemd is PID 1
 CGROUP_ROOT = Path("/sys/fs/cgroup")
@@ -61,9 +61,9 @@ def systemd_ok() -> bool:
 def slice_text(level: str, cfg: dict | None = None, extra: str = "") -> str:
     """The unit file of a level's slice (the jobs slice adds its MemoryMax through `extra`)."""
     w = weight(level, cfg)
-    head = ("# Harness Maxxing - every scheduled job unit runs in this slice (config `jobs_memory_max`, then `maxxing init`)\n"
+    head = ("# Osiris - every scheduled job unit runs in this slice (config `jobs_memory_max`, then `maxxing init`)\n"
             if level == BACKGROUND else
-            "# Harness Maxxing - CPU priorities (config `cpu_priorities`, Settings -> System; written by `maxxing init`)\n")
+            "# Osiris - CPU priorities (config `cpu_priorities`, Settings -> System; written by `maxxing init`)\n")
     return (head + f"[Unit]\nDescription={SLICE_DESC[level]}\n\n[Slice]\n" + extra
             + f"CPUWeight={w}\nIOWeight={w}\n")
 
@@ -115,7 +115,7 @@ def heavy_argv(cmd: list[str], env: dict | None = None, systemd: bool | None = N
         env = os.environ if env is None else env
         who = env.get("MAXXING_SESSION") or env.get("MAXXING_CRON_NAME") or ""
         return ["systemd-run", "--scope", "--quiet", "--collect", f"--slice={SLICES[BACKGROUND]}",
-                f"--unit={heavy_unit(env)}", f"--description=Harness Maxxing heavy work{' - ' + who if who else ''}",
+                f"--unit={heavy_unit(env)}", f"--description=Osiris heavy work{' - ' + who if who else ''}",
                 "--", *cmd]
     out = ["nice", "-n", "10"] if shutil.which("nice") else []
     if shutil.which("ionice"):

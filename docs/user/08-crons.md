@@ -1,5 +1,5 @@
 ---
-section: Using Harness Maxxing
+section: Using Osiris
 ---
 # Scheduled jobs (Crons)
 
@@ -48,7 +48,7 @@ Harness creates such jobs when you ask in a session.
 
 ## Missed runs and retries
 
-**Catch-up.** If the server was off (or the cron daemon stopped) when a job should have run, Harness Maxxing runs it
+**Catch-up.** If the server was off (or the cron daemon stopped) when a job should have run, Osiris runs it
 **once** when it is back, even if several runs were missed. Only the most recent missed run of the last 24 hours
 counts, and only for jobs that run at most every hour (a job every 15 minutes simply runs again soon); `@reboot` jobs
 are never caught up, nor a job created or changed after the missed time, nor one whose next regular run is close
@@ -67,7 +67,7 @@ more than 24 hours is not run: it shows **Missed**.
 
 At most 3 retries. A shell job is retried only when you set **Retries after a failure** (`retries`), after any failure,
 with the same delays. A job that hit its timeout is never retried, and a waiting retry is cancelled when you switch
-the job off, delete it, or it runs again meanwhile. Retries are started by the Harness Maxxing server: while it is off,
+the job off, delete it, or it runs again meanwhile. Retries are started by the Osiris server: while it is off,
 a failure is final at once, and a retry it could not start within an hour of its time is reported as the final failure. The history shows "Attempt 2", "Attempt 3"...; Telegram gets
 only the final outcome (a failure that will be retried appears in the notifications feed as "Cron will retry", not on
 Telegram).
@@ -98,13 +98,13 @@ next runs, history) uses the time zone of Settings -> General. Both must be the 
 job shown "at 07:00" runs at another hour. On a fresh server, the zone you pick in the onboarding
 (or Settings -> General, `maxxing init --timezone`, a restored backup) also becomes the system zone; `maxxing doctor`
 warns if they differ or if the crontab lines were written for another zone. If the system zone cannot be switched
-(a container without `timedatectl`, for example), Harness Maxxing keeps the server clock (see below) so jobs still
+(a container without `timedatectl`, for example), Osiris keeps the server clock (see below) so jobs still
 run at the times shown.
 
 Scripts, checks and sessions run with `TZ` set to your zone: `date` there gives your time, not the server's.
 
 On a server already in use (other scheduled jobs, other services), the installer **keeps the server
-clock** (`system_clock = keep` in the configuration): Harness Maxxing then writes each job's crontab
+clock** (`system_clock = keep` in the configuration): Osiris then writes each job's crontab
 line to fire every hour at its minutes, and `maxxing cron run <id> --if-due` checks the schedule in
 your zone before running - so jobs still run at the times you see, daylight saving included, and
 the other programs keep their clock. Switch with `maxxing init --system-clock keep|follow`.
@@ -142,7 +142,7 @@ answer of a Claude job), so a reminder arrives as a readable message.
 
 ## How it works
 
-Each enabled job becomes one line in root's crontab, inside a block that Harness Maxxing manages:
+Each enabled job becomes one line in root's crontab, inside a block that Osiris manages:
 
 ```
 # >>> claude-maxxing (managed) >>>

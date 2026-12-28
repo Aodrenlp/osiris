@@ -1,5 +1,5 @@
 ---
-section: Using Harness Maxxing
+section: Using Osiris
 ---
 # Sessions
 
@@ -253,7 +253,7 @@ and **New session with it** starts a new session of the same topic with the pass
 write your message there. A quote looks the same everywhere: a blue bar on its left.
 
 **Nothing typed is lost on a reload or another page.** What you type in a session's message box, its quotes and its attached
-files stay saved in the browser: they are still there after a page reload, an update of Harness Maxxing or a
+files stay saved in the browser: they are still there after a page reload, an update of Osiris or a
 server restart, and while you visit another page (a dictation cut short by a change of page goes into the box). A
 message being sent at the moment the page reloads comes back in the box (a notice says so)
 unless the server had received it. Messages waiting in the queue are kept by the server. After an update the

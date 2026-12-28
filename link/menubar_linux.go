@@ -84,7 +84,7 @@ func backgroundDesktop() string {
 // backgroundEntry is the autostart file that starts exe in background mode.
 func backgroundEntry(exe string) string {
 	q := strings.NewReplacer(`\`, `\\`, `"`, `\"`, "`", "\\`", "$", `\$`).Replace(exe)
-	return "[Desktop Entry]\nType=Application\nName=Harness Link\nComment=Lets Harness use this computer (Harness Maxxing)\n" +
+	return "[Desktop Entry]\nType=Application\nName=Harness Link\nComment=Lets Harness use this computer (Osiris)\n" +
 		"Exec=\"" + q + "\" " + menubarArg + "\nTerminal=false\nNoDisplay=true\nX-GNOME-Autostart-enabled=true\n"
 }
 

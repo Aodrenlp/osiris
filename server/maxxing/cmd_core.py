@@ -76,7 +76,7 @@ ENABLE_AFTER_ONBOARDING = ("memory-compaction",)   # default jobs created off un
 # (writes, shared /tmp), NO RestrictNamespaces (Claude Code's sandbox), NO MemoryDenyWriteExecute (Node JIT),
 # NO UMask=0077 (files created for Caddy or other web servers must stay readable).
 HARDENING_NAME = "10-hardening.conf"
-HARDENING = """# Harness Maxxing - sandboxing of the server process (`maxxing harden --undo` removes it)
+HARDENING = """# Osiris - sandboxing of the server process (`maxxing harden --undo` removes it)
 [Service]
 NoNewPrivileges=yes
 ProtectKernelTunables=yes
@@ -547,7 +547,7 @@ def service_cpu_path() -> Path:
 
 def service_cpu_text() -> str:
     from . import cpu
-    return ("# Harness Maxxing - CPU priorities: the web server (the UI) goes first when the processor is full\n"
+    return ("# Osiris - CPU priorities: the web server (the UI) goes first when the processor is full\n"
             "# (weight of the slice: config `cpu_priorities`, Settings -> System; taken at the next restart)\n"
             f"[Service]\nSlice={cpu.SLICES[cpu.LIVE]}\n")
 
@@ -764,7 +764,7 @@ def cmd_init(a) -> int:
     if a.quiet:
         return 0
     c = r["config"]
-    print(f"Harness Maxxing {__version__} - init")
+    print(f"Osiris {__version__} - init")
     line(OK, f"state      {config.STATE}")
     line(OK, f"config     bind {c['bind']}:{c['port']}  tz {c['timezone']}  lang {c['language']}"
              + (f"  url {c['public_url']}" if c["public_url"] else ""))
@@ -798,7 +798,7 @@ def _cfg_init(p: argparse.ArgumentParser) -> None:
                    help="the anonymous daily count of installations, as answered at the installation")
     p.add_argument("--system-clock", choices=["follow", "keep"],
                    help="follow: the system zone follows the configured one; keep: never touch it (shared server)")
-    p.add_argument("--claude-dir", help="Claude Code folder for Harness Maxxing (default ~/.claude): another one keeps "
+    p.add_argument("--claude-dir", help="Claude Code folder for Osiris (default ~/.claude): another one keeps "
                                         "it apart from a Claude Code already used here ('' = ~/.claude)")
     p.add_argument("--secret-from-stdin", metavar="NAME",
                    help=f"store a secret read from stdin ({', '.join(STDIN_SECRETS)})")
@@ -979,10 +979,10 @@ def check_wsl(osrelease: str = "/proc/sys/kernel/osrelease", systemd_dir: str = 
         return _c("wsl", WARN, "WSL: systemd is off in this distribution", "the service cannot run without it",
                   "printf '[boot]\\nsystemd=true\\n' >> /etc/wsl.conf ; then in Windows: wsl --shutdown")
     return _c("wsl", INFO, "WSL: systemd runs",
-              "Windows stops this distribution when nothing uses it, and Harness Maxxing with it; the task "
-              "'Harness Maxxing (WSL)' (Windows Task Scheduler, made by install.ps1) keeps it running",
-              "if Harness Maxxing stops when you close your terminals: run install.ps1 again, or in PowerShell: "
-              "Start-ScheduledTask -TaskName 'Harness Maxxing (WSL)'")
+              "Windows stops this distribution when nothing uses it, and Osiris with it; the task "
+              "'Osiris (WSL)' (Windows Task Scheduler, made by install.ps1) keeps it running",
+              "if Osiris stops when you close your terminals: run install.ps1 again, or in PowerShell: "
+              "Start-ScheduledTask -TaskName 'Osiris (WSL)'")
 
 
 def hardening_path() -> Path:
@@ -990,7 +990,7 @@ def hardening_path() -> Path:
 
 
 SERVICE_MEMORY_NAME = "20-memory.conf"
-SERVICE_MEMORY = ("# Harness Maxxing - memory cap of the web server (audit F01; sessions and jobs run in their own units)\n"
+SERVICE_MEMORY = ("# Osiris - memory cap of the web server (audit F01; sessions and jobs run in their own units)\n"
                   "[Service]\nMemoryMax=60%\n")
 
 
@@ -1209,7 +1209,7 @@ def check_caddy(cfg: dict) -> Check | None:
         return _c("caddy", OK, "served by your own web server (no Caddy)", str(config.STATE / "reverse-proxy.conf"))
     if not CADDY_SITE.exists():
         if (cfg.get("public_url") or "").startswith("https://"):
-            return _c("caddy", WARN, "public URL is https but no Caddy site for Harness Maxxing",
+            return _c("caddy", WARN, "public URL is https but no Caddy site for Osiris",
                       str(CADDY_SITE), "re-run install.sh with ACCESS=domain (or configure your own proxy)")
         return None
     code, out = run(["caddy", "validate", "--config", str(CADDYFILE), "--adapter", "caddyfile"], timeout=30)
@@ -1490,7 +1490,7 @@ def check_browser() -> Check | None:
     if st["ok"] and unit._direct():
         return _c("browser", WARN, "Harness Browser runs without its sandbox and Chromium policy (installed without root)",
                   "file:, chrome: and devtools: pages are refused by the relay only; Chromium can read this user's files",
-                  "install Harness Maxxing as root for the sandboxed browser")
+                  "install Osiris as root for the sandboxed browser")
     if st["ok"]:
         return _c("browser", OK, "Harness Browser ready", "")
     return _c("browser", FAIL, f"Harness Browser not set up: {', '.join(st['missing'])} - its tools fail", "",
@@ -1866,7 +1866,7 @@ def cmd_doctor(a) -> int:
         print(json.dumps({"ok": ok, "version": __version__, "state": str(config.STATE),
                           "checks": checks}, indent=2))
         return 0 if ok else 1
-    print(f"Harness Maxxing {__version__} - doctor")
+    print(f"Osiris {__version__} - doctor")
     for c in checks:
         line(c["level"], c["title"] + (f"  ({c['detail']})" if c["detail"] and c["level"] == OK else ""),
              "" if c["level"] == OK else "; ".join(x for x in (c["detail"], c["fix"]) if x))
@@ -2007,7 +2007,7 @@ def notify_update(info: dict) -> bool:
                 "and say: update.", "info", "system", f"/sessions?path=projects/{update_topic().replace('/', '/topics/')}",
                 dedupe=f"update-{info['latest']}")
     url = (config.load_config().get("public_url") or "").rstrip("/")
-    text = (f"Harness Maxxing {info['latest']} is available (installed: {info['current']}, "
+    text = (f"Osiris {info['latest']} is available (installed: {info['current']}, "
             f"{info['behind']} new commit(s)).\nOpen the topic {update_topic()}"
             + (f" ({url}/sessions)" if url else "") + " and say: update")
     try:
@@ -2024,7 +2024,7 @@ def cmd_update_check(a) -> int:
     if a.json:
         print(json.dumps(info, indent=2))
         return 0 if info.get("ok") else 1
-    print(f"Harness Maxxing {__version__} - update check")
+    print(f"Osiris {__version__} - update check")
     if not info.get("ok"):
         line(FAIL, "cannot check for updates", info.get("error", ""))
         return 1
@@ -2192,7 +2192,7 @@ def _rollback(old: str, reason: str, restart: bool, **info) -> bool:
         customs.set_pending(reason=reason, **{"from": old}, rollback_failed=True, **info)
         line(FAIL, f"could not roll back to {old[:8]} - the code directory still holds the new version",
              f"free the branch, then: maxxing update --rollback  (inspect: git -C {config.CODE} worktree list)")
-        _notify(f"Harness Maxxing: the update failed ({reason}) and could not be rolled back - the code directory "
+        _notify(f"Osiris: the update failed ({reason}) and could not be rolled back - the code directory "
                 f"still holds the new version. Open the topic {update_topic()} and say: update")
         return False
     old = back
@@ -2232,7 +2232,7 @@ def cmd_update(a) -> int:
     if a.notify or a.json:
         print("--notify and --json only apply to --check", file=sys.stderr)
         return 2
-    print(f"Harness Maxxing {__version__} - update")
+    print(f"Osiris {__version__} - update")
     if not (config.CODE / ".git").exists():
         line(FAIL, f"{config.CODE} is not a git clone - re-run install.sh")
         return 1
@@ -2337,7 +2337,7 @@ def _update_code(a) -> int:
         if not ok and cannot:                      # nothing the publishers can do: the fix is on this server
             line(FAIL, f"update stopped: the signature of {target[:8]} cannot be checked on this server"
                  f" - nothing changed, {__version__} keeps running", f"{cannot} | {detail} | {_CANNOT_FIX}")
-            _notify(f"Harness Maxxing update stopped: this server cannot check the signature of {target[:8]} "
+            _notify(f"Osiris update stopped: this server cannot check the signature of {target[:8]} "
                     f"({cannot}). Nothing changed.")
             return 1
         if not ok:
@@ -2347,7 +2347,7 @@ def _update_code(a) -> int:
                  f"{SIGNERS} (SSH keys; one of your own: git config gpg.ssh.allowedSignersFile) ; nothing to do on your "
                  "side, the update goes through once the publishers sign it ; to turn the check off: "
                  "update_verify_signature false in config.json")
-            _notify(f"Harness Maxxing update stopped: the new version {target[:8]} is not signed by a trusted "
+            _notify(f"Osiris update stopped: the new version {target[:8]} is not signed by a trusted "
                     "key (update_verify_signature). Nothing changed.")
             return 1
         line(OK, detail)
@@ -2471,7 +2471,7 @@ def _update_code(a) -> int:
                   "\n  # adapt each conflicting file so the customization still does what CUSTOMIZATIONS.md says"
                   "\n  git add <files> && GIT_EDITOR=true git rebase --continue      # repeat until done"
                   "\n  maxxing update --resume")
-            _notify(f"Harness Maxxing {info['target_version'] or 'update'}: your customizations need to be adapted "
+            _notify(f"Osiris {info['target_version'] or 'update'}: your customizations need to be adapted "
                     f"before updating (nothing changed). Open the topic {update_topic()} and say: update")
             return 3
         line(OK, f"{len(mine)} customization(s) carried over onto the new version")
@@ -2507,7 +2507,7 @@ def signature_mode(branch: str) -> str:
     return "auto" if v == "stable" and branch == "stable" else "off"
 
 
-_CANNOT_FIX = ("install openssh-client and git 2.34 or later, reinstall Harness Maxxing if release-signers is "
+_CANNOT_FIX = ("install openssh-client and git 2.34 or later, reinstall Osiris if release-signers is "
                "missing, or set update_verify_signature to false in config.json")
 
 
@@ -2585,7 +2585,7 @@ def _update_finish(a, old: str) -> int:
     if code != 0 or not _healthy(new_version):
         line(FAIL, "the new version does not start" if code == 0 else "restart failed", out.strip()[-300:])
         if _rollback(old, "health", restart=True, target=new, target_version=new_version):
-            _notify(f"Harness Maxxing {new_version} did not start and was rolled back - nothing lost. "
+            _notify(f"Osiris {new_version} did not start and was rolled back - nothing lost. "
                     f"Open the topic {update_topic()} and say: update")
         return 4
     line(OK, f"service {SERVICE} restarted ({new_version} answers)")
@@ -2661,7 +2661,7 @@ def cmd_update_with_harness(a) -> int:
     simple -> the usual update; otherwise the "Update with Harness" session is opened, unattended (it adapts the
     changes, then updates, or says in the notifications what blocks)."""
     from . import auto_update, smartupdate
-    print(f"Harness Maxxing {__version__} - update with Harness")
+    print(f"Osiris {__version__} - update with Harness")
     rep = smartupdate.preflight(a.branch)
     if not rep.get("ok"):
         line(FAIL, "cannot check", rep.get("error", ""))
@@ -2687,7 +2687,7 @@ def cmd_update_preflight(a) -> int:
     if a.json:
         print(json.dumps(rep, indent=2, default=str))
         return 0 if rep.get("ok") else 1
-    print(f"Harness Maxxing {__version__} - update preflight (nothing is changed)")
+    print(f"Osiris {__version__} - update preflight (nothing is changed)")
     if not rep.get("ok"):
         line(FAIL, "cannot check", rep.get("error", ""))
         return 1
@@ -2736,7 +2736,7 @@ def cmd_update_verify(a) -> int:
     if a.json:
         print(json.dumps(rep, indent=2, default=str))
         return 0 if rep["ok"] else 1
-    print(f"Harness Maxxing {__version__} - verification")
+    print(f"Osiris {__version__} - verification")
     for x in rep["extensions"]:
         if x.get("skipped"):
             line(INFO, f"extension {x['id']}: turned off")
@@ -3059,7 +3059,7 @@ def cmd_uninstall(a) -> int:
     if not _confirm(f"Remove {what}?", a.yes):
         print("Aborted.")
         return 1
-    print("Harness Maxxing - uninstall")
+    print("Osiris - uninstall")
     try:
         changed = (config.STATE / "install-manifest").read_text().splitlines()
     except OSError:
@@ -3091,9 +3091,12 @@ def cmd_uninstall(a) -> int:
             shutil.rmtree(d, ignore_errors=True)
     line(OK, "product skills removed")
     if BIN_LINK.is_symlink() or (
-            BIN_LINK.is_file() and any(k in BIN_LINK.read_text(errors="ignore") for k in ("claude-maxxing", "Harness Maxxing command"))):
+            BIN_LINK.is_file() and any(k in BIN_LINK.read_text(errors="ignore") for k in ("claude-maxxing", "Osiris command"))):
         BIN_LINK.unlink()
         line(OK, f"{BIN_LINK} removed")
+    alias = BIN_LINK.with_name("osiris")
+    if alias.is_symlink() and not BIN_LINK.exists():
+        alias.unlink()
     _uninstall_components(changed, a.purge)
     if a.purge:
         if _is_install_dir(config.CODE):
@@ -3106,14 +3109,14 @@ def cmd_uninstall(a) -> int:
                 with contextlib.suppress(OSError):
                     config.STATE.parent.rmdir()
         elif config.STATE.is_dir():
-            line(WARN, f"{config.STATE} does not look like a Harness Maxxing state directory (no config.json) - kept")
+            line(WARN, f"{config.STATE} does not look like an Osiris state directory (no config.json) - kept")
     if a.purge_workspace:
         ws = Path(cfg["workspace"])
         if _is_workspace_dir(ws):
             shutil.rmtree(ws.resolve(), ignore_errors=True)
             line(OK, f"workspace removed ({ws})")
         elif ws.exists() or ws.is_symlink():
-            line(WARN, f"{ws} does not look like a Harness Maxxing workspace (a link, a system directory, or no "
+            line(WARN, f"{ws} does not look like an Osiris workspace (a link, a system directory, or no "
                        "CLAUDE.md nor projects/) - kept")
     else:
         line(INFO, f"workspace kept: {cfg['workspace']}")
@@ -3152,7 +3155,7 @@ def _uninstall_components(changed: list[str], purge: bool) -> None:
             if link.is_file() and not link.is_symlink():
                 with contextlib.suppress(OSError):
                     text = link.read_text(errors="ignore")[:400]
-            if (link.is_symlink() and os.readlink(link).startswith(str(config.STATE))) or "Harness Maxxing wrapper" in text:
+            if (link.is_symlink() and os.readlink(link).startswith(str(config.STATE))) or "Osiris wrapper" in text:
                 link.unlink()
     if purge and deps.LINK_DIR.is_dir():               # any other link into the state folder (uv's python3.x) would dangle
         for link in deps.LINK_DIR.iterdir():
@@ -3176,7 +3179,7 @@ def _uninstall_components(changed: list[str], purge: bool) -> None:
     for name in ("frame-maxxing", "remotion", "chromium", "scrapling", "whisper", "node", "python", "claude", "uv"):
         try:
             if name in ("claude", "uv") and f"{name} installed" not in changed and name not in deps.read_record():
-                continue                               # it was here before Harness Maxxing: not ours to remove
+                continue                               # it was here before Osiris: not ours to remove
             if deps.remove(name, force=True):
                 removed.append(name)
         except Exception as e:  # noqa: BLE001 - uninstall goes on

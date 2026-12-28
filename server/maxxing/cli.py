@@ -114,7 +114,7 @@ def main(argv: list[str] | None = None) -> int:
                 raise
             return 141
         raise SystemExit(0)
-    p = argparse.ArgumentParser(prog="maxxing", description="Harness Maxxing " + __version__)
+    p = argparse.ArgumentParser(prog="osiris", description="Osiris " + __version__)
     p.add_argument("--version", action="version", version=__version__)
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("serve", help="run the web server")

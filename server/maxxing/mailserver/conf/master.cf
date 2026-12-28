@@ -1,4 +1,4 @@
-# Postfix services of the Harness Maxxing mail server (written by `maxxing mailserver install`).
+# Postfix services of the Osiris mail server (written by `maxxing mailserver install`).
 # 25 = mail from other servers (behind postscreen), 587 = mail apps, logged in, TLS only.
 # service type  private unpriv  chroot  wakeup  maxproc command + args
 smtp      inet  n       -       n       -       1       postscreen

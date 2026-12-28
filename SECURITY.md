@@ -1,6 +1,6 @@
 # Security policy
 
-Harness Maxxing runs Claude Code with wide permissions on your server, so security reports matter a lot to us.
+Osiris runs Claude Code with wide permissions on your server, so security reports matter a lot to us.
 Thank you for reporting responsibly.
 
 ## Report a vulnerability privately
@@ -13,7 +13,7 @@ Thank you for reporting responsibly.
 
 Please include:
 
-- the version (`maxxing status`) and how Harness Maxxing is installed (git, license key, local copy);
+- the version (`maxxing status`) and how Osiris is installed (git, license key, local copy);
 - what an attacker can do, and from where (internet, the local network, another user of the server, a session);
 - the steps to reproduce, or a proof of concept;
 - any idea of a fix.

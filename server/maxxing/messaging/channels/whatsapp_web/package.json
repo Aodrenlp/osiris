@@ -2,7 +2,7 @@
   "name": "maxxing-whatsapp-web-bridge",
   "private": true,
   "version": "1.0.0",
-  "description": "Harness Maxxing: WhatsApp linked-device bridge (JSON lines on stdin/stdout)",
+  "description": "Osiris: WhatsApp linked-device bridge (JSON lines on stdin/stdout)",
   "type": "module",
   "main": "bridge.mjs",
   "engines": { "node": ">=20" },

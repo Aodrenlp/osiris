@@ -17,7 +17,7 @@ from .store import MailServerError
 __all__ = ["MailServerError", "status", "install", "uninstall", "check", "publish_dns", "unpublish_dns", "add_domain",
            "remove_domain", "refresh", "create_mailbox", "set_password", "mailbox_password", "delete_mailbox", "connection"]
 
-CF_COMMENT = "Harness Maxxing mail server"
+CF_COMMENT = "Osiris mail server"
 KINDS = {"A": "a", "MX": "mx", "SRV": "srv"}
 
 

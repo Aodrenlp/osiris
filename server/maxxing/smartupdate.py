@@ -398,7 +398,7 @@ def after_update() -> dict | None:
 
 def notes_prompt(old: str, new: str, notes: list[dict]) -> str:
     files = "\n".join(f"- {n['file']}" for n in notes)
-    return (f"Harness Maxxing was just updated from {old} to {new} with the Update button. Apply the workspace "
+    return (f"Osiris was just updated from {old} to {new} with the Update button. Apply the workspace "
             f"upgrade notes below, following step 5 and 6 of this topic's CLAUDE.md (keep the user's own edits, "
             f"record the last applied version in memory.md), then tell me in two or three plain sentences what "
             f"changed for me.\n\n{files}" + _reply_in())
@@ -426,7 +426,7 @@ def assist_prompt(rep: dict, unattended: bool = False) -> str:
     """The prompt of the session that adapts this server's changes, then updates. `unattended`: nobody watches
     (the automatic update, `maxxing update --with-harness`): it goes to the end or says in the feed what blocks."""
     from . import customs
-    lines = [f"Update Harness Maxxing from {rep.get('current')} to {rep.get('latest')} - this server has changes "
+    lines = [f"Update Osiris from {rep.get('current')} to {rep.get('latest')} - this server has changes "
              "the update cannot carry over by itself. Here is what the preflight found "
              "(`maxxing update --preflight` shows it again):", ""]
     for c in rep.get("customs") or []:

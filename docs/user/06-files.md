@@ -1,5 +1,5 @@
 ---
-section: Using Harness Maxxing
+section: Using Osiris
 ---
 # Files
 
@@ -43,7 +43,7 @@ Almost every file opens in a preview. Thumbnails (images, videos, first page of 
 | Code, text | highlighted, with line numbers |
 | Anything else (old `.doc` / `.xls` / `.ppt`, 7z, rar...) | a card with **Download** |
 
-Office documents are read by Harness Maxxing itself, with nothing to install: you get the words and the numbers
+Office documents are read by Osiris itself, with nothing to install: you get the words and the numbers
 of the file (values as the file stores them, formulas already computed), not its layout, fonts or charts -
 **Download** gives the original. A very large document is cut, and says so.
 
@@ -67,7 +67,7 @@ starts no encoding. With **Auto**, a change of source while the video plays wait
 original cannot keep up. Your choice is remembered on this device. Copies are kept up to 4 GB in total (the least
 recently played go first, never one played in the last 30 minutes) and need `ffmpeg`.
 
-**HTML pages run isolated**: they get their own sandbox, separate from Harness Maxxing. Their scripts run,
+**HTML pages run isolated**: they get their own sandbox, separate from Osiris. Their scripts run,
 but they cannot use your session, read the API or your cookies. Links that open a new tab or window keep
 that sandbox (a site opened this way may ask you to open it directly to sign in). Relative images, styles, scripts,
 fonts, audio and video next to the page (and in its sub-folders) load normally; data and documents do not (`.json`,

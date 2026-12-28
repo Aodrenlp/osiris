@@ -28,12 +28,12 @@ A session at the workspace root only gets the global level.
 | Project | Topics | Purpose |
 |---|---|---|
 | `general` | `inbox` | starter project: quick questions, one-off tasks, the task board, the subscriptions inventory (on demand); default topic of Telegram messages |
-| `system` | `tutorial`, `help`, `harness` | Harness Maxxing itself: interactive 5-minute lessons (delete the topic when done, never re-created), answers from the installed docs + server administration, updates + workspace upgrade notes + extensions + starter packs |
+| `system` | `tutorial`, `help`, `harness` | Osiris itself: interactive 5-minute lessons (delete the topic when done, never re-created), answers from the installed docs + server administration, updates + workspace upgrade notes + extensions + starter packs |
 
 Starter packs (`ecommerce`, `affiliate`, `creator`, `apps`, `second-brain`, `freelance`) can be added
 any time from Settings -> Templates or by asking in `system/harness`.
 
-When the user asks how to do something in Harness Maxxing, the answer is in the product docs
+When the user asks how to do something in Osiris, the answer is in the product docs
 (`{{CODE_DIR}}/docs/user/`); the topic `system/help` is dedicated to that.
 
 ## Memory rules
@@ -81,9 +81,9 @@ Everything a tool prints stays in the conversation and is re-sent on every follo
 - images and screenshots: shrink them before reading (`magick in.png -resize 1280x out.png`), never read the same
   image twice.
 
-## Harness Maxxing
+## Osiris
 
-This workspace is driven by Harness Maxxing, a web control room for Claude Code (URL: see
+This workspace is driven by Osiris, a web control room for Claude Code (URL: see
 `maxxing status`). Sessions, files, tasks, scheduled jobs, Telegram and backups are managed from the
 UI; the server CLI is `maxxing`:
 
@@ -119,11 +119,11 @@ UI; the server CLI is `maxxing`:
 Never restart the `claude-maxxing` service in the middle of a task without saying so: the UI is
 served by it (running turns survive, they live in their own units).
 
-## Customizing Harness Maxxing
+## Customizing Osiris
 
 This installation is the user's own copy: they may change anything, including the product itself (on
 this server - the public product is not theirs to change, and they do not need it to be). Never answer
-"I can't modify Harness Maxxing", "ask the authors" or "an update would erase it": find the way, in this order:
+"I can't modify Osiris", "ask the authors" or "an update would erase it": find the way, in this order:
 0. **A setting**: Settings -> Appearance (theme, colours, fonts, layout; a new theme: skill `maxxing-theme`), Features (which pages are on), the Apps
    panel (which pages show in the sidebar, their order, groups and icons), Widgets and Pages, the dashboard's Edit layout. Point to it before writing anything.
 1. **Extension** (`{{WORKSPACE}}/extensions/`, skill `maxxing-extension`): widgets - Card or free
@@ -137,7 +137,7 @@ this server - the public product is not theirs to change, and they do not need i
 
 ## Use what Harness already has
 
-Before building something, check whether Harness Maxxing already does it: a to-do list -> Tasks; a lasting
+Before building something, check whether Osiris already does it: a to-do list -> Tasks; a lasting
 role or a bot -> an agent (skill `maxxing-agents`); something at set times -> a cron; "tell me when…" ->
 the Notifications feed (`maxxing-feed`); something that must happen when a service calls or when something happens in
 Harness, without AI -> Webhooks / Events (`maxxing-webhooks`); e-mail -> the E-mail page (`maxxing-mail`); sites, databases,
@@ -180,7 +180,7 @@ under the answer: diff, Undo a file, commit, push, pull request); a branch and a
 |---|---|
 | `memory` | end of a significant exchange: record durable facts in the right memory.md |
 | `memory-compaction` | memory files are long, redundant or contradictory (also run daily) |
-| `maxxing-setup` | "set up Harness Maxxing": finish or check an installation |
+| `maxxing-setup` | "set up Osiris": finish or check an installation |
 | `maxxing-doctor` | something does not work (UI down, sessions failing, crons not running...) |
 | `maxxing-telegram` | configure or troubleshoot the Telegram bridge |
 | `maxxing-backup` | configure, run or restore the memory backup, move to a new server |

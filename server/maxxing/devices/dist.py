@@ -418,7 +418,7 @@ def mac_app_zip_cached(code: str, server_url: str) -> bytes:
     return data
 
 
-# "LINK" in big letters, as the Harness Maxxing installer writes "MAXXING" (same blues, top to bottom); the app
+# "LINK" in big letters, as the Osiris installer writes "MAXXING" (same blues, top to bottom); the app
 # prints it too when it starts (link/console.go), except right after the install (HARNESS_LINK_NO_LOGO).
 LOGO = ('██╗     ██╗███╗   ██╗██╗  ██╗',
         '██║     ██║████╗  ██║██║ ██╔╝',
@@ -462,7 +462,7 @@ def install_error_script(kind: str, code: str) -> str:
     """What the pasted command runs when its code cannot be used (expired, already used, unknown): the reason in
     plain words instead of a bare HTTP error."""
     msg = ("This command expired or was already used" if code == "expired" else "This command is not valid") + \
-        ". Add the computer again in Harness Maxxing (Settings > Devices)."
+        ". Add the computer again in Osiris (Settings > Devices)."
     if kind == "ps1":
         return f"Write-Host ''; Write-Host '  ■ {msg}' -ForegroundColor Red; Write-Host ''\n"
     return "#!/bin/sh\n" + _SH_STYLE + f"fail '{msg}'\n"
@@ -494,7 +494,7 @@ def install_script(kind: str, code: str, server_url: str) -> str:
                 "  Remove-Item -Force \"$exe.tmp\" -ErrorAction SilentlyContinue\n"
                 "  $s = $_.Exception.Response.StatusCode.value__\n"
                 "  if ($s -eq 410 -or $s -eq 400) { Fail 'This command expired or was already used. Add the computer "
-                "again in Harness Maxxing (Settings > Devices).'; return }\n"
+                "again in Osiris (Settings > Devices).'; return }\n"
                 "  Fail ('Download failed: ' + $_.Exception.Message); return\n"
                 "}\n"
                 "# older versions started at login (Harness Link, then the first Harness PC): stop them, remove the "
@@ -543,10 +543,10 @@ def install_script(kind: str, code: str, server_url: str) -> str:
             'step "$osn · $cpu"\n'
             'dir="$HOME/.local/bin"; mkdir -p "$dir"; f="$dir/harness-link"\n'
             f'st=$(curl -sSL -w "%{{http_code}}" "{base}/$os-$arch?code={c}" -o "$f.tmp") || '
-            'fail "Cannot reach Harness Maxxing: check the connection and paste the command again."\n'
+            'fail "Cannot reach Osiris: check the connection and paste the command again."\n'
             'if [ "$st" != 200 ]; then rm -f "$f.tmp"\n'
             '  case "$st" in 400|410) fail "This command expired or was already used. Add the computer again in '
-            'Harness Maxxing (Settings > Devices)." ;; esac\n'
+            'Osiris (Settings > Devices)." ;; esac\n'
             '  fail "Download failed (HTTP $st)."\n'
             'fi\n'
             '# older versions started at login (Harness Link, then the first "Harness PC"): stop them, remove the entry\n'
@@ -609,7 +609,7 @@ TEXTS = {
            "apk_help": "Allow your browser to install apps when Android asks, then open the file.",
            "open": "2. Open in Harness Link", "manual": "Or type these in the app:", "server": "Server",
            "code": "Code", "secret": "This code is for you only: do not share it. It works once, for 15 minutes.",
-           "expired": "This link expired or was already used. Add the device again in Harness Maxxing.",
+           "expired": "This link expired or was already used. Add the device again in Osiris.",
            "no_apk": "The app is not available on this server yet."},
     "fr": {"title": "Connecter ce téléphone à Harness", "apk": "1. Télécharger l’application (APK)",
            "apk_help": "Autorisez votre navigateur à installer des applications quand Android le demande, puis "
@@ -617,49 +617,49 @@ TEXTS = {
            "open": "2. Ouvrir dans Harness Link", "manual": "Ou saisissez-les dans l’application :",
            "server": "Serveur", "code": "Code",
            "secret": "Ce code est pour vous seul : ne le partagez pas. Il sert une fois, pendant 15 minutes.",
-           "expired": "Ce lien a expiré ou a déjà servi. Ajoutez l’appareil de nouveau dans Harness Maxxing.",
+           "expired": "Ce lien a expiré ou a déjà servi. Ajoutez l’appareil de nouveau dans Osiris.",
            "no_apk": "L’application n’est pas encore disponible sur ce serveur."},
     "es": {"title": "Conectar este teléfono a Harness", "apk": "1. Descargar la aplicación (APK)",
            "apk_help": "Permite que tu navegador instale aplicaciones cuando Android lo pida y luego abre el archivo.",
            "open": "2. Abrir en Harness Link", "manual": "O escribe estos datos en la aplicación:",
            "server": "Servidor", "code": "Código",
            "secret": "Este código es solo para ti: no lo compartas. Sirve una vez, durante 15 minutos.",
-           "expired": "Este enlace ha caducado o ya se ha usado. Añade el dispositivo de nuevo en Harness Maxxing.",
+           "expired": "Este enlace ha caducado o ya se ha usado. Añade el dispositivo de nuevo en Osiris.",
            "no_apk": "La aplicación todavía no está disponible en este servidor."},
     "de": {"title": "Dieses Telefon mit Harness verbinden", "apk": "1. App herunterladen (APK)",
            "apk_help": "Erlaube deinem Browser, Apps zu installieren, wenn Android fragt, und öffne dann die Datei.",
            "open": "2. In Harness Link öffnen", "manual": "Oder gib das in der App ein:",
            "server": "Server", "code": "Code",
            "secret": "Dieser Code ist nur für dich: Gib ihn nicht weiter. Er gilt einmal, 15 Minuten lang.",
-           "expired": "Dieser Link ist abgelaufen oder wurde schon benutzt. Füge das Gerät in Harness Maxxing erneut hinzu.",
+           "expired": "Dieser Link ist abgelaufen oder wurde schon benutzt. Füge das Gerät in Osiris erneut hinzu.",
            "no_apk": "Die App ist auf diesem Server noch nicht verfügbar."},
     "it": {"title": "Collega questo telefono a Harness", "apk": "1. Scarica l'app (APK)",
            "apk_help": "Consenti al browser di installare app quando Android lo chiede, poi apri il file.",
            "open": "2. Apri in Harness Link", "manual": "Oppure inseriscili nell'app:",
            "server": "Server", "code": "Codice",
            "secret": "Questo codice è solo per te: non condividerlo. Vale una volta, per 15 minuti.",
-           "expired": "Questo link è scaduto o è già stato usato. Aggiungi di nuovo il dispositivo in Harness Maxxing.",
+           "expired": "Questo link è scaduto o è già stato usato. Aggiungi di nuovo il dispositivo in Osiris.",
            "no_apk": "L'app non è ancora disponibile su questo server."},
     "pt": {"title": "Conectar este celular ao Harness", "apk": "1. Baixar o app (APK)",
            "apk_help": "Permita que o seu navegador instale apps quando o Android pedir e depois abra o arquivo.",
            "open": "2. Abrir no Harness Link", "manual": "Ou digite estes dados no app:",
            "server": "Servidor", "code": "Código",
            "secret": "Este código é só para você: não compartilhe. Ele vale uma vez, por 15 minutos.",
-           "expired": "Este link expirou ou já foi usado. Adicione o dispositivo de novo no Harness Maxxing.",
+           "expired": "Este link expirou ou já foi usado. Adicione o dispositivo de novo no Osiris.",
            "no_apk": "O app ainda não está disponível neste servidor."},
     "zh": {"title": "将这部手机连接到 Harness", "apk": "1. 下载应用（APK）",
            "apk_help": "当 Android 询问时，允许浏览器安装应用，然后打开该文件。",
            "open": "2. 在 Harness Link 中打开", "manual": "或在应用中输入以下内容：",
            "server": "服务器", "code": "代码",
            "secret": "此代码仅供你本人使用：请勿分享。只能使用一次，15 分钟内有效。",
-           "expired": "此链接已过期或已被使用。请在 Harness Maxxing 中重新添加设备。",
+           "expired": "此链接已过期或已被使用。请在 Osiris 中重新添加设备。",
            "no_apk": "此服务器上暂时还没有该应用。"},
     "ja": {"title": "このスマートフォンを Harness に接続", "apk": "1. アプリをダウンロード（APK）",
            "apk_help": "Android に確認されたら、ブラウザによるアプリのインストールを許可し、ファイルを開いてください。",
            "open": "2. Harness Link で開く", "manual": "または、アプリに次の内容を入力してください：",
            "server": "サーバー", "code": "コード",
            "secret": "このコードはあなた専用です。共有しないでください。1 回だけ、15 分間使えます。",
-           "expired": "このリンクは期限切れか、すでに使用されています。Harness Maxxing でデバイスをもう一度追加してください。",
+           "expired": "このリンクは期限切れか、すでに使用されています。Osiris でデバイスをもう一度追加してください。",
            "no_apk": "このサーバーではまだアプリを利用できません。"},
 }
 

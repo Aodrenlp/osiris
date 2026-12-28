@@ -69,7 +69,7 @@ SIGNAL_CLI_SHA256 = {
 }
 TOOLS_DIR = ("tools", "signal-cli")
 DATA_DIR = ("messaging", "signal")
-DEVICE_NAME = "Harness Maxxing"
+DEVICE_NAME = "Osiris"
 CAPTCHA_URL = "https://signalcaptchas.org/registration/generate.html"
 DOWNLOAD_TIMEOUT = 1800.0
 BINARY_MAX = 1024 * 1024 * 1024    # the binary in the archive (~400 MB today)

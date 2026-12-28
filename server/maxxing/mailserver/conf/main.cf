@@ -1,4 +1,4 @@
-# Postfix of the Harness Maxxing mail server. Written by `maxxing mailserver install`: edits here are replaced by the
+# Postfix of the Osiris mail server. Written by `maxxing mailserver install`: edits here are replaced by the
 # next install or update. __HOST__ is the server's mail name; the maps under __ROOT__/etc come from Harness.
 compatibility_level = 3.6
 myhostname = __HOST__

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Harness Maxxing blue (web UI primary). -->
+    <!-- Osiris blue (web UI primary). -->
     <color name="brand">#FF1874ED</color>
     <color name="icon_background">#FF14121C</color>
     <!-- The terminal header stays dark in both themes, like the desktop app's window. -->

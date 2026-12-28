@@ -40,7 +40,7 @@ from .engines.contract import Policy
 log = logging.getLogger("maxxing.agent_guard")
 
 APPARMOR_FILE = Path("/etc/apparmor.d/bwrap-maxxing")
-APPARMOR_PROFILE = """# Harness Maxxing: lets bubblewrap (Claude Code sandbox of agents) create user namespaces on Ubuntu 24.04+
+APPARMOR_PROFILE = """# Osiris: lets bubblewrap (Claude Code sandbox of agents) create user namespaces on Ubuntu 24.04+
 abi <abi/4.0>,
 include <tunables/global>
 profile bwrap-maxxing /usr/bin/bwrap flags=(unconfined) {
@@ -132,7 +132,7 @@ def _probe() -> bool:
            "--die-with-parent", "--", "unshare", "--user", "--map-root-user", "true"]
     if os.environ.get("MAXXING_SPAWN") != "direct" and shutil.which("systemd-run"):
         from .sessions import spawn
-        cmd = ["systemd-run", "--wait", "--quiet", "--collect", "--description", "Harness Maxxing sandbox check",
+        cmd = ["systemd-run", "--wait", "--quiet", "--collect", "--description", "Osiris sandbox check",
                *spawn.hardening_properties(), "--", *cmd]
     try:
         return subprocess.run(cmd, capture_output=True, timeout=20).returncode == 0

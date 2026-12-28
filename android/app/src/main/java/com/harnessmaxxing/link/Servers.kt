@@ -3,7 +3,7 @@ package com.harnessmaxxing.link
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** One Harness Maxxing this phone is paired with. */
+/** One Osiris this phone is paired with. */
 data class SavedServer(val server: String, val deviceId: String, val token: String)
 
 /** The list of every pairing (one per server, the one in use first), kept as JSON in the preferences. */

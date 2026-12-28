@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Harness Maxxing v2 — dev MOCK backend (zero dependencies, Node 22, ESM).
+// Osiris v2 — dev MOCK backend (zero dependencies, Node 22, ESM).
 //
 //   node mock/server.mjs                       # port 8809, scenario "ready"
 //   MOCK_PORT=8899 MOCK_SCENARIO=setup node mock/server.mjs
@@ -118,7 +118,7 @@ const SECRET_SEED = [
 ]
 
 const SERVICES = [
-  ['claude-maxxing', 'Harness Maxxing'], ['caddy', 'Caddy web server'], ['tailscaled', 'Tailscale'], ['cron', 'Cron daemon'],
+  ['claude-maxxing', 'Osiris'], ['caddy', 'Caddy web server'], ['tailscaled', 'Tailscale'], ['cron', 'Cron daemon'],
 ]
 
 /* =================================================================== state */
@@ -571,7 +571,7 @@ function fsMkdirp(st, abs, mtime = now()) {
 
 function seedFiles(st, t) {
   st.fs.set(ROOT, { type: 'dir', mtime: t - 40 * DAY, mime: 'inode/directory', size: 4096 })
-  fsAdd(st, 'CLAUDE.md', '# Workspace\n\n@memory.md\n\nYou are working in the Harness Maxxing workspace. Projects live in `projects/<name>/`, topics in `projects/<name>/topics/<topic>/`.\n\n## Rules\n- Write durable facts in the closest `memory.md`.\n- Never print secrets.\n', t - 30 * DAY)
+  fsAdd(st, 'CLAUDE.md', '# Workspace\n\n@memory.md\n\nYou are working in the Osiris workspace. Projects live in `projects/<name>/`, topics in `projects/<name>/topics/<topic>/`.\n\n## Rules\n- Write durable facts in the closest `memory.md`.\n- Never print secrets.\n', t - 30 * DAY)
   fsAdd(st, 'memory.md', '# Global memory\n\n## Preferences\n- Answers in English, concise.\n- Timezone Europe/Paris.\n\n## Facts\n- Server: Ubuntu 24.04, 4 vCPU, 8 GB RAM.\n- Public URL: https://ui.example.com\n', t - 2 * DAY)
   fsAdd(st, 'tasks.json', JSON.stringify(st.tasks, null, 2), t - HOUR)
   for (const p of st.projects) {
@@ -942,7 +942,7 @@ const md = (s) => s.replace(/§/g, B)
 const DOCS = [
   { slug: 'getting-started', title: 'Getting started', section: 'Basics', order: 1, markdown: md(`# Getting started
 
-Harness Maxxing runs **Claude Code** on your server and gives you a web UI, a Telegram gateway and scheduled jobs around it.
+Osiris runs **Claude Code** on your server and gives you a web UI, a Telegram gateway and scheduled jobs around it.
 
 ## Concepts
 
@@ -2102,7 +2102,7 @@ const MSG_DEFS = { // fields and caps as the real adapters (server/maxxing/messa
     fields: [F('mode', 'Connection', { kind: 'select', options: ['cloud', 'web'], placeholder: 'cloud', help: 'cloud = official WhatsApp Cloud API of Meta (recommended). web = your own number as a linked device by QR code (unofficial).' }), F('phone_id', 'Phone number ID', { required: false, placeholder: '123456789012345' }),
       F('token', 'Access token', { secret: true, kind: 'password', required: false }), F('app_secret', 'App secret', { secret: true, kind: 'password', required: false }), F('verify_token', 'Webhook verify token', { secret: true, kind: 'password', required: false, help: 'Cloud API: leave empty, Harness makes one and shows it below.' })] },
   discord: { name: 'Discord', caps: { threads: true, buttons: true, edit: true, voice_out: false }, places: ['channels', 'forum', 'threads'], fields: [F('token', 'Bot token', { secret: true, kind: 'password', placeholder: 'MTEx…', help: 'Developer Portal -> Bot -> Reset Token' }),
-    F('places', 'Session places', { kind: 'select', options: ['channels', 'forum', 'threads'], required: false, help: 'Modes threads / mirror: channels = one private channel per session in a "Harness Maxxing" category of your server; forum = one post per session in a private forum; threads = one thread per session in a server channel.' }),
+    F('places', 'Session places', { kind: 'select', options: ['channels', 'forum', 'threads'], required: false, help: 'Modes threads / mirror: channels = one private channel per session in a "Osiris" category of your server; forum = one post per session in a private forum; threads = one thread per session in a server channel.' }),
     F('server', 'Server id', { required: false, placeholder: '123456789012345678', help: 'Only when the bot is in several servers: the one where the session channels go (Discord: right-click the server -> Copy Server ID, with Developer Mode on).' }),
     F('channel', 'Thread channel id', { required: false, placeholder: '123456789012345678', help: 'Places "threads" only: the server text channel the session threads open in.' })] },
   slack: { name: 'Slack', caps: { threads: true, buttons: true, edit: true, voice_out: false }, places: ['channels', 'threads'], fields: [F('bot_token', 'Bot token', { secret: true, kind: 'password', placeholder: 'xoxb-…' }), F('app_token', 'App-level token', { secret: true, kind: 'password', placeholder: 'xapp-…' }),
@@ -2114,7 +2114,7 @@ const MSG_DEFS = { // fields and caps as the real adapters (server/maxxing/messa
     F('places', 'Session places', { kind: 'select', options: ['posts', 'channels'], required: false, help: 'Modes threads / mirror. posts: a post per session in one team channel. channels: a channel per session in that team.' }),
     F('channel', 'Channel for the sessions', { required: false, placeholder: 'https://teams.microsoft.com/l/channel/…', help: "Optional: the channel's link (... next to the channel -> Get link to channel)." })], places: ['posts', 'channels'] },
   matrix: { name: 'Matrix', caps: { threads: true, buttons: false, edit: true, voice_out: true }, fields: [F('homeserver', 'Homeserver', { placeholder: 'https://matrix.org' }), F('user_id', 'Bot user id', { placeholder: '@harness-bot:matrix.org' }), F('token', 'Access token', { secret: true, kind: 'password', required: false, placeholder: 'syt_…' }), F('password', 'Password', { secret: true, kind: 'password', required: false }),
-    F('places', 'Places', { kind: 'select', options: ['rooms', 'threads'], required: false, help: 'Modes threads / mirror: "rooms" = one room per session in a private space "Harness Maxxing"; "threads" = one thread per session in your conversation with the bot.' })], places: ['rooms', 'threads'] },
+    F('places', 'Places', { kind: 'select', options: ['rooms', 'threads'], required: false, help: 'Modes threads / mirror: "rooms" = one room per session in a private space "Osiris"; "threads" = one thread per session in your conversation with the bot.' })], places: ['rooms', 'threads'] },
   line: { name: 'LINE', caps: { threads: false, buttons: true, edit: false, voice_out: false }, webhook: true, fields: [F('token', 'Channel access token', { secret: true, kind: 'password' }), F('channel_secret', 'Channel secret', { secret: true, kind: 'password' })] },
   wechat: { name: 'WeChat', caps: { threads: false, buttons: false, edit: false, voice_out: false }, fields: [F('verify_code', 'Number shown in WeChat', { required: false, placeholder: '123456', help: 'Only when WeChat shows a number after the scan: type it here and save again.' })] },
 }
@@ -2128,7 +2128,7 @@ function msgSetup(id) {
   const st = MSG[id]
   const hook = `https://harness.example.com/api/messaging/hook/${id}`
   if (id === 'discord') return { app_id: '1234567890', invite_url: 'https://discord.com/oauth2/authorize?client_id=1234567890&scope=bot', intent: 'Turn on "Message Content Intent" (Developer Portal -> your application -> Bot -> Privileged Gateway Intents): without it Discord refuses the connection.', steps: ['https://discord.com/developers/applications -> New Application', 'Bot -> Reset Token -> paste it here', 'Bot -> Privileged Gateway Intents -> Message Content Intent: on', 'Open the invite link to add the bot to your server (or DM the bot)'] }
-  if (id === 'slack') return { manifest: 'display_information:\n  name: Harness Maxxing\nsettings:\n  socket_mode_enabled: true\n', manifest_json: '{\n  "display_information": {"name": "Harness Maxxing"},\n  "settings": {"socket_mode_enabled": true}\n}', steps: ['Open api.slack.com/apps -> Create New App -> From a manifest, pick your workspace.', 'Paste the manifest below, then Create.', 'Install App -> Install to Workspace. Copy the Bot User OAuth Token (xoxb-…).'] }
+  if (id === 'slack') return { manifest: 'display_information:\n  name: Osiris\nsettings:\n  socket_mode_enabled: true\n', manifest_json: '{\n  "display_information": {"name": "Osiris"},\n  "settings": {"socket_mode_enabled": true}\n}', steps: ['Open api.slack.com/apps -> Create New App -> From a manifest, pick your workspace.', 'Paste the manifest below, then Create.', 'Install App -> Install to Workspace. Copy the Bot User OAuth Token (xoxb-…).'] }
   if (id === 'whatsapp') return st.options.mode === 'web' ? { mode: 'web', state: 'waiting_qr', qr: '2@mockQrPayloadForWhatsAppLinkedDevice,abc,def', me: '', warning: 'Unofficial connection: WhatsApp may ban the number. Use a number you can afford to lose, or the official Cloud API mode.', error: '', steps: ['On your phone: WhatsApp -> Settings -> Linked devices -> Link a device.', 'Scan this QR code.'] } : { mode: 'cloud', webhook_url: hook, verify_token: 'vt_8f2c1d', subscribe: ['messages'] }
   if (id === 'signal') return { mode: 'link', state: 'not_installed', error: '', number: '', version: '0.14.10', steps: ['On the phone of the account Harness should use: Signal -> Settings -> Linked devices -> Link new device.', 'Scan the QR code shown here.'], captcha_url: 'https://signalcaptchas.org/registration/generate.html', qr: '' }
   if (id === 'teams') return { webhook_url: hook, steps: ['Azure portal -> Create a resource -> Azure Bot.', 'Fill the form here and save.'], manifest_file: 'harness-maxxing-teams.zip',
@@ -2898,6 +2898,6 @@ const initial = SCENARIOS.includes(process.env.MOCK_SCENARIO) ? process.env.MOCK
 S = buildState(initial)
 startMaxxing()
 server.listen(PORT, HOST, () => {
-  console.log(`[mock] Harness Maxxing mock API on http://${HOST}:${PORT} — scenario "${initial}"${initial === 'setup' ? ` (setup token "${SETUP_TOKEN}")` : initial === 'login' ? ` (password "${DEFAULT_PASSWORD}")` : ''}`)
+  console.log(`[mock] Osiris mock API on http://${HOST}:${PORT} — scenario "${initial}"${initial === 'setup' ? ` (setup token "${SETUP_TOKEN}")` : initial === 'login' ? ` (password "${DEFAULT_PASSWORD}")` : ''}`)
   console.log(`[mock] SPA from ${DIST}${fs.existsSync(DIST) ? '' : ' (missing — 503 until built)'} · switch: POST /__mock/scenario {"name":"setup|login|onboarding|ready|maxxing"}`)
 })

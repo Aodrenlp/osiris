@@ -347,7 +347,7 @@ class LinkService : Service() {
         // Defence in depth: the server checks the access too. Before any access frame: allowed.
         val a = access
         if (f.t in ACTING && a != null && a.first == gen && !a.second) {
-            throw CmdError(Protocol.Err.DENIED, "This phone is \"view only\" in Harness Maxxing: it can be looked at, not used")
+            throw CmdError(Protocol.Err.DENIED, "This phone is \"view only\" in Osiris: it can be looked at, not used")
         }
         val extra: JSONObject? = when (f.t) {
             "shot" -> svc().shot(f.int("max_w"), f.int("quality"), f.obj("crop"), f.int("sw"), f.int("sh"))

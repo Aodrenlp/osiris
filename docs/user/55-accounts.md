@@ -1,5 +1,5 @@
 ---
-section: Using Harness Maxxing
+section: Using Osiris
 ---
 # Accounts
 
@@ -37,7 +37,7 @@ create, what it answers for now, and **Check again** asks once more.
 
 ### From a new server
 
-1. Rent a server and [install Harness Maxxing](installation) on it with the **domain** access (`ui.example.com`, HTTPS).
+1. Rent a server and [install Osiris](installation) on it with the **domain** access (`ui.example.com`, HTTPS).
 2. Turn on **Settings -> Features -> Accounts**.
 3. On the Accounts page, **Prepare with a session**: Incus is installed for you, in under a minute.
 4. In **Accounts -> Settings**, give the domain of the accounts, and at your DNS provider point `*.example.com` to the
@@ -100,7 +100,7 @@ The page of an account shows what it uses now and lets you:
   choose instead of their own sign-in. **A Claude subscription is personal**: giving yours to other people is your own
   responsibility and may go against the terms of your plan; an API key is made for an organization.
 - **Brand**: your product name and your logo, shown in the sidebar and on the sign-in page of your Harness and of
-  every account. "Harness Maxxing" stays written under the name, in small. Colors come from the
+  every account. "Osiris" stays written under the name, in small. Colors come from the
   [theme](themes) each account picks.
 - **Version**: accounts do not update themselves. **Update the accounts** gives each of them the version of your
   server, one after the other; a copy is taken before, and an account that does not start again is put back as it was.

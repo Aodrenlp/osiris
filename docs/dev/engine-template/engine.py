@@ -1,4 +1,4 @@
-"""Engine template: make a coding agent CLI run Harness Maxxing's turns (docs/dev/ENGINES.md, "Adding another engine").
+"""Engine template: make a coding agent CLI run Osiris's turns (docs/dev/ENGINES.md, "Adding another engine").
 
 Copy this file, rename `acme` and adapt the four marked places. It works as it is with the example CLI next to it
 (`fake_acme.py`), and the conformance suite runs it like the shipped engines (server/tests/test_engine_conformance.py).

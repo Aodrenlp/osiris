@@ -1,6 +1,6 @@
 # Topic harness
 
-Harness Maxxing itself: say "update" (or "is there a new version?"), "make a widget showing my
+Osiris itself: say "update" (or "is there a new version?"), "make a widget showing my
 site's visitors" or "add the freelance pack". Claude updates the product after your confirmation
 and adapts your workspace to the new version, builds your own dashboard widgets, pages and
 extensions, and installs starter packs.

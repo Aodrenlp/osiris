@@ -641,7 +641,7 @@ class Pool:
             if sites is not None:
                 extra += await self._keep_to(b, t, sites)
             if told:
-                extra.append("[Harness Maxxing] Since your last action, the person drove a tab of yours: " + told)
+                extra.append("[Osiris] Since your last action, the person drove a tab of yours: " + told)
             content = list(res.get("content") or [])
             if name == "list_pages":
                 content += self._tabs_note(b, t)
@@ -967,7 +967,7 @@ class Pool:
                 log.info("Harness Browser %s: page outside the domains not left: %s", b.pid, e)
                 await b.watcher.close_tab(tab["target"])
             await asyncio.to_thread(domains.blocked, t.owner, url, sites)
-            out.append(f"[Harness Maxxing] A tab of yours reached {replays.page(url)}, outside this agent's domains: "
+            out.append(f"[Osiris] A tab of yours reached {replays.page(url)}, outside this agent's domains: "
                        "it was emptied. " + DOMAINS_HINT.split("] ", 1)[1].format(sites=", ".join(sites) or "none yet"))
         return out
 
@@ -1111,7 +1111,7 @@ class Pool:
         if sleeping:
             notes.append("Asleep tabs (open one again with new_page and its address if you need it): " + "; ".join(
                 f"{x['title'] or x['url']} ({replays.page(x['url'])})" for x in sleeping[-10:]))
-        return [{"type": "text", "text": "[Harness Maxxing] " + " ".join(notes)}] if notes else []
+        return [{"type": "text", "text": "[Osiris] " + " ".join(notes)}] if notes else []
 
     def _untold(self, b: Browser, t: Turn) -> list[dict]:
         out: list[dict] = []
@@ -1441,10 +1441,10 @@ def pool() -> Pool:
     return _pool
 
 
-BLOCKED_HINT = ("[Harness Maxxing] ERR_BLOCKED_BY_ADMINISTRATOR = this page, or the page it redirected to, is never "
+BLOCKED_HINT = ("[Osiris] ERR_BLOCKED_BY_ADMINISTRATOR = this page, or the page it redirected to, is never "
                 "opened by this browser: a page of this server or of a local network, a file, or a page of the browser "
                 "itself. Do not try to get around it.")
-DOMAINS_HINT = ("[Harness Maxxing] This agent runs in its sandbox: its browser opens only its domains ({sites}). "
+DOMAINS_HINT = ("[Osiris] This agent runs in its sandbox: its browser opens only its domains ({sites}). "
                 "The owner got a notification to add the site for the next runs: go on another way, or end the run "
                 "and say what you needed it for.")
 

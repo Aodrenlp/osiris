@@ -1,4 +1,4 @@
-// Harness Maxxing - WhatsApp linked-device bridge (mode "web" of channels/whatsapp.py).
+// Osiris - WhatsApp linked-device bridge (mode "web" of channels/whatsapp.py).
 //
 // Runs Baileys (an unofficial WhatsApp Web client) and speaks JSON lines with the Python adapter:
 //   stdout events : {"type":"qr","qr"} {"type":"ready","me","lid","name"} {"type":"message",...}
@@ -43,7 +43,7 @@ const sock = makeWASocket({
   auth: state,
   logger,
   version,
-  browser: Browsers ? Browsers.appropriate('Harness Maxxing') : ['Harness Maxxing', 'Chrome', '1.0'],
+  browser: Browsers ? Browsers.appropriate('Osiris') : ['Osiris', 'Chrome', '1.0'],
   markOnlineOnConnect: false,          // the phone keeps getting its notifications
   syncFullHistory: false,
   emitOwnEvents: false,                // our own sends are not echoed back as new messages

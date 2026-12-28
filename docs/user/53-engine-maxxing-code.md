@@ -1,9 +1,9 @@
 ---
-section: Using Harness Maxxing
+section: Using Osiris
 ---
 # Engine: Maxxing Code
 
-The open source coding agent made by Harness Maxxing's maintainers (MIT licence), **beta**. Harness runs Maxxing Code
+The open source coding agent made by Osiris's maintainers (MIT licence), **beta**. Harness runs Maxxing Code
 as it is; what differs from Claude Code is listed in the box **What changes with Maxxing Code** (Settings -> Engine ->
 Maxxing Code). See [Engines](engines) for what is common to every engine.
 

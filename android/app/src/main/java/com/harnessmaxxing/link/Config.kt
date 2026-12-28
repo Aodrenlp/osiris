@@ -31,7 +31,7 @@ class Config(context: Context) {
     val allow: List<String> get() = listOfNotNull("screen".takeIf { screenOn }, "browser".takeIf { browserOn })
 
     /**
-     * Every Harness Maxxing this phone is paired with, the one in use first. A phone paired before the list
+     * Every Osiris this phone is paired with, the one in use first. A phone paired before the list
      * existed has only the server / token keys: it is the list's only entry.
      */
     val servers: List<SavedServer>

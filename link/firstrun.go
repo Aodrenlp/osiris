@@ -25,7 +25,7 @@ type pairingFile struct {
 
 // configState is what the plan needs to know about this Mac.
 type configState struct {
-	Servers    []string // the Harness Maxxing this Mac is paired with (servers.json and config.json)
+	Servers    []string // the Osiris this Mac is paired with (servers.json and config.json)
 	Original   string   // the bundle the person opened, when the app runs translocated ("" unknown: never deleted)
 	PairFailed string   // the pairing was tried and refused (pair error code, or why it failed): show it, stop
 }

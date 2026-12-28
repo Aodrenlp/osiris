@@ -1,7 +1,7 @@
 // Iris: a project, like a QISPI project. Its favicon and name at the top, three tabs:
 // - Conversation: the project's conversation with Iris (its latest session, or a new one), the others in a menu;
 // - Tâches: what Iris works on, what it proposes or needs you to validate, what is in progress, to do, done;
-// - Fichiers: the project's folder (its Iris folder and the same project in Harness Maxxing, as one), to browse.
+// - Fichiers: the project's folder (its Iris folder and the same project in Osiris, as one), to browse.
 import * as React from 'react'
 import { useParams, useSearchParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'

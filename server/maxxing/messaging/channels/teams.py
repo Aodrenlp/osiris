@@ -295,10 +295,10 @@ def manifest(app_id: str, site: str = "", channels: bool = False) -> dict:
         "manifestVersion": "1.17",
         "version": "1.0.0",
         "id": app_id,
-        "developer": {"name": "Harness Maxxing", "websiteUrl": site, "privacyUrl": site, "termsOfUseUrl": site},
-        "name": {"short": "Harness Maxxing", "full": "Harness Maxxing"},
-        "description": {"short": "Talk to your Harness Maxxing sessions from Teams",
-                        "full": "Start and continue Claude Code sessions of your Harness Maxxing server, get its "
+        "developer": {"name": "Osiris", "websiteUrl": site, "privacyUrl": site, "termsOfUseUrl": site},
+        "name": {"short": "Osiris", "full": "Osiris"},
+        "description": {"short": "Talk to your Osiris sessions from Teams",
+                        "full": "Start and continue Claude Code sessions of your Osiris server, get its "
                                 "answers, alerts and approvals in Microsoft Teams."},
         "icons": {"color": "color.png", "outline": "outline.png"},
         "accentColor": "#2563EB",

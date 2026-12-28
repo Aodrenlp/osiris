@@ -1,6 +1,6 @@
 ---
 name: maxxing-mail
-description: Read, sort, search, file and answer e-mail from the mailboxes of the Harness Maxxing E-mail page (`maxxing mail`), and give an agent a mailbox - its rights, its senders, whether its messages wait for the owner's OK, a start on each new mail. Use when the user talks about their inbox, mail to answer, sorting or archiving mail, drafts, invoices received by mail, "an agent that handles my e-mails", or why a mail did not start an agent.
+description: Read, sort, search, file and answer e-mail from the mailboxes of the Osiris E-mail page (`maxxing mail`), and give an agent a mailbox - its rights, its senders, whether its messages wait for the owner's OK, a start on each new mail. Use when the user talks about their inbox, mail to answer, sorting or archiving mail, drafts, invoices received by mail, "an agent that handles my e-mails", or why a mail did not start an agent.
 ---
 
 # E-mail

@@ -1,7 +1,7 @@
 ---
 section: Extending
 ---
-# Customizing Harness Maxxing
+# Customizing Osiris
 
 Your server, your product: you can change anything, and updates keep your changes. Just ask
 Claude ("put a snake game on my dashboard", "allow 20 sessions per topic") - it picks the right
@@ -26,7 +26,7 @@ Claude always tries the first two before touching the product code. See [Dashboa
 The interface can be customized too: ask Claude ("make the sidebar wider", "add a button that opens my shop").
 It edits the interface's sources (`web/src` in the code directory), builds your own copy of the interface on the
 server (`maxxing custom build`, about 30 seconds) and records the change like any customization. The interface that
-comes with Harness Maxxing (`web/dist`) is never modified: your build lives in the state directory
+comes with Osiris (`web/dist`) is never modified: your build lives in the state directory
 (`/var/lib/claude-maxxing/web-dist`) and stays shown while Claude edits the sources again, until a new build
 replaces it (a build that fails changes nothing). After an update or once you drop the change, the standard
 interface is shown until your interface is built again.

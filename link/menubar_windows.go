@@ -269,7 +269,7 @@ func winFirstRun() (int, bool) {
 	online := filepath.Join(dir, onlineName)
 	for i := 0; i < 40; i++ {
 		if _, err := os.Stat(online); err == nil {
-			cliOutput("Connected: Harness Maxxing can use this computer. Harness Link runs in the background " +
+			cliOutput("Connected: Osiris can use this computer. Harness Link runs in the background " +
 				"(icon next to the clock); you can close this window and delete the downloaded file.\r\n")
 			return 0, true
 		}

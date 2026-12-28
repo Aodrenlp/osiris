@@ -216,7 +216,7 @@ def server(method: str, params: dict) -> dict:
         text = (msg.get("message") if isinstance(msg, dict) else "") or f"HTTP {e.code}"
         raise RuntimeError(f"browser: {text}") from None
     except (OSError, ValueError) as e:
-        raise RuntimeError(f"the server of Harness Maxxing did not answer ({e})") from None
+        raise RuntimeError(f"the server of Osiris did not answer ({e})") from None
     if "error" in msg:
         raise RuntimeError(str((msg["error"] or {}).get("message") or msg["error"]))
     return msg.get("result") or {}

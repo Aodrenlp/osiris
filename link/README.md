@@ -21,7 +21,7 @@ last one is used. A removed device forgets only that server.
 ```
 harness-link                 pair (trailer) or run with the saved pairing, in the foreground (Ctrl+C stops)
 harness-link pair SERVER CODE   pair by hand, then run
-harness-link use SERVER | forget SERVER   pick / remove one of the saved Harness Maxxing (address, host or number)
+harness-link use SERVER | forget SERVER   pick / remove one of the saved Osiris (address, host or number)
 harness-link status | update | uninstall | version
 harness-link functions          what this computer allows (screen, browser, models, compute, terminal)
 harness-link allow F... / deny F...   turn functions on / off (remembered; also typed in the running window)
@@ -29,7 +29,7 @@ harness-link allow F... / deny F...   turn functions on / off (remembered; also 
 
 **Functions.** Screen and Browser exit are on by default; Models (the AI model servers of the computer), Compute (video
 renders in a folder of their own) and Terminal (commands, files, an interactive terminal, with the person's rights) are
-off until the person turns them on here. Harness Maxxing has its own switches: a function works when both say yes.
+off until the person turns them on here. Osiris has its own switches: a function works when both say yes.
 The live log shows every command, file and render.
 
 ## What works where
@@ -89,7 +89,7 @@ Servers download the apps from a GitHub release `link-v<version>` of this reposi
    raise them with the first change after a release. `./build.sh` here (it reads `VERSION`), and `android/build.sh`
    with the release signing key in the environment.
 2. Create the release `link-v<version>` with the 6 files of `dist/`, `harness-link.apk` and `SHA256SUMS`.
-3. Put the version and the sha256 of each file in `server/maxxing/link.json`, then release Harness Maxxing as usual.
-   A Harness Maxxing version is never published while `link.json` is behind `link/VERSION` (`publish.py` refuses it): its
+3. Put the version and the sha256 of each file in `server/maxxing/link.json`, then release Osiris as usual.
+   An Osiris version is never published while `link.json` is behind `link/VERSION` (`publish.py` refuses it): its
    servers would hand out the old app, which does not know what the server expects (09/12: a computer paired with a
-   second Harness Maxxing by the 0.2.0 app lost the first pairing).
+   second Osiris by the 0.2.0 app lost the first pairing).

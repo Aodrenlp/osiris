@@ -2,7 +2,7 @@
 Client-Server API (/sync long polling: no public URL needed).
 
 Setup: the homeserver (a bare domain is resolved through .well-known/matrix/client), the bot's user id and either an
-access token or the account password. With a password, check() logs in once (device "Harness Maxxing"), keeps the
+access token or the account password. With a password, check() logs in once (device "Osiris"), keeps the
 access token in the Keys vault and drops the password. /account/whoami confirms the account.
 
 Receiving: /sync with a filter (room messages, reactions, members, encryption), `next_batch` kept in
@@ -18,7 +18,7 @@ Receiving: /sync with a filter (room messages, reactions, members, encryption), 
   notice asking for a room with encryption off, and ignores the room.
 
 Session places (modes threads / mirror), option "places":
-- "rooms" (default, caps.rooms): one room per session in a private space "Harness Maxxing" (an m.space room made once,
+- "rooms" (default, caps.rooms): one room per session in a private space "Osiris" (an m.space room made once,
   its owners invited once). Each room: createRoom preset private_chat, name = the session label, topic = its project /
   topic and web link, NO encryption (a homeserver that forces it is detected: the room is dropped and a clear error
   says to pick "threads"), the owners invited AND join rule "restricted" to the space members (MSC3083, room v8+;
@@ -30,8 +30,8 @@ Session places (modes threads / mirror), option "places":
   An owner leaving the room (after joining it), the bot kicked or the room deleted -> place_gone (a new room while
   the session is open). The space deleted / the bot out of it -> a new space, the places move there.
   Grouped by project (Channel.groups): a session room sits in a sub-space of the project ("🛒 acme", an m.space made
-  on first use, child of "Harness Maxxing", owners invited), the report rooms in "Harness Maxxing" itself; the
-  rooms stay restricted to the members of "Harness Maxxing". A room of an older version, or of a renamed project,
+  on first use, child of "Osiris", owners invited), the report rooms in "Osiris" itself; the
+  rooms stay restricted to the members of "Osiris". A room of an older version, or of a renamed project,
   moves (m.space.child / m.space.parent changed, never made again); an empty sub-space no session uses is left
   like a closed room. State: space.groups {project: sub-space}, space.parents {room: its space when not the main}.
 - "threads" (caps.rooms off): one m.thread per session in the home room, hung from the intro message (place id = its
@@ -65,7 +65,7 @@ from ..base import Button, Caps, Channel, ChannelError, Field, FileIn, Incoming,
 log = logging.getLogger("maxxing.messaging")
 
 CID = "matrix"
-DEVICE_NAME = "Harness Maxxing"
+DEVICE_NAME = "Osiris"
 SYNC_TIMEOUT_MS = 30000
 DOWNLOAD_MAX = 200 * 1024 * 1024
 BACKOFF_MAX = 120.0
@@ -79,11 +79,11 @@ _sleep = asyncio.sleep                                # tests: no real waits
 TIMELINE_TYPES = ["m.room.message", "m.reaction", "m.room.member", "m.room.encryption", "m.room.encrypted",
                   "m.room.redaction"]
 STATE_TYPES = ["m.room.member", "m.room.encryption"]
-E2EE_NOTICE = ("Harness Maxxing cannot read end-to-end encrypted rooms, so this room is ignored. Create a new room "
+E2EE_NOTICE = ("Osiris cannot read end-to-end encrypted rooms, so this room is ignored. Create a new room "
                "with encryption turned off (Element: + -> New room -> untick \"Enable end-to-end encryption\"; it "
                "cannot be turned off later), invite me there and write to me in it.")
 PLACES = ("rooms", "threads")
-SPACE_NAME = "Harness Maxxing"
+SPACE_NAME = "Osiris"
 E2EE_FORCED_FOR = 6 * 3600         # a homeserver that forces encryption: not tried again before (or a new setup)
 E2EE_FORCED = ("Your Matrix homeserver turns end-to-end encryption on in every new private room, and the bot cannot "
                "read encrypted rooms: one room per session is not possible there. Choose \"threads\" in Settings -> "
@@ -277,7 +277,7 @@ class MatrixChannel(Channel):
                   help="Element (signed in as the bot): Settings -> Help & About -> Access token. Or leave it empty "
                        "and give the password."),
             Field("password", "Password", secret=True, kind="password", required=False,
-                  help="Used once to sign in (device \"Harness Maxxing\"); only the resulting token is kept."),
+                  help="Used once to sign in (device \"Osiris\"); only the resulting token is kept."),
             Field("places", "Places", kind="select", options=list(PLACES), required=False,
                   help="Modes threads / mirror: \"rooms\" = one room per session in a private space \"Harness "
                        "Maxxing\"; \"threads\" = one thread per session in your conversation with the bot."),
@@ -973,7 +973,7 @@ class MatrixChannel(Channel):
         return self._versions
 
     async def space(self, home: str) -> str:
-        """Mode threads: the home room. Mode rooms: the room id of the private space "Harness Maxxing", made once
+        """Mode threads: the home room. Mode rooms: the room id of the private space "Osiris", made once
         (owners invited once, a new owner invited when linked)."""
         if self.place_kind != "rooms":
             return home
@@ -985,7 +985,7 @@ class MatrixChannel(Channel):
             if not sp.get("room"):
                 try:
                     got = await self._call("POST", "/_matrix/client/v3/createRoom", body={
-                        "name": SPACE_NAME, "topic": "Your Harness Maxxing sessions, one room each",
+                        "name": SPACE_NAME, "topic": "Your Osiris sessions, one room each",
                         "preset": "private_chat", "visibility": "private", "invite": owners,
                         "creation_content": {"type": "m.space"},
                         # only the bot adds rooms to it (as Element does for spaces)
@@ -1054,7 +1054,7 @@ class MatrixChannel(Channel):
         via = await self._server()
         try:
             got = await self._call("POST", "/_matrix/client/v3/createRoom", body={
-                "name": group[:255], "topic": "Harness Maxxing sessions of this project",
+                "name": group[:255], "topic": "Osiris sessions of this project",
                 "preset": "private_chat", "visibility": "private", "invite": store.settings(CID)["owners"],
                 "creation_content": {"type": "m.space"},
                 "initial_state": [{"type": "m.space.parent", "state_key": chat,
@@ -1170,7 +1170,7 @@ class MatrixChannel(Channel):
         return True
 
     async def tidy_groups(self, chat: str, used: set[str]) -> None:
-        """Project sub-spaces no room and no open session uses: left like a closed room (out of "Harness Maxxing",
+        """Project sub-spaces no room and no open session uses: left like a closed room (out of "Osiris",
         the owners removed, the bot leaves and forgets)."""
         if not self.groups:
             return

@@ -1,5 +1,5 @@
 ---
-section: Using Harness Maxxing
+section: Using Osiris
 ---
 # Devices
 
@@ -46,7 +46,7 @@ what happens, line by line:
 
 ```
   14:02:11  ● Connected to ui.example.com as MacBook
-  14:02:11  ▲ Waiting for your OK: accept this computer in Harness Maxxing (Settings > Devices)
+  14:02:11  ▲ Waiting for your OK: accept this computer in Osiris (Settings > Devices)
   14:02:13  ● Accepted (Control): Claude can look, click, type and open apps
   14:02:14  ♦ Claude is using this computer
   14:02:15  › Screenshot  ×3
@@ -73,7 +73,7 @@ what happens, line by line:
 - **Next time**, open a terminal and type `harness-link`. No new code is needed: the device stays paired until you
   remove it. (After the first install, open a new terminal window for the command to be found.)
 - `harness-link status` shows the pairing and what this computer allows; `harness-link uninstall` removes it all.
-- **Several Harness Maxxing**: one computer or phone can be paired with several servers (yours, a test one, a
+- **Several Osiris**: one computer or phone can be paired with several servers (yours, a test one, a
   client's). Run the download of each one: the new server is added and the others stay. At each start Harness Link
   asks which one Claude should use (Enter = the last one used; on the phone, a list when the app opens, and **Switch
   Harness** at any time). `harness-link use N` picks one without the question, `harness-link forget N` removes one
@@ -84,7 +84,7 @@ what happens, line by line:
 When a newer Harness Link exists, the device's row in Settings -> Devices says so with an **Update** button.
 
 - **A computer that is on** (Harness Link 0.2 or later): Update shows a line in its Harness Link window. Type
-  `update` there: it downloads the new version from your Harness Maxxing, checks it, installs it and restarts in the
+  `update` there: it downloads the new version from your Osiris, checks it, installs it and restarts in the
   same window. Nothing changes on the computer until you type it. Without the button, `update` typed in the window, or
   `harness-link update` in another terminal, does the same.
 - **A phone, an older Harness Link or a device that is off**: Update opens **Add a device** on its system: run the
@@ -189,9 +189,9 @@ function that is off on the device, Settings -> Devices says what to type there.
 
 ### Modules (Mac): extra tools Harness Link keeps for you
 
-A **module** is a pack of tools a computer installs in Harness Link's own folder, from your Harness Maxxing: for
+A **module** is a pack of tools a computer installs in Harness Link's own folder, from your Osiris: for
 example a video renderer or a transcription engine for a Mac. Your server lists the modules it offers: those shipped
-with Harness Maxxing (the folder `link/modules/` of its code, one card per module) and your own cards in the
+with Osiris (the folder `link/modules/` of its code, one card per module) and your own cards in the
 workspace's `link-modules/` folder (a card there with the same name replaces the shipped one). A card names the files
 of the module; the server downloads them once from their https address, checks them, and keeps them for every Mac.
 To offer a module of your own, `maxxing devices modules add CARD.json [FILE...]` (`maxxing devices modules list`

@@ -42,8 +42,8 @@ blocks):
 | | **Backup** | repository, schedule, whitelist, history, restore – see [Backup](backup) |
 | | **Trash** | deleted sessions, topics and files, restore them or empty the trash |
 | **Server** | **System** | health, **disk space** (see [below](#disk-space)), **CPU priorities** (see [below](#cpu-priorities)), services (start/stop/restart), logs (see [below](#logs)), **metrics for a monitoring tool** (see [below](#metrics-for-a-monitoring-tool)), and the **address of the server**: public URL and files root (the folder the file viewer can show) |
-| | **Updates** | the installed version, **Check** and **Update** (with the smart update preflight), **Automatic update**, **What's new** (also shown once after each update; the main new features have a **Show me** button that takes you to them and highlights them), then every version of Harness Maxxing, newest first, with a search |
-| | **About** | the version and the useful links (docs, GitHub, license, community), **Support**: Harness Maxxing is free, **Donate** opens the donation page of the website in a new tab (nothing is sent from the app); **Hide the Donate buttons** removes them from What's new and the Feedback window, in every browser - see [License](license#donations) |
+| | **Updates** | the installed version, **Check** and **Update** (with the smart update preflight), **Automatic update**, **What's new** (also shown once after each update; the main new features have a **Show me** button that takes you to them and highlights them), then every version of Osiris, newest first, with a search |
+| | **About** | the version and the useful links (docs, GitHub, license, community), **Support**: Osiris is free, **Donate** opens the donation page of the website in a new tab (nothing is sent from the app); **Hide the Donate buttons** removes them from What's new and the Feedback window, in every browser - see [License](license#donations) |
 
 The docs are not in Settings: open them with the book icon at the bottom of the sidebar (on a phone: **Apps** → **?** at the bottom).
 The community catalogue (widgets, pages, Agents views, skills and themes shared by other users) is on the website,
@@ -152,7 +152,7 @@ set first. Nothing is stopped by an alert (a budget does that); each one is said
 
 ## Logs
 
-**Settings -> System -> Logs** shows the journal of a service of this server (Harness Maxxing by default). Three
+**Settings -> System -> Logs** shows the journal of a service of this server (Osiris by default). Three
 filters narrow it down:
 
 - **Search**: the lines that contain a text (no difference between capitals and small letters);
@@ -255,7 +255,7 @@ sidebar** also puts it in the list of pages, where you like. All of it is saved 
 
 ## Install the app
 
-Harness Maxxing installs like an app (its own window, an icon in the Dock, the taskbar or the home screen,
+Osiris installs like an app (its own window, an icon in the Dock, the taskbar or the home screen,
 full screen on a phone). Two places: **Install app** at the bottom of the Apps panel on a phone, and **Settings -> General -> App**.
 
 - **Chrome, Edge (computer or Android)**: one click when the browser offers it; otherwise the button shows the
@@ -327,7 +327,7 @@ Security**.
 
 Also:
 - **Share to Harness** (installed app, Android): in any app - Photos, Files, the browser, a note - tap **Share** and
-  pick **Harness Maxxing**. A new session of the topic you were in opens with the photo, the file, the link or the
+  pick **Osiris**. A new session of the topic you were in opens with the photo, the file, the link or the
   text already in the message box (10 files at most); nothing is sent before you send the message, and you can
   move the session to another topic first. An iPhone does not offer installed web apps in its share sheet: attach
   the file from the message box instead.
@@ -360,7 +360,7 @@ background agent in your message.
 
 Once a day the server asks Anthropic which Claude models exist (with the Claude account it is signed in with) and
 keeps the newest Opus, Sonnet, Haiku and Fable: the model lists (default model, topics, jobs, agents, Telegram
-`/model`) show them as soon as Anthropic releases them, without an update of Harness Maxxing. If your default model
+`/model`) show them as soon as Anthropic releases them, without an update of Osiris. If your default model
 is the newest of its family (say Sonnet 5.5) and a newer one comes out (Sonnet 6), the default follows it. A model
 you chose on a topic, a job or an agent is never changed. Short titles, the connection test and Team summaries
 always use the newest Haiku or Sonnet.
@@ -372,7 +372,7 @@ Code release (the one Anthropic marks stable: already used for some days, not th
 it installs that version itself - but only when nothing is running: no conversation turn, no message waiting in a
 queue, no scheduled job, and the last turn ended more than 10 minutes ago. Otherwise it waits and tries again a few
 minutes later, so an update never cuts a turn, and a turn that starts during the update waits for it (the
-conversation says so; at most 7 minutes). Only the installed server does it: a second Harness Maxxing started on
+conversation says so; at most 7 minutes). Only the installed server does it: a second Osiris started on
 the same machine for development or tests never updates the machine's Claude Code. It works for
 the official installer and for a global npm install (another kind of install is left alone). If the new version
 does not start, the previous one is put back.

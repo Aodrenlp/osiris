@@ -1,4 +1,4 @@
-// The project's « Fichiers » tab: its folder (the Osiris folder and the same project in Harness Maxxing, as one),
+// The project's « Fichiers » tab: its folder (the Osiris folder and the same project in Osiris, as one),
 // browsed as a list or as icons; import of files, folders and zips; where it lives and how to take a copy.
 import * as React from 'react'
 import { useSearchParams, useNavigate } from 'react-router'
@@ -312,7 +312,7 @@ export function ProjectFiles({ notes, project }: { notes: ProjectNotes; project:
                   {roots.map((root) => (
                     <div key={root} className="mt-2">
                       <p className="break-all">
-                        <span className="font-medium">{root.startsWith('/root/maxxing/') ? 'Côté Harness Maxxing' : 'Côté Osiris'}</span>
+                        <span className="font-medium">{root.startsWith('/root/maxxing/') ? 'Côté Osiris' : 'Côté Osiris'}</span>
                         <span className="text-muted-foreground"> · {at(root)}</span>
                       </p>
                       <div className="-ml-2 flex flex-wrap">

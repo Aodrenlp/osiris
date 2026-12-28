@@ -31,7 +31,7 @@ the same name is never replaced. See [Memory](memory#learning-by-itself-what-age
 |---|---|
 | `memory` | an exchange produced something durable: it records it in the right memory.md |
 | `memory-compaction` | memory files grew too long or contradictory (also run daily by a job) |
-| `maxxing-setup` | you say "set up Harness Maxxing", or want to finish/verify an installation |
+| `maxxing-setup` | you say "set up Osiris", or want to finish/verify an installation |
 | `maxxing-doctor` | something does not work: UI down, sessions failing, jobs not running |
 | `maxxing-telegram` | you configure or troubleshoot the Telegram bridge |
 | `maxxing-backup` | you configure, run or restore the backup, or move to a new server |
@@ -101,7 +101,7 @@ Tips:
   included in the backup; user-level skills in `~/.claude/skills/` are not.
 - **Share a skill** in the [community library](https://harness-maxxing.com/community): push its folder (the
   `SKILL.md` and its scripts, no secret) to a public GitHub repository and list it on the site, or create an API key
-  there and ask Claude: *"Publish my skill `<name>` to the Harness Maxxing community: follow
+  there and ask Claude: *"Publish my skill `<name>` to the Osiris community: follow
   https://harness-maxxing.com/community/publish.md"*. Every listing is reviewed before it appears.
 - **A skill from someone else** is instructions Claude will follow, sometimes with scripts: before installing it, read
   what it does with `maxxing community check <folder or zip>` (scripts, hooks, network, keys, downloads; a reading

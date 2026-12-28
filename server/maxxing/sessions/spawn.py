@@ -45,7 +45,7 @@ def base_env() -> dict[str, str]:
         path.insert(0, str(legacy))
     if managed.is_dir() and str(managed) not in path and not shutil.which("node", path=":".join(path)):
         path.insert(0, str(managed))
-    # commands of the tools Harness Maxxing installs for sessions (`fm`: deps.fm_wrapper), after the server's own
+    # commands of the tools Osiris installs for sessions (`fm`: deps.fm_wrapper), after the server's own
     commands = config.STATE / "tools" / "commands"
     if commands.is_dir() and str(commands) not in path:
         path.append(str(commands))
@@ -343,7 +343,7 @@ def _start_unit(sid: str) -> str:
         # (polled every UNIT_POLL_S), then start again; still there -> a suffixed name
         unit = base if attempt < 2 else f"{base}-{int(time.time()) % 100000}"
         cmd = ["systemd-run", "--collect", "--quiet", "--unit", unit,
-               "--description", f"Harness Maxxing turn {sid}",
+               "--description", f"Osiris turn {sid}",
                "--property", "KillMode=mixed", "--property", "TimeoutStopSec=15", *memory_properties(),
                *hardening_properties(), *cpu.turn_slice_args(),       # CPU priorities: turns after the UI
                "--working-directory", str(SERVER_DIR), *sets, "--", *_runner_cmd(sid)]

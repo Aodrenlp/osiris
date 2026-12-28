@@ -25,7 +25,7 @@ PORTS = (25, 587, 993)                       # mail from other servers, sending 
 SITE = "mail-server"                         # the Caddy site that holds the certificate of the mail name
 TIMER = "maxxing-mail-certs"
 CONF = Path(__file__).resolve().parent / "conf"
-UFW_COMMENT = "Harness Maxxing mail server"
+UFW_COMMENT = "Osiris mail server"
 
 
 def etc() -> Path:
@@ -197,7 +197,7 @@ def dovecot_version() -> tuple[int, int]:
     return _cached("dovecot_version", _bin_key("dovecot"), ask)
 
 
-OURS = "Harness Maxxing mail server"                  # in the first line of every file we write
+OURS = "Osiris mail server"                  # in the first line of every file we write
 
 
 def _backup(path: Path) -> None:
@@ -376,10 +376,10 @@ def install_timer() -> None:
     from ..crons import maxxing_bin
     unit = Path("/etc/systemd/system")
     (unit / f"{TIMER}.service").write_text(
-        "[Unit]\nDescription=Harness Maxxing mail server: certificate and configuration up to date\n\n[Service]\n"
+        "[Unit]\nDescription=Osiris mail server: certificate and configuration up to date\n\n[Service]\n"
         f"Type=oneshot\nExecStart={maxxing_bin()} mailserver refresh\n")
     (unit / f"{TIMER}.timer").write_text(
-        "[Unit]\nDescription=Harness Maxxing mail server: daily refresh\n\n[Timer]\nOnCalendar=daily\n"
+        "[Unit]\nDescription=Osiris mail server: daily refresh\n\n[Timer]\nOnCalendar=daily\n"
         "RandomizedDelaySec=6h\nPersistent=true\n\n[Install]\nWantedBy=timers.target\n")
     _sh("systemctl", "daemon-reload")
     _sh("systemctl", "enable", "--now", f"{TIMER}.timer")

@@ -1,6 +1,6 @@
 # Harness Link for Android
 
-A small Android app that lets the Claude sessions of a Harness Maxxing server see and use the phone:
+A small Android app that lets the Claude sessions of an Osiris server see and use the phone:
 screenshots, taps, swipes, typing into a text field, system keys, the accessibility tree, the list of apps and
 opening one. It is the Android side of the device protocol described in [`../link/PROTOCOL.md`](../link/PROTOCOL.md)
 (the desktop app lives in `../link/`).

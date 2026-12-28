@@ -1,4 +1,4 @@
-"""Harness Maxxing updates itself while nobody uses it. See docs/dev/INTERNALS.md#maxxingauto_update.
+"""Osiris updates itself while nobody uses it. See docs/dev/INTERNALS.md#maxxingauto_update.
 
 Off by default (config `auto_update`, Settings -> Updates). Every POLL_S, when it is on, the update is started only if
 ALL of these hold:
