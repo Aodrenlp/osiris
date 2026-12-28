@@ -1,5 +1,5 @@
 // Feature page "Accounts" (/accounts, Settings -> Features -> accounts_feature): the Hub. Several people on this server,
-// each with a Harness of their own in a container. The list on the left: the accounts, then what the organization
+// each with an Osiris of their own in a container. The list on the left: the accounts, then what the organization
 // decides (rules per feature, keys and connection given to accounts, brand) and the journal of what the administrator
 // did. An account opens as a page (?a=<id>), a new one too (?new=1): no dialog. The tab is in the URL (?tab=rules).
 import * as React from 'react'

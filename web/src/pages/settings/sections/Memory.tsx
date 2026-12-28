@@ -124,7 +124,7 @@ export function MemorySection() {
 
 const DONE: Record<MemoryReviewAction, string[]> = { accept: ['added', 'replaced', 'removed', 'skill written', 'skill moved to the Trash'], refuse: ['rejected'], undo: ['taken back', 'skill removed'] }
 
-/** What Harness wrote into the memory by itself, or proposes: where each line comes from, and the way back. */
+/** What Osiris wrote into the memory by itself, or proposes: where each line comes from, and the way back. */
 function ReviewCard() {
   const t = useT()
   const lang = useLang()

@@ -1,5 +1,5 @@
 // The PR view inside the file viewer (Viewer.tsx shows it for `mx-pr:` paths): a GitHub pull request read and acted on
-// in Harness, laid out like the Changes view (same header, same file rows, same diff). Tabs Conversation / Files /
+// in Osiris, laid out like the Changes view (same header, same file rows, same diff). Tabs Conversation / Files /
 // Checks; at the bottom Comment · Approve · Request changes · Merge; "Work on this PR" and "Ask Claude to review"
 // start a session on a separate copy of its branch (Code mode). Plan: plans/code-worktree-pr.md (lot 5).
 import * as React from 'react'

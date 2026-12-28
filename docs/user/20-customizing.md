@@ -57,19 +57,19 @@ exported as a patch in `<workspace>/customizations/`. Both are part of the memor
 
 **Before**: Settings -> Updates shows what the next update does to *your* server - tested on a throw-away
 copy, nothing changed yet (`maxxing update --preflight` on the server). Each customization **carries
-over**, carries over on code that changed (checked after), is **now included** in the product (Harness
+over**, carries over on code that changed (checked after), is **now included** in the product (Osiris
 offers to drop it), or **must be adapted**. Whether your customized interface still builds, unsaved edits, edits of
 the shipped interface build (`web/dist`) and extensions the new version no longer supports are listed too.
 
 - Everything compatible: **Update** does it all. After the restart, your extensions and customizations
-  are checked automatically, and Harness applies the version's workspace novelties in a session of
+  are checked automatically, and Osiris applies the version's workspace novelties in a session of
   `system/harness`.
-- Something to adapt: **Update with Harness** opens a session that adapts each change to the new code
+- Something to adapt: **Update with Osiris** opens a session that adapts each change to the new code
   from what it is *for* (recorded with it), tests, then updates. The current version keeps running until
   everything works.
 
 **After**: "Checked after the update: your extensions and changes work" - or what stopped working, with
-**Fix with Harness**. Check any time with `maxxing update --verify` (or "Check now").
+**Fix with Osiris**. Check any time with `maxxing update --verify` (or "Check now").
 
 Give each customization a check - a command that succeeds while it works - and it is tested after every
 update: `maxxing custom save "..." --why "..." --check "<command>"`, or later `maxxing custom check <id>
@@ -84,10 +84,10 @@ config:
 flowchart TB
   V["New version"] --> T["Tested on a<br/>throw-away copy"]
   T -- "everything compatible" --> U["Update"]
-  T -- "something to adapt" --> H["Update with Harness:<br/>adapts, tests"]
+  T -- "something to adapt" --> H["Update with Osiris:<br/>adapts, tests"]
   H --> U
   U --> C["Checked after the update"]
-  C -- "something stopped" --> F["Fix with Harness"]
+  C -- "something stopped" --> F["Fix with Osiris"]
 ```
 
 ## Careful updates
@@ -96,11 +96,11 @@ flowchart TB
 
 1. Unsaved edits of the code are saved as a customization first - nothing is ever lost. Edits of the
    shipped interface build (`web/dist`) cannot be customizations: they are set aside (`git stash`) instead of
-   blocking the update, and Harness redoes them in the interface's sources.
+   blocking the update, and Osiris redoes them in the interface's sources.
 2. Your customizations are replayed on top of the new version.
 3. **No conflict**: the update finishes ("N customizations carried over").
 4. **Conflict** (the new version changed the same lines): **nothing changes**, the current version
-   keeps running, and Settings -> Updates shows "Update waits for Harness". In the topic
+   keeps running, and Settings -> Updates shows "Update waits for Osiris". In the topic
    `system/harness` (`system/update` on older servers), Claude reads `CUSTOMIZATIONS.md`, adapts each customization to the new code,
    and finishes the update (`maxxing update --resume`). If a customization is no longer needed
    (the product now does it), Claude tells you and drops it.
@@ -121,15 +121,15 @@ keeps the version to roll back to and the upgrade notes of the release.
 
 Off by default. Settings -> Updates -> **Update by itself when nobody is here**: when a new version is out, nobody
 is on the interface and nothing runs (no turn, no queued message, no scheduled job, nothing for 10 minutes), and
-the update is "simple" (no customization to adapt, no unsaved change), Harness runs `maxxing update` by itself
+the update is "simple" (no customization to adapt, no unsaved change), Osiris runs `maxxing update` by itself
 and restarts for a few seconds. When the new version needs your customizations adapted (a conflict, an unsaved
-change, an extension it no longer supports), Harness opens the **Update with Harness** session by itself: Claude
+change, an extension it no longer supports), Osiris opens the **Update with Osiris** session by itself: Claude
 adapts them, then updates, or says in the notifications what waits for you. It does this once per new version and
 at most every 3 days. To be told instead, set `"auto_update_adapt": false` in config.json. On a server that is
 already behind because of its customizations, `maxxing update --with-harness` does the same in one command. When the new version comes
 with upgrade notes (changes to make in your workspace), it updates all the same, then a notification tells you to
 open the update topic and say "update". A tab of the interface left open, even in the background, counts as
-someone being there. Under the switch, a line says when Harness last looked and what it found. It never touches a server whose code is on a branch under test (detached HEAD) or an update that
+someone being there. Under the switch, a line says when Osiris last looked and what it found. It never touches a server whose code is on a branch under test (detached HEAD) or an update that
 already waits for you (conflict, rolled-back version), and tries a given version at most once a day.
 
 ## New server

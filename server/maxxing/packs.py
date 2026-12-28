@@ -57,20 +57,20 @@ BASICS_TEXT = {
     "title": {"en": "Default projects", "fr": "Projets de base", "es": "Proyectos por defecto",
               "de": "Standardprojekte", "it": "Progetti predefiniti",
               "pt": "Projetos padrão", "zh": "默认项目", "ja": "既定のプロジェクト"},
-    "description": {"en": "general/inbox and system (tutorial, help, Harness): puts back the ones you deleted, "
+    "description": {"en": "general/inbox and system (tutorial, help, Osiris): puts back the ones you deleted, "
                           "never overwrites.",
-                    "fr": "general/inbox et system (tutoriel, aide, Harness) : remet ceux que vous avez supprimés, "
+                    "fr": "general/inbox et system (tutoriel, aide, Osiris) : remet ceux que vous avez supprimés, "
                           "sans rien écraser.",
-                    "es": "general/inbox y system (tutorial, ayuda, Harness): restaura los que has eliminado, "
+                    "es": "general/inbox y system (tutorial, ayuda, Osiris): restaura los que has eliminado, "
                           "sin sobrescribir nada.",
-                    "de": "general/inbox und system (Tutorial, Hilfe, Harness): stellt die gelöschten wieder her, "
+                    "de": "general/inbox und system (Tutorial, Hilfe, Osiris): stellt die gelöschten wieder her, "
                           "überschreibt nie etwas.",
-                    "it": "general/inbox e system (tutorial, aiuto, Harness): rimette quelli che hai eliminato, "
+                    "it": "general/inbox e system (tutorial, aiuto, Osiris): rimette quelli che hai eliminato, "
                           "senza mai sovrascrivere nulla.",
-                    "pt": "general/inbox e system (tutorial, ajuda, Harness): restaura os que você excluiu, "
+                    "pt": "general/inbox e system (tutorial, ajuda, Osiris): restaura os que você excluiu, "
                           "sem nunca sobrescrever nada.",
-                    "zh": "general/inbox 和 system（教程、帮助、Harness）：恢复你删除的项目，绝不覆盖任何内容。",
-                    "ja": "general/inbox と system（チュートリアル、ヘルプ、Harness）：削除したものを元に戻します。"
+                    "zh": "general/inbox 和 system（教程、帮助、Osiris）：恢复你删除的项目，绝不覆盖任何内容。",
+                    "ja": "general/inbox と system（チュートリアル、ヘルプ、Osiris）：削除したものを元に戻します。"
                           "上書きはしません。"},
 }
 

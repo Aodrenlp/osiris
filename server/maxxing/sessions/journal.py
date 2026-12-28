@@ -1,7 +1,7 @@
-"""Read a session's journal as Harness events, whatever wrote it.  STDLIB ONLY.
+"""Read a session's journal as Osiris events, whatever wrote it.  STDLIB ONLY.
 
 A journal line is one of:
-  - a line of Harness itself (`mx_user`, `mx_note`, `mx_done`, `mx_changes`...): given as it is;
+  - a line of Osiris itself (`mx_user`, `mx_note`, `mx_done`, `mx_changes`...): given as it is;
   - an event of the engine in the contract's vocabulary (`"v": 2`, engines/contract.py): given as it is;
   - a raw line of Claude Code (journals older than the contract): translated by its driver, so the caller sees the
     same events - `usage` included, one per call to the model.
@@ -50,7 +50,7 @@ def events(lines: Iterable[str], types: Iterable[str] | None = None, sub: bool =
                 yield ev
             continue                                     # a line of ours whose `type` is not text: skipped, not raised
         if C.newer(ev):
-            continue                                     # a later Harness wrote it: not ours to guess
+            continue                                     # a later Osiris wrote it: not ours to guess
         if legacy is None:
             from maxxing import engines
             legacy = engines.legacy()

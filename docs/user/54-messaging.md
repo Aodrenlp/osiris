@@ -3,7 +3,7 @@ section: Connectivity
 ---
 # Messaging apps
 
-Talk to Harness from Discord, Slack, Signal, Matrix, Microsoft Teams, WhatsApp, LINE or WeChat, as from
+Talk to Osiris from Discord, Slack, Signal, Matrix, Microsoft Teams, WhatsApp, LINE or WeChat, as from
 [Telegram](telegram). Each app is set up in **Settings -> Messaging** with a few fields, then linked: you send the
 code shown there to the bot in a private conversation, and from then on only you (the linked owners) get answers.
 Everything is off until you set it up; `maxxing messaging status|link|test|restart|on|off` does the same from a
@@ -35,7 +35,7 @@ It works like the [Telegram threads](telegram#threads-one-per-open-session):
 | Delete the place by hand in the app while the session is open | the session gets a new place (at once when the app tells the bot, else the next time something is sent to it) |
 | Write in the home conversation (your private chat with the bot) | the message goes to its session as in Simple mode, is copied into that session's place, and the answer comes there ("↪ … continues in …") |
 | Write in a session's place | it goes to that session: no mention of the bot needed there |
-| Go back to **Simple**, or choose another kind of place | the places opened by Harness are closed (and opened again in the new kind) |
+| Go back to **Simple**, or choose another kind of place | the places opened by Osiris are closed (and opened again in the new kind) |
 
 Which sessions get a place: the ones you talk to (not those started by scheduled jobs: their reports go to *Crons*),
 not archived, active in the last **30 days** or running, the most recent first, up to a limit per app (below). A
@@ -131,22 +131,22 @@ the app to the workspace (the error "reinstall the app with the new manifest" sa
 
 ## Signal
 
-Harness runs signal-cli on the server (downloaded and checked on first use; not available on arm64 servers). Two
+Osiris runs signal-cli on the server (downloaded and checked on first use; not available on arm64 servers). Two
 ways to connect (**Connection**):
 
-- `link` (recommended): Harness becomes a linked device of a Signal account, by QR code (Signal -> Settings ->
-  Linked devices -> Link new device). Best with a **second number** for Harness: you write to that number from your
-  own Signal and link with the code shown in Settings. Your own account works too: then you talk to Harness in
-  **Note to Self**, and Harness ignores your other chats.
-- `register`: a spare number registered by Harness itself (a captcha when Signal asks for one, then the SMS code).
+- `link` (recommended): Osiris becomes a linked device of a Signal account, by QR code (Signal -> Settings ->
+  Linked devices -> Link new device). Best with a **second number** for Osiris: you write to that number from your
+  own Signal and link with the code shown in Settings. Your own account works too: then you talk to Osiris in
+  **Note to Self**, and Osiris ignores your other chats.
+- `register`: a spare number registered by Osiris itself (a captcha when Signal asks for one, then the SMS code).
 
 **Session places** (`groups` by default): Signal has no threads, so each open session gets a **Signal group** of its
 own (name = the session title cut to 32 characters, description = where it lives and its web link), at most 30 since
 each one shows in your chat list. `none` keeps one conversation (Simple or Mirror only). Leaving or deleting a
 session's group gives the session a new one while it is open.
 
-With your own account (link + Note to Self), the groups have you as their only member and Harness writes in them as
-you: your phone does not ring for its answers. To be notified, use a second number for Harness.
+With your own account (link + Note to Self), the groups have you as their only member and Osiris writes in them as
+you: your phone does not ring for its answers. To be notified, use a second number for Osiris.
 
 ## Matrix
 
@@ -154,7 +154,7 @@ Setup: a separate Matrix account for the bot (matrix.org or your own server). Gi
 id** (`@name:server`) and its password (used once; only the resulting token is kept) or an access token. From your
 own account, start a direct message with the bot, **end-to-end encryption off**, and send it the link code.
 
-Harness cannot read end-to-end encrypted rooms: in one, the bot posts one notice and ignores the room.
+Osiris cannot read end-to-end encrypted rooms: in one, the bot posts one notice and ignores the room.
 
 - **Places** `rooms` (default): the bot creates a private space **Osiris** and invites you once: **accept
   the invitation of the space**. Each project gets a space inside it (you are invited too), each session a room of
@@ -178,7 +178,7 @@ Personal chats have no threads, so the session places live in a team:
 2. **Mention the bot once** in the channel where the sessions should go, or paste that channel's link in **Channel
    for the sessions** (… next to the channel -> Get link to channel).
 
-- **Session places** `posts` (default): one post per session in that channel. Replies in a post reach Harness
+- **Session places** `posts` (default): one post per session in that channel. Replies in a post reach Osiris
   without mentioning the bot thanks to a permission of the app package (`ChannelMessage.Read.Group`): a package
   downloaded before this version lacks it, so download it again and update the app in Teams (Apps -> Manage your
   apps).
@@ -193,18 +193,18 @@ Sending files is not available on Teams yet.
 
 Two ways to connect (**Connection**):
 
-- `cloud` (recommended): the official WhatsApp Cloud API of Meta (a business number of a Meta app), with Harness's
+- `cloud` (recommended): the official WhatsApp Cloud API of Meta (a business number of a Meta app), with Osiris's
   webhook address (needs a public HTTPS address). Meta lets a business write first only within 24 hours of your last
-  message: Harness answers, but cannot start a conversation after that.
+  message: Osiris answers, but cannot start a conversation after that.
 - `web`: your own number as a linked device (WhatsApp -> Settings -> Linked devices -> Link a device, scan the QR
-  code). Unofficial: WhatsApp may ban numbers that use it. You talk to Harness in **Message yourself**; every other
-  chat is ignored and Harness never writes to your contacts.
+  code). Unofficial: WhatsApp may ban numbers that use it. You talk to Osiris in **Message yourself**; every other
+  chat is ignored and Osiris never writes to your contacts.
 
 One conversation only: Simple or Mirror (see [above](#what-a-session-becomes-in-each-app)).
 
 ## LINE
 
-A Messaging API channel of a LINE Official Account, with Harness's webhook address (needs a public HTTPS address).
+A Messaging API channel of a LINE Official Account, with Osiris's webhook address (needs a public HTTPS address).
 The first answer to a message is free; anything else (the next parts of a long answer, a late answer, alerts and
 reports) counts against the monthly message quota of the Official Account's plan, and LINE refuses once it is used
 up. Buttons are quick replies under the last message. Files and audio answers are not sent.

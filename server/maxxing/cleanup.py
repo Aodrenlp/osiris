@@ -11,10 +11,10 @@ measured first (`scan`), then the user picks which ones go (`run`):
 - apt: the packages the system's package manager downloaded (`apt-get clean`, `dnf clean packages`, `pacman -Scc`);
 - previews: the lighter video copies of the player and the file thumbnails, made again when shown (off by default:
   remaking them costs CPU; a copy played in the last COPY_KEEP_S stays, it may be playing);
-- trash: the Harness trash (off by default: what is in it can still be restored);
+- trash: the Osiris trash (off by default: what is in it can still be restored);
 - attachments: the rules of Settings -> Attachments run once, whatever that setting (attachments.run_pass(manual)):
   transcribed voice recordings, old videos, archives and big files, and the originals of old pictures (re-encoded
-  lighter at the same path) go to the Harness trash (off by default; items = the biggest attachment folders).
+  lighter at the same path) go to the Osiris trash (off by default; items = the biggest attachment folders).
 
 Anything else (projects, renders, models, other tools' caches) is for Claude to look into with the user: the
 "Clean up with Claude" button of the same card opens a session for that.

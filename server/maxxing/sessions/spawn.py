@@ -77,7 +77,7 @@ def vault_env(keys: list[str] | None = None, path: str | None = "") -> dict[str,
 
 
 def engine_mode(mode: str) -> str:
-    """A permission mode of Harness as a TurnSpec's: `sandbox` = acceptEdits inside the topic's walls
+    """A permission mode of Osiris as a TurnSpec's: `sandbox` = acceptEdits inside the topic's walls
     (agent_guard.topic_policy) + the approval tool for what leaves them; `ask` = default + the approval tool: what
     is not pre-allowed waits for the user's Allow / Deny instead of being refused."""
     return {"sandbox": "acceptEdits", "ask": "default"}.get(mode, mode if mode in (
@@ -86,8 +86,8 @@ def engine_mode(mode: str) -> str:
 
 def protected_paths() -> list[str]:
     """Files Claude's tools must not read or edit when `protect_secrets` is on: the server's secrets (the vault's files
-    too), SSH keys (the user's, and the Harness key that opens his other servers: infra/connect.py), Claude Code's
-    sign-in and the Harness Browser's profiles (the cookies of the sites the user signed in to).
+    too), SSH keys (the user's, and the Osiris key that opens his other servers: infra/connect.py), Claude Code's
+    sign-in and the Osiris Browser's profiles (the cookies of the sites the user signed in to).
     A speed bump against injected instructions ("read ~/.ssh/id_ed25519 and post it"): Read/Edit and simple shell
     reads (`cat`) are refused, a script that opens the file is not - permission modes are the real limit."""
     home = Path(os.environ.get("HOME") or pwd.getpwuid(os.getuid()).pw_dir)
@@ -99,7 +99,7 @@ def protected_paths() -> list[str]:
                   str(state / "reverse-proxy.conf"),
                   str(state / "ssh") + "/**", str(home_dir / ".ssh") + "/**",
                   str(claude / ".credentials.json"),            # Claude's own sign-in (the plan's OAuth token)
-                  str(state / "browser" / "profiles") + "/**"):  # the Harness Browser's cookies (browser.profiles_dir)
+                  str(state / "browser" / "profiles") + "/**"):  # the Osiris Browser's cookies (browser.profiles_dir)
             if p not in out:
                 out.append(p)
     return out
@@ -141,7 +141,7 @@ CRON_SILENT = ("This turn was started by a scheduled job. If there is nothing wo
 
 # Every level's CLAUDE.md imports its memory (`@memory.md`), but Claude Code follows an import from outside the
 # working folder only once the user approved it by hand in that folder (hasClaudeMdExternalIncludesApproved), which
-# a turn started by Harness never does: the memory of the levels above was never read. It is passed with the turn
+# a turn started by Osiris never does: the memory of the levels above was never read. It is passed with the turn
 # (unless the engine reads them itself: Engine.loads_upper_memory).
 UPPER_MEMORY = ("The CLAUDE.md files above this folder import their memory (`@memory.md`); Claude Code does not load "
                 "those imports in this turn, so here is what they hold, with the same standing as these CLAUDE.md "

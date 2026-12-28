@@ -1,24 +1,24 @@
-"""Codex (OpenAI) engine: a helper that speaks Harness's protocol (engines/helper.py) and drives `codex exec`.
+"""Codex (OpenAI) engine: a helper that speaks Osiris's protocol (engines/helper.py) and drives `codex exec`.
 
     python -m maxxing.engines.codex           (the start command and the messages come on stdin)
 
 Each user message on stdin runs one `codex exec --json` (`codex exec resume <thread>` from the second one), its JSONL
-events translated into Harness events (`init`, `usage`, `assistant`, `thinking`, `tool_use` / `tool_result` with
-Codex's own tool names, one `result` with THIS turn's cost, estimated at list prices: cost_kind `estimated`). Harness's
+events translated into Osiris events (`init`, `usage`, `assistant`, `thinking`, `tool_use` / `tool_result` with
+Codex's own tool names, one `result` with THIS turn's cost, estimated at list prices: cost_kind `estimated`). Osiris's
 thread id is kept next to Codex's own thread id (<state>/engines/codex/threads.json), so a resumed session goes on in
 the same Codex thread. The shared half (start command, message loop, process, interrupt) is engines/helper.py.
 
 What it gives Codex, in a profile written for the process (`-p mx-<thread>`: `$CODEX_HOME/mx-<thread>.config.toml`,
 never on the command line):
 - memory: the folder's CLAUDE.md, the files it imports (`@memory.md`), the turn's instructions (`spec.system`: the
-  levels above, Harness's notes) and the skills catalogue as `developer_instructions` - Codex reads AGENTS.md only;
+  levels above, Osiris's notes) and the skills catalogue as `developer_instructions` - Codex reads AGENTS.md only;
 - MCP servers (engines/mcp_bridge.py) as `mcp_servers.<name>`, their secrets in Codex's environment only;
 - a model: its own (a bare id: the ChatGPT plan it is signed in to, or OPENAI_API_KEY) or `openrouter/...` (the
   OpenRouter key selected in Settings -> Providers, through its Responses API);
-- full access (`--dangerously-bypass-approvals-and-sandbox`) inside Harness's sandbox when the turn has walls.
+- full access (`--dangerously-bypass-approvals-and-sandbox`) inside Osiris's sandbox when the turn has walls.
 Its own data lives under <state>/engines/codex (CODEX_HOME), never ~/.codex. Tokens, the model that answered and its
 context window are read from Codex's own record of the thread (its rollout file), the cost estimated at list prices.
-Codex has no permission rules of its own and none is written for it: Harness's walls apply what the turn's Policy refuses in
+Codex has no permission rules of its own and none is written for it: Osiris's walls apply what the turn's Policy refuses in
 Sandbox mode only (`Driver.enforces`, CAPS `rules: "sandbox"`); its other switches (apps, plugins, memories...) are left as they are.
 
 Stdlib only.
@@ -43,7 +43,7 @@ ID, LABEL = "codex", "Codex"
 SUBSCRIPTION = {"id": "chatgpt", "label": "ChatGPT subscription", "quota": "chatgpt", "url": "https://chatgpt.com"}
 PROVIDERS = ("openrouter", "openai")                  # key providers it accepts (providers.KEY_PROVIDERS)
 CREDENTIAL_ENV = ("CODEX_API_KEY",)                   # its own sign-in variable: no other engine gets it
-# What Harness supports with this engine today (the keys: engines/__init__.py; docs/dev/ENGINES.md section 3)
+# What Osiris supports with this engine today (the keys: engines/__init__.py; docs/dev/ENGINES.md section 3)
 CAPS: dict = {
     "vendor": "OpenAI", "status": "beta", "rules": "sandbox", "auth": ["subscription", "api_key"], "resume": True, "steer": True,
     "inject": False, "aside": False, "plan_mode": False, "approvals": False, "modes": ["bypass", "sandbox"],
@@ -53,10 +53,10 @@ CAPS: dict = {
     "subagents": False, "ask_user": False, "voice": True,
 }
 FORWARDED_ENV = ("MAXXING_CODEX_BIN", "FAKE_CODEX_DIR")   # what the runner unit receives (the binary, the test double)
-PIN = "0.172.0"                      # the Codex version Harness was tested with (bump: docs/dev/ENGINES.md)
+PIN = "0.172.0"                      # the Codex version Osiris was tested with (bump: docs/dev/ENGINES.md)
 ADAPTER_VERSION = "3"
 COST_KIND = "estimated"              # Codex says tokens, not dollars: priced at list prices (none when unpriced)
-LIST_PRICES = True                   # its results carry this turn's own tokens: Harness may price them at OpenAI's list
+LIST_PRICES = True                   # its results carry this turn's own tokens: Osiris may price them at OpenAI's list
                                      # prices (model_prices.py) when its own price list is out of reach or lacks the model
 DEFAULT_MODEL = ""                   # "" = Codex's own default for the account (its catalogue's first model)
 WINDOW = 272_000                     # when neither Codex nor its catalogue says
@@ -64,7 +64,7 @@ WINDOW = 272_000                     # when neither Codex nor its catalogue says
 # what it needs to reach from a sandbox limited to a few sites (engines/sandbox.py): its API, the ChatGPT sign-in
 API_DOMAINS = ["api.openai.com", "chatgpt.com", "auth.openai.com", "ab.chatgpt.com", "openrouter.ai"]
 
-# Harness's own CODEX_HOME settings: sign-in in auth.json (never the system keyring: a server has none, and the
+# Osiris's own CODEX_HOME settings: sign-in in auth.json (never the system keyring: a server has none, and the
 # sandbox sees only this folder), no self-update (the version is pinned: `maxxing engines install` moves it)
 BASE_CONFIG = 'cli_auth_credentials_store = "file"\ncheck_for_update_on_startup = false\n'
 BASE_ARGS = ["-c", 'cli_auth_credentials_store="file"', "-c", "check_for_update_on_startup=false"]
@@ -162,7 +162,7 @@ RUST = {("linux", "x64"): "x86_64-unknown-linux-musl", ("linux", "arm64"): "aarc
 
 
 def binary() -> str | None:
-    """The pinned Codex (installed by Harness), MAXXING_CODEX_BIN (tests), else None."""
+    """The pinned Codex (installed by Osiris), MAXXING_CODEX_BIN (tests), else None."""
     explicit = os.environ.get("MAXXING_CODEX_BIN")
     if explicit:
         return explicit
@@ -173,7 +173,7 @@ def binary() -> str | None:
 
 
 def env_for(base: dict[str, str]) -> dict[str, str]:
-    """Codex's own folders under Harness' state (auth, sessions, logs), never the user's ~/.codex."""
+    """Codex's own folders under Osiris' state (auth, sessions, logs), never the user's ~/.codex."""
     env = dict(base)
     h = codex_home()
     h.mkdir(parents=True, exist_ok=True, mode=0o700)       # CODEX_HOME must exist before Codex starts
@@ -207,7 +207,7 @@ def instructions(run: "helper.Run") -> str:
                 parts.append(f"<!-- {f} -->\n" + text)
     parts += [x for x in (spec.instructions, spec.system) if x]
     if not spec.ephemeral:
-        parts.append(skills.catalogue(cwd))                    # Harness's skills, read when a task matches
+        parts.append(skills.catalogue(cwd))                    # Osiris's skills, read when a task matches
         helper.servers_of(run)
         parts.append(mcp_bridge.note(run.stale, LABEL))
     return "\n\n".join(p.strip() for p in parts if p and p.strip())
@@ -505,7 +505,7 @@ def _todos(item: dict) -> list[dict]:
 
 
 def tool_use(item: dict) -> dict | None:
-    """A Codex item -> Harness's tool_use event (None: not a tool). The tool keeps Codex's own name."""
+    """A Codex item -> Osiris's tool_use event (None: not a tool). The tool keeps Codex's own name."""
     t, uid = item.get("type"), str(item.get("id") or f"item_{time.time_ns()}")
     if t == "command_execution":
         return contract.tool_use(uid, "shell", "shell", {"command": str(item.get("command") or "")})
@@ -993,7 +993,7 @@ def info(cfg: dict, _keys: set[str] | None = None) -> dict:
 # -- accounts (engines/accounts.py, docs/dev/ENGINES.md "Accounts") -----------------------------------------------
 # The credential of an account is the content of auth.json when it is a ChatGPT sign-in. Codex refreshes its tokens
 # IN PLACE in that file, so a turn of the previous account can rewrite it after a switch: `account_same` tells whose
-# tokens a file holds, and Harness puts the active account back.
+# tokens a file holds, and Osiris puts the active account back.
 def account_capture() -> dict | None:
     try:
         d = json.loads(_auth_file().read_text())
@@ -1099,7 +1099,7 @@ class Driver(helper.HelperEngine):
     id, label = ID, LABEL
 
     def enforces(self, walled: bool = True) -> dict[str, str]:
-        """No rules of its own: in Sandbox mode what a policy shapes is applied by Harness's walls (what is forbidden
+        """No rules of its own: in Sandbox mode what a policy shapes is applied by Osiris's walls (what is forbidden
         as a whole - writing, the web, an MCP server - is a wall too), outside it nothing is; the budget is the
         helper's."""
         return super().enforces(walled)

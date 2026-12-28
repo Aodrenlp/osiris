@@ -102,7 +102,7 @@ def _metrics(a) -> int:
     elif a.action == "token":
         token = metrics.new_token()
     st = metrics.status()
-    print(f"metrics: {'on' if st['enabled'] else 'off'}   {st['url'] if st['url'] != '/metrics' else '<address of this Harness>/metrics'}")
+    print(f"metrics: {'on' if st['enabled'] else 'off'}   {st['url'] if st['url'] != '/metrics' else '<address of this Osiris>/metrics'}")
     if token:
         print(f"token (shown once, keep it in your monitoring's configuration):\n  {token}")
         print("Prometheus:  authorization: { credentials: <token> }      curl:  -H 'Authorization: Bearer <token>'")

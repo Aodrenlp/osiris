@@ -7,7 +7,7 @@ Claude uses your own computers and phones: it looks at their screen, clicks, typ
 that only exist there (a desktop app, a phone app, a file on your laptop). Each device runs a small app,
 **Harness Link**, that connects to your server. You watch it live and take over at any time.
 
-The [Harness Browser](browser) is a browser on the server, and it is the better choice for websites. Use Devices
+The [Osiris Browser](browser) is a browser on the server, and it is the better choice for websites. Use Devices
 when the work has to happen on your own machine.
 
 ## Turning it on
@@ -76,7 +76,7 @@ what happens, line by line:
 - **Several Osiris**: one computer or phone can be paired with several servers (yours, a test one, a
   client's). Run the download of each one: the new server is added and the others stay. At each start Harness Link
   asks which one Claude should use (Enter = the last one used; on the phone, a list when the app opens, and **Switch
-  Harness** at any time). `harness-link use N` picks one without the question, `harness-link forget N` removes one
+  Osiris** at any time). `harness-link use N` picks one without the question, `harness-link forget N` removes one
   (N = its number in `harness-link status`). Started without a terminal, it uses the last one.
 
 ### Updating Harness Link
@@ -106,7 +106,7 @@ Each device has two settings:
 
 - **What Claude may do** (the device's **mode**):
   - **View only**: Claude looks at the screen and tells you what to do. It never clicks or types.
-  - **Power**: Claude looks, and Harness uses what the computer lends: its AI models, its video renders and its
+  - **Power**: Claude looks, and Osiris uses what the computer lends: its AI models, its video renders and its
     internet connection (browser exit). No clicks, no typing, no terminal.
   - **Control**: everything. Claude also clicks, types, scrolls, opens apps, presses keys and uses the terminal.
   - A device paired before the modes gets the one that allows no more than its old switches: **Control** only if
@@ -129,12 +129,12 @@ without asking, whatever its agent's settings.
 **Screenshots and context.** Each action answers with a picture of the screen, and every picture stays in the
 session's context: a long task on a device fills it fast and starts a compaction (the thread then says *Compacting
 the context…*). To save some, Claude may skip the picture of an action when the next step is already known (a click
-followed by a wait, keys typed in a row). Harness then refuses any click at a position until Claude looks at the screen
+followed by a wait, keys typed in a row). Osiris then refuses any click at a position until Claude looks at the screen
 again, and never allows more than three actions in a row without a picture.
 
-**Browser exit.** A device can also carry the pages of the Harness Browser, so that sites see your home connection (or
+**Browser exit.** A device can also carry the pages of the Osiris Browser, so that sites see your home connection (or
 the phone's 4G) instead of the server's address: Settings -> Browser -> **+ Add a connection** -> **One of my devices**
-([Harness Browser](33-browser.md)). That uses no screen, mouse or keyboard: it runs in the background, works in Power
+([Osiris Browser](33-browser.md)). That uses no screen, mouse or keyboard: it runs in the background, works in Power
 and Control, and Harness Link refuses your home network (your router, the device itself, the other machines of the house)
 and any private address by itself. **Pause** on a phone stops it at once, as does taking the device's access back.
 The live log of a computer says *Browser exit* when it starts.
@@ -144,17 +144,17 @@ phone. Removing a device (**Remove**) disconnects it, and Harness Link there for
 
 ## Functions: what a device may do
 
-A device does more than show its screen. It has five **functions**; its mode says which ones Claude and Harness use:
+A device does more than show its screen. It has five **functions**; its mode says which ones Claude and Osiris use:
 
 | Function | What it does | Mode |
 |---|---|---|
 | **Screen** | Claude sees the screen (and clicks and types in Control) | all |
-| **Browser exit** | Harness Browser pages can go out through its internet connection ([Harness Browser](33-browser.md)) | Power, Control |
+| **Browser exit** | Osiris Browser pages can go out through its internet connection ([Osiris Browser](33-browser.md)) | Power, Control |
 | **Models** | The AI models served on the computer (Ollama, LM Studio, llama.cpp, Jan, vLLM) show in [Local models](52-local-models.md), named `<device>/<model>`, and answer through its graphics card | Power, Control |
 | **Compute** | Video renders run on the computer instead of the server: `maxxing video render` uses it when it is online. Harness Link keeps the files of your renders (at most 1 GB), so rendering the same project again only sends what changed | Power, Control |
-| **Terminal** | Claude runs commands on the computer, copies files both ways, and you open a terminal on it from Harness | Control |
+| **Terminal** | Claude runs commands on the computer, copies files both ways, and you open a terminal on it from Osiris | Control |
 
-**On the device.** While Harness Link runs, every function is on: you only choose the mode in Harness. You can still
+**On the device.** While Harness Link runs, every function is on: you only choose the mode in Osiris. You can still
 turn one off on the device itself, and the server can never turn it back on. On a computer, in any terminal:
 
 ```
@@ -173,7 +173,7 @@ function that is off on the device, Settings -> Devices says what to type there.
   files or system. Every command and file shows in the Harness Link window. Your own terminal on the computer:
   **Terminal** in the device's row (it closes after 30 minutes without activity). Turning Terminal off ends both at
   once.
-- **Compute**: Harness bundles the video on the server, sends the bundle to the computer, which renders it with
+- **Compute**: Osiris bundles the video on the server, sends the bundle to the computer, which renders it with
   Remotion (installed the first time, about a minute; Node.js 18 or newer must be installed), then copies the video
   back (32 GB at most, and never more than the server's free disk space minus 1 GB). It needs no shell: only the render runs, in a folder of its own. `maxxing video render DIR --device NAME`
   picks a device, `--device server` renders on the server; without the option, an online computer with Compute on is
@@ -181,7 +181,7 @@ function that is off on the device, Settings -> Devices says what to type there.
   A **Frame Maxxing** film renders on a computer only when you ask for it (`--device NAME` or `--device auto`): the
   server makes its soundtrack (`fm sound`: music, effects and voice stay on the server), sends the film, and the
   computer takes the pictures in its Chrome or Edge and encodes them with its ffmpeg, through the same Frame Maxxing
-  release as the server (downloaded once from GitHub). It needs Node.js 22 or newer, Chrome or Edge, ffmpeg, Harness
+  release as the server (downloaded once from GitHub). It needs Node.js 22 or newer, Chrome or Edge, ffmpeg, Osiris
   Link 0.4 and the **Terminal** function too: the film's page is opened from disk and could read the computer's files.
   The finished video goes to `out/` and to the feed, like a render on the server.
 - **Models**: Harness Link looks for model servers on the computer itself (only there: never another machine of your
@@ -256,7 +256,7 @@ device yourself, just tell Claude ("let me do it"): it hands it over with a card
 
 - Touch the picture to **take over**: a click or a tap, a long press, a drag (a swipe on a phone), the wheel, the keyboard
   on a computer, Back, Home and Recent apps on a phone. While you have the device, Claude waits.
-- **Hand back** gives it back to Harness, with a word if you want ("I signed in, carry on").
+- **Hand back** gives it back to Osiris, with a word if you want ("I signed in, carry on").
 
 When Claude needs you, for a password, a code, a captcha or a choice, it asks: you get a notification (and a Telegram
 message if Telegram is on), and the session shows a card. Open the device, do the step, then press **Done, hand back**

@@ -7,7 +7,7 @@ verified with Python integers. The answer is sent at once (Teams retries slow we
 
 Sending goes the other way: POST {serviceUrl}/v3/conversations/{id}/activities with a token of the app (client
 credentials on the bot's tenant, cached until shortly before it expires). The serviceUrl depends on the tenant's region
-and only comes with the incoming activities, so it is kept per conversation in the app's state: Harness can only write
+and only comes with the incoming activities, so it is kept per conversation in the app's state: Osiris can only write
 to a conversation that wrote to it first (or where the bot was added).
 
 Threads: in a Teams channel each post is a thread; the conversation id of a reply ends with ";messageid=<root>". The
@@ -661,7 +661,7 @@ class TeamsChannel(Channel):
             await self.core.receive(self, inc)
 
     def incoming(self, activity: dict) -> Incoming | None:
-        """A Bot Framework message activity -> Incoming (None when it is not one Harness reads)."""
+        """A Bot Framework message activity -> Incoming (None when it is not one Osiris reads)."""
         chat, thread, user = _who(activity)
         if not chat or not user:
             return None

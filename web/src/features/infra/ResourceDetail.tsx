@@ -1,7 +1,7 @@
 // The page of one resource of Infra (?id=<resource id>): it takes the place of the list, in the page, with the
 // same blocks for every type - Details (addresses and their checks, then the facts of the type), Manage (what can be
 // done on it here: a Docker app, a server, a domain), then on the side Linked to, Organize (project, hide, note)
-// and Ask Claude. Its head (back, name, status, links that leave Harness) sits under the page header, which stays Infra's.
+// and Ask Claude. Its head (back, name, status, links that leave Osiris) sits under the page header, which stays Infra's.
 import * as React from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ArrowLeft, ArrowUpRight, FolderGit2, Link2, ListChecks, MessageSquarePlus, Tags, Wrench } from 'lucide-react'
@@ -185,7 +185,7 @@ function StatusLine({ r, v }: { r: InfraResource; v: InfraView }) {
 }
 
 /** The head of the resource, at the top of the page body (the page header stays Infra's): back to the list, its name,
- *  its status, the links that leave Harness. */
+ *  its status, the links that leave Osiris. */
 function DetailHead({ r, v, onBack, backLabel }: { r: InfraResource; v: InfraView; onBack: () => void; backLabel: string }) {
   const t = useT()
   const mask = useMask()

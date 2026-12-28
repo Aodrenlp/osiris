@@ -17,10 +17,10 @@ turn its agent.json `devices` (ids the owner turned on; a sandboxed agent: only 
 do there (MODE_FUNCTIONS): "view" (look and guide), "power" (look, and use what the computer lends: its models, its
 renders, its connection as a browser exit) or "control" (all that, plus clicks, typing and the terminal).
 
-Functions (protocol v3): what a device may do for Harness - `screen` (look, and act in Control), `browser` (a browser
+Functions (protocol v3): what a device may do for Osiris - `screen` (look, and act in Control), `browser` (a browser
 exit), `models` (the AI model servers of the computer), `compute` (video renders), `terminal` (commands, files, an
 interactive terminal). Two keys: the person turns them on ON the device (`harness-link allow ...`, the phone app: the
-hello's `allow`) and in Harness (the device's `functions`); a function works only when both say yes. An older app
+hello's `allow`) and in Osiris (the device's `functions`); a function works only when both say yes. An older app
 (no `allow` in its hello) has `screen` and `browser`, as before.
 """
 from __future__ import annotations
@@ -133,7 +133,7 @@ def mode_of(dev: dict) -> str:
 
 
 def harness_functions(dev: dict) -> list[str]:
-    """The functions Harness allows on this device: those of its mode (Settings -> Devices)."""
+    """The functions Osiris allows on this device: those of its mode (Settings -> Devices)."""
     return list(MODE_FUNCTIONS[mode_of(dev)])
 
 
@@ -156,7 +156,7 @@ def device_functions(hello: dict | None) -> list[str]:
 
 
 def function_state(dev: dict, hello: dict | None, f: str) -> str:
-    """"on" (both keys), "harness_off" (off in Harness), "device_off" (off on the device), "unsupported" (too old an
+    """"on" (both keys), "harness_off" (off in Osiris), "device_off" (off on the device), "unsupported" (too old an
     app to do it)."""
     if f not in harness_functions(dev):
         return "harness_off"

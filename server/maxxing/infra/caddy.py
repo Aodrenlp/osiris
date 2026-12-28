@@ -1,10 +1,10 @@
 """Sites on this server, the standard way (`maxxing infra site add|remove|list`, skill `maxxing-infra`).
 
 Two kinds:
-- **path site** (default): `https://<Harness address>/<name>/`, no DNS needed. One file per site in
-  `/etc/caddy/maxxing-paths/<name>.caddy`, imported inside Harness's own Caddy block (before its reverse_proxy).
+- **path site** (default): `https://<Osiris address>/<name>/`, no DNS needed. One file per site in
+  `/etc/caddy/maxxing-paths/<name>.caddy`, imported inside Osiris's own Caddy block (before its reverse_proxy).
   Served with `Content-Security-Policy: sandbox ...` (no allow-same-origin): the page runs in an opaque origin and
-  can never use the Harness session or API, so any page can live next to the UI. No localStorage/cookies inside:
+  can never use the Osiris session or API, so any page can live next to the UI. No localStorage/cookies inside:
   an app with a login or a cart goes on its own host.
 - **host site**: `https://<host>/`, one file per site in `/etc/caddy/sites/<name>.caddy`, imported by the Caddyfile.
 
@@ -166,8 +166,8 @@ def _served() -> list[dict]:
 
 
 HARNESS_COOKIE_NAME = r"mx_[A-Za-z0-9_]+"
-HARNESS_COOKIE_RE = HARNESS_COOKIE_NAME + r"=[^;]*;?\s*"       # one Harness cookie in a Cookie header (Caddy regex)
-# a Set-Cookie of a Harness cookie: browsers trim spaces and tabs around the name ("mx_session =x" is mx_session)
+HARNESS_COOKIE_RE = HARNESS_COOKIE_NAME + r"=[^;]*;?\s*"       # one Osiris cookie in a Cookie header (Caddy regex)
+# a Set-Cookie of an Osiris cookie: browsers trim spaces and tabs around the name ("mx_session =x" is mx_session)
 HARNESS_SET_COOKIE_RE = r"^[ \t]*" + HARNESS_COOKIE_NAME + r"[ \t]*=.*$"
 SAFE_PATH_RE = re.compile(r"^[A-Za-z0-9_./-]+\Z")      # written as is in a Caddy file: no space, quote, newline
 
@@ -182,7 +182,7 @@ def _block(name: str, root: str | None, port: int | None, upstream_host: str | N
     else:
         opts = [f"header_up Host {upstream_host}"] if upstream_host else []
         if sandbox:
-            # a path site shares the Harness origin: its app never sees the Harness cookies (mx_session, mx_device)
+            # a path site shares the Osiris origin: its app never sees the Osiris cookies (mx_session, mx_device)
             # and cannot set one; its own cookies (a login of the app) still work
             opts += [f'header_up Cookie "{HARNESS_COOKIE_RE}" ""', f'header_down Set-Cookie "{HARNESS_SET_COOKIE_RE}" ""']
         up = f"reverse_proxy 127.0.0.1:{port}"
@@ -229,9 +229,9 @@ def add_site(name: str, root: str | None = None, port: int | None = None, host: 
     meta = f"{HEADER} name={name} kind={kind}" + (f" project={project}" if project else "")
     if not host:
         if name in reserved():
-            raise CaddyError(f"/{name} is used by Harness itself: pick another name", "reserved_name")
+            raise CaddyError(f"/{name} is used by Osiris itself: pick another name", "reserved_name")
         if not harness_site().exists() or not hh:
-            raise CaddyError("path sites need Harness served by Caddy on a domain (Settings -> System -> Public URL); "
+            raise CaddyError("path sites need Osiris served by Caddy on a domain (Settings -> System -> Public URL); "
                              "give the site its own host with --host instead", "no_harness_site")
         if any(s.get("host") == hh and (s.get("path") or "").rstrip("/") == f"/{name}" for s in _served()):
             raise CaddyError(f"https://{hh}/{name} is already served by another part of the Caddy configuration", "taken")
@@ -250,7 +250,7 @@ def add_site(name: str, root: str | None = None, port: int | None = None, host: 
         if not HOST_RE.match(host):
             raise CaddyError(f"{host} is not a valid host name", "invalid_host")
         if host == hh:
-            raise CaddyError("that is the address of Harness itself: use a path site (no --host)", "taken")
+            raise CaddyError("that is the address of Osiris itself: use a path site (no --host)", "taken")
         if any(s.get("host") == host for s in _served()):
             raise CaddyError(f"{host} is already served by the Caddy configuration", "taken")
         f = sites_dir() / f"{name}.caddy"
@@ -299,7 +299,7 @@ FRAME_MARK = "\t# frame-parent (maxxing infra app page)"
 
 @_locked
 def set_frame_parent(name: str, origin: str | None) -> dict:
-    """Let one page show a host site in an iframe (origin, e.g. https://ui.example.com: the Harness address) or
+    """Let one page show a host site in an iframe (origin, e.g. https://ui.example.com: the Osiris address) or
     stop it (None). The site's own X-Frame-Options is dropped and, when it sends no Content-Security-Policy,
     `frame-ancestors 'self' <origin>` is added; a site that sends its own frame-ancestors keeps it."""
     f = sites_dir() / f"{name}.caddy"

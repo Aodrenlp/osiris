@@ -1,15 +1,15 @@
 // The noVNC display of a profile (its display is "vnc": Chromium with a real window on a virtual screen of the
-// server, browser/vnc.py), as a part of Harness and not a page of its own: the screen is drawn here by noVNC's client
-// (its `core/rfb.js`, served by this server and loaded when the window opens), with around it what the Harness live
+// server, browser/vnc.py), as a part of Osiris and not a page of its own: the screen is drawn here by noVNC's client
+// (its `core/rfb.js`, served by this server and loaded when the window opens), with around it what the Osiris live
 // view offers -
-//   - Claude's request while it waits for the person, a word for it, "Hand back to Harness" / Skip; the same bar
+//   - Claude's request while it waits for the person, a word for it, "Hand back to Osiris" / Skip; the same bar
 //     while the person has the hand on a tab (a key or a click in the screen takes it);
 //   - copy / paste with the person's own clipboard, both ways: Ctrl+V (Cmd+V on a Mac) in the screen or the Paste
 //     button (the text is typed in the browser), Ctrl+C / Ctrl+X (Cmd on a Mac) put the page's selection in the person's clipboard. On a Mac the Cmd
 //     shortcuts (A, C, X, V, Z, Y, F, R, L) are sent as Ctrl ones, what the server's Chromium understands;
 //   - the files a page asks for (its file input), picked on the person's device;
 //   - a field to type on a phone (no physical keyboard), memory, Stop;
-//   - the link of this screen (the one Claude writes in chats), the Harness live view of the same browser, minimize.
+//   - the link of this screen (the one Claude writes in chats), the Osiris live view of the same browser, minimize.
 // Opening it starts the profile. The screen is lost when the profile sleeps or restarts: it connects again.
 import * as React from 'react'
 import { useQueryClient } from '@tanstack/react-query'
@@ -84,7 +84,7 @@ export function VncView({ profile, nav, who, onMinimize, maximized, onMaximize, 
   nav: string
   who?: string
   onMinimize?: () => void
-  /** the window takes the whole page of Harness (its owner's state); without it the button asks the browser's full screen */
+  /** the window takes the whole page of Osiris (its owner's state); without it the button asks the browser's full screen */
   maximized?: boolean
   onMaximize?: () => void
   className?: string
@@ -199,7 +199,7 @@ export function VncView({ profile, nav, who, onMinimize, maximized, onMaximize, 
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => {})
     else void root.current?.requestFullscreen?.().catch(() => {})
   }
-  /** when the page's selection was last read by Harness (the VNC clipboard, which loses accents, is then ignored) */
+  /** when the page's selection was last read by Osiris (the VNC clipboard, which loses accents, is then ignored) */
   const copiedAt = React.useRef(0)
   const mac = React.useMemo(() => /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent), [])
 
@@ -244,7 +244,7 @@ export function VncView({ profile, nav, who, onMinimize, maximized, onMaximize, 
 
   /** The person's text into the browser. A short line of plain ASCII is typed key by key in the screen: it works
    * everywhere, Chromium's own fields too (the address bar), and does not need the server's clipboard (x11vnc does
-   * not take it right after a start, and loses accents). Anything else is typed in the page by Harness (any
+   * not take it right after a start, and loses accents). Anything else is typed in the page by Osiris (any
    * character, any length). */
   const paste = React.useCallback(async (text: string) => {
     if (!text) return
@@ -261,7 +261,7 @@ export function VncView({ profile, nav, who, onMinimize, maximized, onMaximize, 
     }
   }, [nav, profile, say])
 
-  /** After a copy / cut in the screen: the page's selection, read by Harness (every character). */
+  /** After a copy / cut in the screen: the page's selection, read by Osiris (every character). */
   const copySoon = React.useCallback(() => {
     window.setTimeout(async () => {
       try {

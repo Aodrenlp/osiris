@@ -664,7 +664,7 @@ def write_skill(path: str, skill: dict, asked: bool = True) -> Path:
     steps = "\n".join(f"{n}. {' '.join(str(s).split())}" for n, s in enumerate(skill.get("steps") or [], 1))
     desc = " ".join(str(skill.get("description") or "").split()).replace('"', "'").replace("\\", "/")   # YAML-safe
     text = (f"---\nname: {name}\ndescription: \"{desc}\"\n---\n\n# {name}\n\n"
-            f"({'Proposed by Harness from repeated sessions and accepted by the owner' if asked else 'Written by Harness from repeated sessions'} on "
+            f"({'Proposed by Osiris from repeated sessions and accepted by the owner' if asked else 'Written by Osiris from repeated sessions'} on "
             f"{_day()}.)\n\n{steps}\n")
     fd = os.open(f, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | getattr(os, "O_NOFOLLOW", 0), 0o644)  # never a linked SKILL.md
     with os.fdopen(fd, "w", encoding="utf-8") as out:

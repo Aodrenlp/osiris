@@ -60,7 +60,7 @@ function GuideDialog({ state }: { state: GuideState }) {
   const { data: withCtx } = useGuideContext(true)
   const ctx = withCtx?.context
   const resumable = state.steps.length > 0 && state.index < state.steps.length && state.status !== 'done'
-  // the guide follows the language of Harness (Settings -> General): no question about it
+  // the guide follows the language of Osiris (Settings -> General): no question about it
   const [phase, setPhase] = React.useState<'resume' | 'level' | 'mode'>(resumable ? 'resume' : 'level')
   const [level, setLevel] = React.useState<'beginner' | 'intermediate'>(state.level ?? 'beginner')
   const [uses, setUses] = React.useState<Use[] | null>(null)

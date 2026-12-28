@@ -1,4 +1,4 @@
-"""Settings -> MCP: the MCP servers Harness gives to its turns - the list, their state, signing in to them.
+"""Settings -> MCP: the MCP servers Osiris gives to its turns - the list, their state, signing in to them.
 
 The list and the sign-ins are kept by the MCP STORE (`engines.mcp_store()`: docs/dev/ENGINES.md, "The MCP store"),
 not by this module: importing it gives the store itself (`servers()`, `add()`, `remove()`, `check()`,

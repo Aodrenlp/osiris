@@ -1,18 +1,18 @@
-"""Qwen Code helper: runs a Harness turn with Alibaba's Qwen Code CLI.
+"""Qwen Code helper: runs an Osiris turn with Alibaba's Qwen Code CLI.
 
-    python -m maxxing.engines qwen           (Harness's helper protocol: engines/helper.py)
+    python -m maxxing.engines qwen           (Osiris's helper protocol: engines/helper.py)
 
 Qwen Code is driven over the Agent Client Protocol (`qwen --acp`, engines/acp.py). One run per message; the message,
 the MCP servers and their secrets go on its stdin.
 
-Its own: each Harness thread gets a Qwen home of its own (<state>/engines/qwen/homes/<thread>: QWEN_HOME), which holds
+Its own: each Osiris thread gets a Qwen home of its own (<state>/engines/qwen/homes/<thread>: QWEN_HOME), which holds
 its sessions, its settings and the one file it reads its instructions from (AGENTS.md: the folder's CLAUDE.md, its
 imports, the turn's instructions, the skills). Qwen Code would read a folder's CLAUDE.md, AGENTS.md and QWEN.md by
 itself, all three at once: its settings name AGENTS.md only, so nothing is read twice. The model is given by
 environment (OPENAI_*: nothing is written to a config file, the key included). Its mode is "yolo" (it asks nothing):
-what a turn may do is Harness's walls in Sandbox mode (CAPS `rules: "sandbox"`). Switched off, because a run lasts one
+what a turn may do is Osiris's walls in Sandbox mode (CAPS `rules: "sandbox"`). Switched off, because a run lasts one
 message and the version is pinned: its self-update, its telemetry, its scheduler, and the memory it would write by
-itself after each turn with model calls of its own (Harness's memory is the folder's).
+itself after each turn with model calls of its own (Osiris's memory is the folder's).
 
 It says the tokens of each model call, not dollars: the cost is an estimate at list prices (engines/pricelist.py).
 Stdlib only.
@@ -37,7 +37,7 @@ CAPS: dict = {
 }
 BIN_ENV, BIN_PATH = "MAXXING_QWEN_BIN", "npm/node_modules/.bin/qwen"
 FORWARDED_ENV = (BIN_ENV, "FAKE_QWEN_DIR")   # what the runner unit receives (the binary, the test double)
-PIN = "0.29.1"                               # the Qwen Code version Harness was tested with
+PIN = "0.29.1"                               # the Qwen Code version Osiris was tested with
 PACKAGE = "@qwen-code/qwen-code"
 NODE_MIN = (22, 0, 0)                        # what that version asks of Node.js
 ADAPTER_VERSION = "1"
@@ -47,7 +47,7 @@ VENDOR_MODELS = "openrouter/qwen/"           # its vendor's models in the catalo
 WINDOW = 262_144
 API_DOMAINS = ["openrouter.ai", "dashscope-intl.aliyuncs.com", "coding-intl.dashscope.aliyuncs.com"]
 NOTE = ["Its cost is an estimate at list prices, from the tokens it reports.",
-        "Its own scheduled tasks and the memory it writes by itself are off: use Harness's scheduled jobs and the "
+        "Its own scheduled tasks and the memory it writes by itself are off: use Osiris's scheduled jobs and the "
         "folder's memory."]
 
 # what Qwen Code is told once per thread home: nothing leaves, nothing updates, one instructions file, MCP tools
@@ -61,7 +61,7 @@ SETTINGS = {
     "tools": {"toolSearch": {"enabled": False}},
 }
 
-# Qwen's tool -> (kind, {its input field: Harness's}); its fields already have Harness's names
+# Qwen's tool -> (kind, {its input field: Osiris's}); its fields already have Osiris's names
 TOOLS: dict[str, tuple[str, dict[str, str]]] = {
     "run_shell_command": ("shell", {}),
     "read_file": ("read", {}),
@@ -156,7 +156,7 @@ class Turn(acp.Turn):
 
 
 class Driver(helper.HelperEngine):
-    """Harness's walls apply what a Policy shapes, in Sandbox mode only (helper.HelperEngine.enforces)."""
+    """Osiris's walls apply what a Policy shapes, in Sandbox mode only (helper.HelperEngine.enforces)."""
     id, label = ID, LABEL
 
     def estimate_cost(self, model: str, usage: dict) -> float:

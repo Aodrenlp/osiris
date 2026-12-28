@@ -46,7 +46,7 @@ extensions, and installs starter packs.
 
 The Update button (Settings -> Updates) runs the same preflight first. When it is simple it updates by
 itself, then the server verifies and opens a session here to apply the upgrade notes (steps 5-7). When
-something must be adapted, "Update with Harness" opens a session here with the preflight and the steps: adapt
+something must be adapted, "Update with Osiris" opens a session here with the preflight and the steps: adapt
 each customization to its INTENT on the new code, never just pick a side.
 
 If the user says "update" and no new version exists, still check that every upgrade note up to

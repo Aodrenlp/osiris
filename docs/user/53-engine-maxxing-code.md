@@ -3,7 +3,7 @@ section: Using Osiris
 ---
 # Engine: Maxxing Code
 
-The open source coding agent made by Osiris's maintainers (MIT licence), **beta**. Harness runs Maxxing Code
+The open source coding agent made by Osiris's maintainers (MIT licence), **beta**. Osiris runs Maxxing Code
 as it is; what differs from Claude Code is listed in the box **What changes with Maxxing Code** (Settings -> Engine ->
 Maxxing Code). See [Engines](engines) for what is common to every engine.
 
@@ -16,8 +16,8 @@ Z.AI Coding Plan, MiniMax Token Plan, OpenCode Go). Put the key in Settings -> K
 sign-in.
 
 **Install** in its panel runs Maxxing Code's own install script: one program of about 100 MB in `~/.local/bin`, no
-Node.js needed. It updates itself: run `maxxing-code update` on the server (Harness does not pin its version; Install
-is offered again only when the installed version is older than the one Harness was tested with).
+Node.js needed. It updates itself: run `maxxing-code update` on the server (Osiris does not pin its version; Install
+is offered again only when the installed version is older than the one Osiris was tested with).
 
 ## Models
 
@@ -42,19 +42,19 @@ each turn, and every permission mode:
 - **Questions** appear in interactive sessions and for agents with approvals. Pick the option and press
   **Answer**. The engine receives the selected option even if two choices have the same label.
 
-## How Harness adapts it
+## How Osiris adapts it
 
 - **Memory and skills**: Maxxing Code reads the folder's CLAUDE.md, the files it imports, every level above and the
-  `.claude/skills` folders by itself, like Claude Code. Harness only adds what it would not read (the instructions of
-  the turn). Each session has its own Maxxing Code folder, inside Harness's state: your own `~/.maxxing-code` is not
+  `.claude/skills` folders by itself, like Claude Code. Osiris only adds what it would not read (the instructions of
+  the turn). Each session has its own Maxxing Code folder, inside Osiris's state: your own `~/.maxxing-code` is not
   used.
-- **Rules**: Maxxing Code applies Harness's deny rules itself, in every mode ("Protect the secrets", the folder
-  settings, an agent's forbidden tools): Harness writes them into its settings before each message. In Sandbox mode,
-  Harness's sandbox goes around it as well. Like Claude Code outside its sandbox, its shell is not checked against the
+- **Rules**: Maxxing Code applies Osiris's deny rules itself, in every mode ("Protect the secrets", the folder
+  settings, an agent's forbidden tools): Osiris writes them into its settings before each message. In Sandbox mode,
+  Osiris's sandbox goes around it as well. Like Claude Code outside its sandbox, its shell is not checked against the
   rules on files, and a rule on one command does not stop another command doing the same.
 - **The folder's own tools** (`.maxxing/tools/`): loaded, as the session's folder is trusted; not loaded when a rule
   forbids shell commands (such a tool runs a command).
-- **MCP servers**: those of Settings -> MCP and Harness's own are given to it at the start of each message.
+- **MCP servers**: those of Settings -> MCP and Osiris's own are given to it at the start of each message.
 - **Cost**: the real cost of each model call, as Maxxing Code computes it, so budgets work.
 
 ## Limits

@@ -1,11 +1,11 @@
 """Connect another server so the Infra page reads its sites and databases over SSH.
 
 - A Hostinger VPS (seen through the Hostinger API) whose root `authorized_keys` already holds one of this server's
-  public keys (`~/.ssh/*.pub`, or the Harness key) is connected on its own at a refresh (`auto_connect`): the API
+  public keys (`~/.ssh/*.pub`, or the Osiris key) is connected on its own at a refresh (`auto_connect`): the API
   says which key, so nothing is tried blindly (no failed logins for fail2ban). Read-only, at most every 6 hours.
-- Otherwise the Connect button (`connect_hostinger`) adds the Harness key `<state>/ssh/infra_ed25519.pub` to the
+- Otherwise the Connect button (`connect_hostinger`) adds the Osiris key `<state>/ssh/infra_ed25519.pub` to the
   VPS through the API (the only write of the Infra page on a provider), waits for it, and registers the server.
-- Any other server (`connect_host`): try the Harness key, then the default SSH keys; when none works, give back the
+- Any other server (`connect_host`): try the Osiris key, then the default SSH keys; when none works, give back the
   line to paste in its `authorized_keys`.
 
 The name of a connected server is its short host name (`srv100200`, part of the resource ids, never changes); its
@@ -48,7 +48,7 @@ def key_path() -> Path:
 
 
 def ensure_key() -> tuple[Path, str]:
-    """The Harness SSH key of this server (made once - never twice at the same time), and its public line."""
+    """The Osiris SSH key of this server (made once - never twice at the same time), and its public line."""
     k = key_path()
     with _key_lock:
         try:
@@ -182,7 +182,7 @@ def _hostinger_vps(rid: str) -> dict:
 
 
 def connect_hostinger(rid: str, label: str = "") -> dict:
-    """Connect `server:hostinger:<id>`: with a key it already accepts, else by adding the Harness key."""
+    """Connect `server:hostinger:<id>`: with a key it already accepts, else by adding the Osiris key."""
     with _connecting(rid):
         return _connect_hostinger(rid, label)
 

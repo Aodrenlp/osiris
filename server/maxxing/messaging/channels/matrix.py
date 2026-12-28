@@ -279,7 +279,7 @@ class MatrixChannel(Channel):
             Field("password", "Password", secret=True, kind="password", required=False,
                   help="Used once to sign in (device \"Osiris\"); only the resulting token is kept."),
             Field("places", "Places", kind="select", options=list(PLACES), required=False,
-                  help="Modes threads / mirror: \"rooms\" = one room per session in a private space \"Harness "
+                  help="Modes threads / mirror: \"rooms\" = one room per session in a private space \"Osiris "
                        "Maxxing\"; \"threads\" = one thread per session in your conversation with the bot."),
         ]
 

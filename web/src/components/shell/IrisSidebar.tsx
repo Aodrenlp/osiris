@@ -118,7 +118,7 @@ export function useSessionsToProjects() {
   }, [pathname, search, data, navigate])
 }
 
-/** The projects of the sidebar: neither Harness's own (system) nor the archived ones. general comes first, as
+/** The projects of the sidebar: neither Osiris's own (system) nor the archived ones. general comes first, as
  *  « Général ». */
 export function useVisibleProjects(): Project[] {
   const { data } = useWorkspace()
@@ -275,7 +275,7 @@ export function SessionRow({ s, className, onOpen, drag }: { s: Session; classNa
   )
 }
 
-/** The projects unfolded in the bar (kept across reloads, like Harness's own tree). */
+/** The projects unfolded in the bar (kept across reloads, like Osiris's own tree). */
 function useUnfolded(): [Set<string>, (name: string, open: boolean) => void] {
   const K = 'iris-unfolded-projects'
   const [set, setSet] = React.useState<Set<string>>(() => {
@@ -703,7 +703,7 @@ export const IrisSidebar = React.memo(function IrisSidebar() {
               </nav>
             </div>
 
-            {/* the foot, as in Harness: an update when there is one, the server (health, CPU, memory, disk), the Claude
+            {/* the foot, as in Osiris: an update when there is one, the server (health, CPU, memory, disk), the Claude
                 quota, then the icons (Apps, theme, presentation, Help, Settings) */}
             <div className={cn('grid gap-0.5 border-t border-sidebar-border px-3 py-2 has-[>div:only-child:empty]:hidden', collapsed && 'px-2.5')}>
               <div className={cn('empty:hidden', collapsed && '[&>*]:h-11 [&_svg]:size-[18px]')}>

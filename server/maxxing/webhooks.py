@@ -1,8 +1,8 @@
 """Webhooks and events: automations without AI (Settings -> Automate -> Webhooks / Events).
 
-A hook = one trigger + one action, made from the pages' form or by Harness (`maxxing webhooks add`), shown on two pages:
+A hook = one trigger + one action, made from the pages' form or by Osiris (`maxxing webhooks add`), shown on two pages:
   trigger "in"     another service calls the hook's URL  (/api/hooks/<token>, GET or POST): page Webhooks
-  trigger "event"  something happened in Harness: a feed event, the end of an automatic agent run, the end of a
+  trigger "event"  something happened in Osiris: a feed event, the end of an automatic agent run, the end of a
                    cron run                                                                   : page Events
   action  "shell"  run a command (the request is handed over as files and variables, never in the command)
           "call"   call a URL (relay the request, or a JSON / text body made from a template)
@@ -801,7 +801,7 @@ def _check_auth(h: dict, s: dict, headers: dict, query: dict, body: bytes) -> tu
     from . import feed, feedhooks
     if src in SIGNED and not secret:
         feed.system(f"Webhook {h['name']} refused: no signing secret",
-                    f"Give it the {src.capitalize()} signing secret (ask Harness, or `maxxing webhooks secret {h['id']}`); "
+                    f"Give it the {src.capitalize()} signing secret (ask Osiris, or `maxxing webhooks secret {h['id']}`); "
                     "calls are refused until then.", "warning", "security", f"/settings/webhooks?hook={h['id']}",
                     group=f"wh-secret-{h['id']}")
         return 401, {"error": "secret_required"}

@@ -39,7 +39,7 @@ DEFAULT_WAIT_S = 1800.0
 MIN_WAIT_S = 30.0
 DECIDED = ("done", "skip", "timeout", "expired")
 PROTOCOL = "2025-06-18"
-INSTRUCTIONS = ("The Harness Browser: a Chromium on the server shared with its owner (a profile: their sign-ins stay "
+INSTRUCTIONS = ("The Osiris Browser: a Chromium on the server shared with its owner (a profile: their sign-ins stay "
                 "between runs). You see every tab of this profile, the user's and other sessions' too: open your own "
                 "with new_page, leave the others as they are, close yours when you no longer need them. Prefer "
                 "WebFetch, curl or an "

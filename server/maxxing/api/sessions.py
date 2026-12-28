@@ -64,7 +64,7 @@ class CreateIn(_Text):
     message: str | None = None
     title: str | None = None
     model: str | None = None
-    engine: str | None = Field(None, max_length=40)   # the session's own engine ("" / None: Harness's, Settings -> Engine)
+    engine: str | None = Field(None, max_length=40)   # the session's own engine ("" / None: Osiris's, Settings -> Engine)
     effort: str | None = None         # low | medium | high | xhigh | max ("" = Claude Code's default)
     attachments: list[str] = Field(default_factory=list)
     plan_mode: bool = False
@@ -77,7 +77,7 @@ class CreateIn(_Text):
 class PatchIn(_Text):
     title: str | None = None
     model: str | None = None
-    engine: str | None = Field(None, max_length=40)   # "" = back to the engine of the whole of Harness
+    engine: str | None = Field(None, max_length=40)   # "" = back to the engine of the whole of Osiris
     effort: str | None = None
     archived: bool | None = None
     notify: bool | None = None
@@ -129,7 +129,7 @@ async def _call(fn: Callable[..., Any], *args: Any, **kw: Any) -> Any:
 
 async def _engine_ready(engine: str | None) -> None:
     """A session's own engine is only taken when it can answer now (installed, signed in or its key chosen): 409
-    with what is missing, as "Switch all of Harness to ..." (api/engines.check_switch). None / "": nothing to check."""
+    with what is missing, as "Switch all of Osiris to ..." (api/engines.check_switch). None / "": nothing to check."""
     if not engine:
         return
     from . import engines as engines_api

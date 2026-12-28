@@ -976,7 +976,7 @@ def merged_pull(full: str, branch: str) -> dict | None:
     return None
 
 
-# ---- one pull request, read and acted on in Harness (the PR view) ----------------------------------------------
+# ---- one pull request, read and acted on in Osiris (the PR view) ----------------------------------------------
 
 MAX_PR_FILES = 300
 MERGE_METHODS = ("merge", "squash", "rebase")

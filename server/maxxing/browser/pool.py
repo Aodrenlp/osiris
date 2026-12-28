@@ -1,4 +1,4 @@
-"""The running profiles of the Harness Browser: one Chromium per profile, started when someone needs it, asleep when
+"""The running profiles of the Osiris Browser: one Chromium per profile, started when someone needs it, asleep when
 nobody does (`max_active_profiles` at once: the oldest unused one sleeps to make room).
 
 Inside a profile's Chromium, tabs belong to navigators (navs.py): the person's, an agent's (all its runs), a
@@ -210,7 +210,7 @@ class Pool:
                       key=lambda b: b.last_use)
         if not free:
             raise browser.BrowserError(409, "too_many_profiles",
-                                       f"{limit} browser profiles are in use right now (Settings -> Features -> Harness Browser): "
+                                       f"{limit} browser profiles are in use right now (Settings -> Features -> Osiris Browser): "
                                        "try again when one is free")
         await self._stop_locked(free[0].pid, "to make room for another profile")
 
@@ -304,7 +304,7 @@ class Pool:
             await b.proxy.stop()
         b.tabs.all_asleep()
         await asyncio.to_thread(b.tabs.save)
-        log.info("Harness Browser profile %s stopped (%s)", pid, why or "asked")
+        log.info("Osiris Browser profile %s stopped (%s)", pid, why or "asked")
 
     async def stop_other_display(self, display: str) -> None:
         """The screen was installed: the running profiles shown another way that nobody uses stop (their next use
@@ -468,7 +468,7 @@ class Pool:
         for tab in going:
             await b.watcher.close_tab(tab["target"], sleep=True)
         if going:
-            log.info("Harness Browser %s: %d tab(s) of %s asleep (turn ended)", b.pid, len(going), nav)
+            log.info("Osiris Browser %s: %d tab(s) of %s asleep (turn ended)", b.pid, len(going), nav)
             self._changed()
         return True
 
@@ -488,7 +488,7 @@ class Pool:
                           or (b.watcher and b.watcher.watched(nav))):
                     continue
                 if now - max((t["used"] for t in tabs.of_nav(nav)), default=0) > idle:
-                    log.info("Harness Browser %s: the tabs of %s closed (session idle)", pid, nav)
+                    log.info("Osiris Browser %s: the tabs of %s closed (session idle)", pid, nav)
                     await self.drop_nav(pid, nav)
 
     def mem_level(self, b: Browser | None = None) -> str:
@@ -523,7 +523,7 @@ class Pool:
         for t in going:
             await b.watcher.close_tab(t["target"], sleep=True)
         if going:
-            log.info("Harness Browser %s: %d tab(s) asleep", b.pid, len(going))
+            log.info("Osiris Browser %s: %d tab(s) asleep", b.pid, len(going))
             self._changed()
         return len(going)
 
@@ -596,7 +596,7 @@ class Pool:
                 raise
             args = {**args, "filePaths": staged}
             asked_before = {k: dict(v) for k, v in b.watcher.choosers.items()} if b.watcher else {}
-            # done by Harness, never by the tools child: it gets no file path at all (its own path checks stay on).
+            # done by Osiris, never by the tools child: it gets no file path at all (its own path checks stay on).
             # A click on the field or the button opens the page's file picker, which the watcher catches and fills.
         if name == cdm.UPLOAD_TOOL and staged is None:   # never the child's own upload_file
             return _error("upload_file: give filePaths, the files of your folder to give to the page.")
@@ -607,7 +607,7 @@ class Pool:
             async with t.lock:
                 await self._level(b)
                 try:
-                    if staged is not None:              # upload_file: by Harness (_upload), never by the child
+                    if staged is not None:              # upload_file: by Osiris (_upload), never by the child
                         res = await self._upload(b, t, str(args.get("uid") or ""), staged, asked_before,
                                                  snapshot=args.get("includeSnapshot") is True, handed=given)
                     elif keyed:                         # real key presses, sent by us (keys.py)
@@ -921,7 +921,7 @@ class Pool:
                 handed["files"] = True
             await cdp.call("DOM.setFileInputFiles", {"files": kept, "nodeId": nodes[0]}, session=s, timeout=15)
         except Exception as e:  # noqa: BLE001 - a page that changed meanwhile
-            log.info("Harness Browser %s: upload to the file field failed: %s", b.pid, e)
+            log.info("Osiris Browser %s: upload to the file field failed: %s", b.pid, e)
             return None
         note = "" if len(kept) == len(staged) else " This field takes one file: only the first was given."
         return {"content": [{"type": "text", "text": f"File field filled with {', '.join(kept)}.{note} "
@@ -964,7 +964,7 @@ class Pool:
             try:
                 await b.watcher.cdp_navigate(tab["target"], "about:blank")
             except Exception as e:  # noqa: BLE001
-                log.info("Harness Browser %s: page outside the domains not left: %s", b.pid, e)
+                log.info("Osiris Browser %s: page outside the domains not left: %s", b.pid, e)
                 await b.watcher.close_tab(tab["target"])
             await asyncio.to_thread(domains.blocked, t.owner, url, sites)
             out.append(f"[Osiris] A tab of yours reached {replays.page(url)}, outside this agent's domains: "

@@ -5,13 +5,13 @@
   conflicts, or is already included in the new version (empty). Customizations that apply but touch files the
   new version also changed are flagged "review". Uncommitted edits, edits of the shipped web build (they cannot
   be customizations) and extensions the new version no longer supports (manifest "api") are reported too.
-  Verdict: "up_to_date" | "simple" (the button just updates) | "adapt" (a Harness session adapts first).
+  Verdict: "up_to_date" | "simple" (the button just updates) | "adapt" (an Osiris session adapts first).
 - verify(): after an update (or on demand), every extension is loaded and every widget computed, and the check
   command of each customization (`maxxing custom save ... --check "<cmd>"`) is run. Saved as the last report.
 - after_update(): the restarted server reads the marker written by `maxxing update` and runs verify(); for an
-  update started from the UI (`--smart`) it also opens a Harness session that applies the workspace upgrade
+  update started from the UI (`--smart`) it also opens an Osiris session that applies the workspace upgrade
   notes needing action, so the person who clicked gets them without asking.
-- assist_prompt(): the prompt of the "Update with Harness" session (adapt by intent, test, then switch).
+- assist_prompt(): the prompt of the "Update with Osiris" session (adapt by intent, test, then switch).
 
 State: <state>/update/{preflight.json, report.json, after.json}.
 """
@@ -373,14 +373,14 @@ def after_update() -> dict | None:
     if not rep["ok"]:
         names = [x.get("name") or x.get("title") for x in rep["extensions"] + rep["checks"] if not x["ok"]]
         title = f"After the update to {m['to']}: {rep['problems']} thing(s) to fix"
-        body = "Not working any more: " + ", ".join(names[:5]) + ". Ask Harness to fix it (Settings -> System)."
+        body = "Not working any more: " + ", ".join(names[:5]) + ". Ask Osiris to fix it (Settings -> System)."
         feed.system(title, body, "warning", "system", "/settings/updates")
         from .telegram import gateway
         gateway.system_alert(f"{title}\n{body}")
     notes = upgrade_notes_to_apply(m.get("from") or "", m.get("to") or "") if m.get("smart") or m.get("auto") else []
     if notes and m.get("auto") and not m.get("smart"):
         from .cmd_core import update_topic
-        feed.system(f"Harness updated itself to {m['to']}: upgrade notes to apply",
+        feed.system(f"Osiris updated itself to {m['to']}: upgrade notes to apply",
                     f"This version comes with changes to make in your workspace "
                     f"({', '.join(n['version'] for n in notes[:8])}). Open the topic {update_topic()} and say: update",
                     "info", "system", f"/sessions?path={update_topic_path()}", dedupe=f"auto-update-notes:{m['to']}")
@@ -413,7 +413,7 @@ def _reply_in() -> str:
     return f"\n\nAnswer me in {name}." if name else ""
 
 
-# ---- "Update with Harness" -----------------------------------------------------------------------
+# ---- "Update with Osiris" -----------------------------------------------------------------------
 UNATTENDED = ("Nobody is watching this session: it was started by the automatic update (Settings -> Updates) or by "
               "`maxxing update --with-harness`. Do the whole job without waiting for an answer. Never drop a customization "
               "the new version does not already include, nor an unsaved change: adapt it. If one cannot be adapted safely, leave the current version "
@@ -472,7 +472,7 @@ def assist_prompt(rep: dict, unattended: bool = False) -> str:
 
 
 def start_assist(rep: dict | None = None, unattended: bool = False) -> dict:
-    """Open the Harness session that adapts the changes then updates -> the session."""
+    """Open the Osiris session that adapts the changes then updates -> the session."""
     from .sessions import service
     rep = rep or cached_preflight() or preflight()
     return service.create_session(update_topic_path(), message=assist_prompt(rep, unattended),

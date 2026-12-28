@@ -1,16 +1,16 @@
-"""Kimi Code helper: runs a Harness turn with Moonshot AI's Kimi Code CLI.
+"""Kimi Code helper: runs an Osiris turn with Moonshot AI's Kimi Code CLI.
 
-    python -m maxxing.engines kimi           (Harness's helper protocol: engines/helper.py)
+    python -m maxxing.engines kimi           (Osiris's helper protocol: engines/helper.py)
 
 Kimi Code is driven over the Agent Client Protocol (`kimi acp`, engines/acp.py): its print mode takes the message on
 its command line and does not say what a turn used. One run per message; the message, the MCP servers and their
 secrets go on its stdin.
 
-Its own: each Harness thread gets a Kimi home of its own (<state>/engines/kimi/homes/<thread>: KIMI_CODE_HOME), which
+Its own: each Osiris thread gets a Kimi home of its own (<state>/engines/kimi/homes/<thread>: KIMI_CODE_HOME), which
 holds its sessions and the one file Kimi reads its instructions from (AGENTS.md: the folder's CLAUDE.md, its imports,
 the turn's instructions, the skills) - two sessions never share instructions. The model is given by environment
 (KIMI_MODEL_*: nothing is written to a config file, the key included). Its mode is "yolo" (it asks nothing): what a
-turn may do is Harness's walls in Sandbox mode (CAPS `rules: "sandbox"`). Its own scheduler and self-update are off
+turn may do is Osiris's walls in Sandbox mode (CAPS `rules: "sandbox"`). Its own scheduler and self-update are off
 (a run lasts one message; the version is pinned).
 
 Not carried by its protocol, so declared: no token count per model call and no cost (COST_KIND "none": a budget is
@@ -37,7 +37,7 @@ CAPS: dict = {
 }
 FORWARDED_ENV = ("MAXXING_KIMI_BIN", "FAKE_KIMI_DIR")    # what the runner unit receives (the binary, the test double)
 BIN_ENV, BIN_PATH = "MAXXING_KIMI_BIN", "npm/node_modules/.bin/kimi"   # (helper.fill: home, binary...)
-PIN = "2.8.1"                                # the Kimi Code version Harness was tested with
+PIN = "2.8.1"                                # the Kimi Code version Osiris was tested with
 PACKAGE = "@moonshot-ai/kimi-code"
 NODE_MIN = (22, 19, 0)                       # what that version asks of Node.js
 ADAPTER_VERSION = "1"
@@ -48,9 +48,9 @@ WINDOW = 262_144
 API_DOMAINS = ["openrouter.ai", "api.moonshot.ai", "api.kimi.ai"]
 NOTE = ["It reports no cost and no tokens per call: budgets are refused and the usage shown is the size of the "
         "context.",
-        "Its own scheduled tasks are off: use Harness's scheduled jobs."]
+        "Its own scheduled tasks are off: use Osiris's scheduled jobs."]
 
-# Kimi's tool -> (kind, {its input field: Harness's}); the tool keeps its own name
+# Kimi's tool -> (kind, {its input field: Osiris's}); the tool keeps its own name
 _PATH = {"path": "file_path"}
 TOOLS: dict[str, tuple[str, dict[str, str]]] = {
     "Bash": ("shell", {}),
@@ -112,7 +112,7 @@ class Turn(acp.Turn):
 
 
 class Driver(helper.HelperEngine):
-    """Harness's walls apply what a Policy shapes, in Sandbox mode only (helper.HelperEngine.enforces)."""
+    """Osiris's walls apply what a Policy shapes, in Sandbox mode only (helper.HelperEngine.enforces)."""
     id, label = ID, LABEL
 
 

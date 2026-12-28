@@ -1,5 +1,5 @@
 """Infra page (Settings -> Features -> infra_page): sites, databases, buckets, domains and servers (read-only, except
-connecting another server: /servers/connect may add the Harness SSH key to a Hostinger VPS through its API).
+connecting another server: /servers/connect may add the Osiris SSH key to a Hostinger VPS through its API).
 The snapshot is refreshed in the background (every `infra_refresh_min` minutes while the page is on, first run
 1 minute after start: never during the start-up health check). See docs/dev/API.md#infra."""
 from __future__ import annotations
@@ -271,7 +271,7 @@ async def check_remote(body: RemoteIn):
         else:
             tgt = await asyncio.to_thread(remote_run.target, body.path.strip("/"))
             if tgt is None:
-                raise remote_run.RemoteError("this topic runs on the Harness server", "not_remote")
+                raise remote_run.RemoteError("this topic runs on the Osiris server", "not_remote")
     except remote_run.RemoteError as e:
         raise _remote_err(e) from None
     return await asyncio.to_thread(remote_run.check, tgt)

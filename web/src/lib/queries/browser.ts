@@ -6,7 +6,7 @@ import type {
 } from '../types'
 import { useMut } from './util'
 
-// The Harness Browser (api/browser.py). The bus topic `browser` refreshes every key below (BUS_KEYS).
+// The Osiris Browser (api/browser.py). The bus topic `browser` refreshes every key below (BUS_KEYS).
 export const browserKeys = {
   all: ['browser'] as const,
   status: ['browser', 'status'] as const,

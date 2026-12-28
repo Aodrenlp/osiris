@@ -8,7 +8,7 @@
  *   other static files      stale-while-revalidate (icons, fonts, manifest, favicon)
  *   /api/*, /ext/*, /s/* (shared pages), non-GET, cross-origin   never touched (straight to the network)
  *
- * Web Push ("Harness has finished", server/maxxing/webpush.py): the server sends an EMPTY push; the worker then asks
+ * Web Push ("Osiris has finished", server/maxxing/webpush.py): the server sends an EMPTY push; the worker then asks
  * POST /api/push/pending (same origin, the app's cookie) what to show, one notification per session or per event of
  * the Notifications feed (with its Allow / Deny buttons when it waits for an answer); a tap opens it.
  */
@@ -160,7 +160,7 @@ self.addEventListener('push', (event) => {
       // The page being looked at rings by itself (toast), except on iOS where every push must show a notification.
       const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
       if (items && !/iPad|iPhone|iPod/.test(self.navigator.userAgent) && wins.some((c) => c.visibilityState === 'visible' && c.focused)) return
-      for (const m of items || [{ title: 'Harness', body: '', url: '/', tag: 'mx-push' }]) {
+      for (const m of items || [{ title: 'Osiris', body: '', url: '/', tag: 'mx-push' }]) {
         await self.registration.showNotification(m.title, {
           body: m.body,
           tag: m.tag || undefined,

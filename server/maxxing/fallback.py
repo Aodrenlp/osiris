@@ -2,13 +2,13 @@
 
 Off unless the owner sets a chain: config `engine_fallback` (Settings -> Engine), a scheduled job's `fallback`, an
 agent's `fallback` (agent.json) - all empty by default. Only turns nobody watches (store.unattended: a scheduled
-job's, an agent's run); the owner's conversations stay on the engine Harness runs (Settings -> Engine).
+job's, an agent's run); the owner's conversations stay on the engine Osiris runs (Settings -> Engine).
 
 A chain is a list of entries `engine` or `engine:model` (`codex`, `opencode:local/qwen3:8b`), tried in order. When a
 turn ends on its engine's usage limit or an API error (`Engine.failure_kind`: "limit" or "transient" - after the
 automatic switch to another account of the same engine, engines/accounts.py), the runner queues CONTINUE_TEXT at the
 head of the session's queue with the next entry not tried yet for that message: that turn runs on it. The session
-keeps one thread per engine (runner._switch_thread): the new engine is given what was said before from Harness's
+keeps one thread per engine (runner._switch_thread): the new engine is given what was said before from Osiris's
 history, the prompt and what the stopped turn had done, so it carries on. Each entry is tried at most once per
 message; when the chain is spent the failure is final and the usual retries apply (crons.retry_plan, agents'
 limit retry). The engines themselves are untouched: this only chooses which one runs the next turn.

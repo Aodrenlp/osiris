@@ -1,4 +1,4 @@
-"""The live view of the Harness Browser: for each navigator (navs.py) the tab it shows, its picture (screencast) for
+"""The live view of the Osiris Browser: for each navigator (navs.py) the tab it shows, its picture (screencast) for
 the people watching it, their mouse and keyboard, and the person's tab actions (open, wake, close). Every page it hears
 of goes through the tabs registry (tabs.py: its navigator and who opened it).
 

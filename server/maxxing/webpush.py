@@ -1,4 +1,4 @@
-"""Web Push ("Harness has finished" on the phone, even with the installed app closed). See docs/dev/API.md#push.
+"""Web Push ("Osiris has finished" on the phone, even with the installed app closed). See docs/dev/API.md#push.
 
 Standard Web Push (VAPID, RFC 8292) with no dependency: ES256 on P-256 in pure Python (below) and EMPTY push
 messages (no payload, so no RFC 8291 encryption). Nothing of the conversation goes through the push service of the

@@ -4,7 +4,7 @@ section: Connectivity
 # Voice messages
 
 Talk instead of typing - in the browser with the mic button, and from your phone with Telegram voice
-notes. Harness reads the transcript.
+notes. Osiris reads the transcript.
 
 ## Choose a model (Settings -> Voice)
 
@@ -82,7 +82,7 @@ Language) if you always speak the same one, or for very short or noisy notes.
   took.
 
 ## Listen to an answer
-**Right click** an answer (a **long press** on a phone) -> **Listen**. Harness reads it aloud with Piper, the voice of
+**Right click** an answer (a **long press** on a phone) -> **Listen**. Osiris reads it aloud with Piper, the voice of
 this server (install Piper in Settings -> Voice -> Speech synthesis), in the language of the answer
 - English, French, German, Spanish or Chinese - with the voice you chose for that language, else the default one. The
 voice is downloaded the first time a language is read (about 60 MB; the message tells you and offers to install it).
@@ -97,7 +97,7 @@ Send a **voice note** or a **round video note** in a session thread (an audio fi
 1. the bot replies with `🎤 <transcript>`,
 2. the transcript is sent to the topic's session as your message (the audio file is attached, saved
    under `<topic>/attachments/voice/YYYY-MM/`),
-3. Harness answers as usual.
+3. Osiris answers as usual.
 
 If voice messages are off, the bot replies with a short hint instead.
 
@@ -108,7 +108,7 @@ second notification). A long answer is spoken from its start - about a minute an
 Code blocks and addresses are skipped. It uses the local voice of Settings -> Voice -> Speech synthesis (Piper must be
 installed there), in the language of the answer; nothing is sent if the voice is not ready.
 
-## Voice mode (talk with Harness)
+## Voice mode (talk with Osiris)
 The **voice mode** button (sound waves, in the bar of a session, or next to *Send* on an agent's page) starts a call. A voice answers you at once and
 talks with you; anything real (look something up, check, change, create...) it hands to the session - the session keeps its files and tools - **in your own words**, and tells you the outcome when the session is done.
 Everything handed over appears in the session as your messages, so nothing happens out of sight.
@@ -140,7 +140,7 @@ Everything handed over appears in the session as your messages, so nothing happe
     Chinese 210 MB) and its **speed**. The voice always matches the language of what it says. There is **no Japanese
     voice**: the only free one forbids commercial use, so Japanese text is not read aloud (use a cloud voice for a call in Japanese).
   - **Cloud (realtime)** uses OpenAI Realtime or Gemini Live with your own API key. The provider handles
-    speech directly and bills usage. The standard transcription and Piper settings do not apply to these calls. Harness finds the keys in the Keys vault (`OPENAI_API_KEY`,
+    speech directly and bills usage. The standard transcription and Piper settings do not apply to these calls. Osiris finds the keys in the Keys vault (`OPENAI_API_KEY`,
     `GEMINI_API_KEY`, or any key whose name contains OPENAI / GEMINI) and asks which one to use when there are
     several. Your key never leaves the server: each call gets a short-lived token. The audio goes to that provider.
     A long call goes on by itself when the provider renews its connection (Gemini every 10 minutes or so), and
@@ -168,9 +168,9 @@ provider, like your voice. The screen button again -> **Stop sharing the screen*
 
 **Settings -> Voice -> Voice mode -> Wake word** (off by default): choose a phrase (1 to 5 words, in any language),
 turn it on, and saying it starts the voice mode of the session open in front of you, hands free. What you say right
-after the phrase ("Hey Harness, what is on my list today?") is your first message of the call.
+after the phrase ("Hey Osiris, what is on my list today?") is your first message of the call.
 
-- It listens only while a Harness tab is **visible** and the microphone was allowed (turning it on asks once).
+- It listens only while an Osiris tab is **visible** and the microphone was allowed (turning it on asks once).
 - It needs the **local dictation** (Whisper on this server, Settings -> Voice): each burst of speech goes to your
   server only, is heard there and deleted at once. Nothing goes to an outside service, nothing is kept or logged.
 - A noisy room may start it now and then: choose a phrase of 2 or 3 words that you do not say otherwise.

@@ -1,4 +1,4 @@
-// A project, a topic or an agent and the Harness Browser: may its turns use it (a project or a topic can inherit the
+// A project, a topic or an agent and the Osiris Browser: may its turns use it (a project or a topic can inherit the
 // switch, an agent always chooses), which profile (sessions: their project's; an agent: its project's unless it picks
 // another), where that profile's pages go out, "Open the browser" (BrowserWindow on that profile). Profiles and
 // connections themselves are set up on the Browser page.

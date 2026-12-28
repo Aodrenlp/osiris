@@ -1,5 +1,5 @@
 // "What changes with <engine>": the box of a beta engine's tab (and, compact, of the confirmation that switches
-// Harness to it). Every line is GENERATED from the engine's capabilities, never written per engine: a new engine gets
+// Osiris to it). Every line is GENERATED from the engine's capabilities, never written per engine: a new engine gets
 // its box for free and the box cannot drift from the table below it. What the engine's module adds (`note`) comes after.
 import * as React from 'react'
 import { Link } from 'react-router'

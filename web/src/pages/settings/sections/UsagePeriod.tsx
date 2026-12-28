@@ -7,7 +7,7 @@ import { EASE_OUT, reducedMotion } from '@/lib/presence'
 import { cn } from '@/lib/utils'
 
 /** The period of Settings -> Usage -> Tokens: a preset counted from today, or days picked in the calendar.
- *  Dates are YYYY-MM-DD (the server's `days`, Harness time zone); the arithmetic runs in UTC so that no browser
+ *  Dates are YYYY-MM-DD (the server's `days`, Osiris time zone); the arithmetic runs in UTC so that no browser
  *  time zone moves a day. */
 export type Preset = 'today' | 'yesterday' | 'week' | 'month' | 'lastmonth' | '3' | '7' | '15' | '30' | '90' | 'all'
 export type Period = { p: Preset } | { from: string; to: string }

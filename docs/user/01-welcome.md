@@ -21,7 +21,7 @@ you about and which you turn on or off in Settings → Profile - see [License](l
 | **Session** | One Claude conversation. A topic can have many sessions; each one keeps its history and can be resumed weeks later. |
 | **Memory** | Plain markdown files: `CLAUDE.md` (instructions) and `memory.md` (what was learned) at three levels: workspace, project, topic. Claude loads them automatically. |
 | **Skills** | Instructions Claude Code loads when they are relevant. Osiris ships skills to set itself up, diagnose problems, write extensions and keep memory tidy. |
-| **Cron (job)** | A shell command or a Harness prompt run on a schedule, with history and Telegram reports. |
+| **Cron (job)** | A shell command or an Osiris prompt run on a schedule, with history and Telegram reports. |
 
 A session started in `projects/acme/topics/blog/` automatically knows the global memory, the
 `acme` project memory and the `blog` topic memory. You never have to re-explain the context.
@@ -67,16 +67,16 @@ layout (more topics in `system`, a `tutorial` project with one topic per lesson)
   with its role, its memory and a little character; they start by themselves (a schedule, a webhook, a notification,
   their Telegram thread, another agent), within a daily budget. See [Agents](agents). A [group](agent-groups) puts
   several of them in one conversation: you write, they answer in turn and hand work to each other.
-- **Harness Browser** (Settings -> Features): a Chromium on your server for sites without an API - Claude opens
+- **Osiris Browser** (Settings -> Features): a Chromium on your server for sites without an API - Claude opens
   pages, clicks and fills forms, you watch it live and take over for a captcha or a sign-in. Profiles keep sign-ins
   apart, and an exit can send a profile's pages out by your phone or a proxy instead of the server's address. See
-  [Harness Browser](browser).
+  [Osiris Browser](browser).
 - **Devices** (Settings -> Features): Claude uses your own computers and phones with the Harness Link app - it sees
   the screen, clicks, types and opens apps; you choose View only or Control per device, watch it live and take over.
   See [Devices](devices).
-- **Engines** (Settings -> Engine): the coding agent that does the work, the same for the whole of Harness. Claude
+- **Engines** (Settings -> Engine): the coding agent that does the work, the same for the whole of Osiris. Claude
   Code by default, or Codex (ChatGPT subscription or OpenAI key) and OpenCode (any model with a provider's key, free
-  OpenRouter models included), Kimi Code, DeepSeek Harness, Qwen Code, GitHub Copilot CLI, Mistral Vibe, Grok Build, Antigravity and Maxxing Code, all in beta: what differs from Claude Code is listed in Settings -> Engine. **Switch all of Harness to …** first lists what that engine would
+  OpenRouter models included), Kimi Code, DeepSeek Harness, Qwen Code, GitHub Copilot CLI, Mistral Vibe, Grok Build, Antigravity and Maxxing Code, all in beta: what differs from Claude Code is listed in Settings -> Engine. **Switch all of Osiris to …** first lists what that engine would
   refuse; what it cannot do stays greyed with the reason. Subscriptions and keys are chosen in Settings -> Providers. See [Engines](engines) and the page of each engine:
   [Claude Code](engine-claude-code), [Codex](engine-codex), [OpenCode](engine-opencode), [Kimi Code](engine-kimi),
   [DeepSeek Harness](engine-deepseek-harness), [Qwen Code](engine-qwen), [GitHub Copilot CLI](engine-copilot),
@@ -84,20 +84,20 @@ layout (more topics in `system`, a `tutorial` project with one topic per lesson)
   accounts per engine, with an automatic switch at the usage limit: [Accounts](engine-accounts).
 - **Usage** in [Settings](11-settings-and-keys.md) shows credit alerts and filtered exports. Interactive [sessions](04-sessions.md) can ask you to choose an option or type a reply.
 - **Local models** (Settings -> Features): a page with every AI model of your server: text (Ollama, LM Studio...) and
-  images (LocalAI...) behind one address and an API key, usable from any app, anywhere your Harness answers, and the
-  voice models Harness uses; a session installs what is missing. See
+  images (LocalAI...) behind one address and an API key, usable from any app, anywhere your Osiris answers, and the
+  voice models Osiris uses; a session installs what is missing. See
   [Local models](local-models).
-- **Accounts** (Settings -> Features): several people on one server, each with a Harness of their own in a separate
+- **Accounts** (Settings -> Features): several people on one server, each with an Osiris of their own in a separate
   container; you give each account its share of the server, decide what it may use, and can show your own product
   name and logo. See [Accounts](accounts).
 - **Jarvis** (Settings -> Features): one assistant to talk to - it creates projects and topics, hands the work to
   sessions and agents, gets their answers back and carries on the conversation, with a morning brief and a night
   pass that tidies its memory. See [Jarvis](jarvis).
 - **Webhooks and events** (in **Settings -> Automate**): URLs that other services call (Stripe, GitHub, forms, n8n,
-  a phone Shortcut) and "when this happens in Harness, do that", without AI: run a script, call a URL, store the data,
-  post a notification. **New webhook** / **New event** on the page, or ask Harness. See [Webhooks](webhooks) and [Events](events).
+  a phone Shortcut) and "when this happens in Osiris, do that", without AI: run a script, call a URL, store the data,
+  post a notification. **New webhook** / **New event** on the page, or ask Osiris. See [Webhooks](webhooks) and [Events](events).
 - **Tasks** (optional, **Settings -> Features**): a kanban board stored in `tasks.json`, which Claude can read and update.
-- **Crons** (in **Settings**): scheduled shell commands or Harness prompts, with history and Telegram reports.
+- **Crons** (in **Settings**): scheduled shell commands or Osiris prompts, with history and Telegram reports.
 - **Telegram**: talk to the same sessions from your phone, in one chat or with one thread per open session.
 - **Backup**: your memory pushed every day to a private GitHub repository.
 - **Dashboard and extensions**: built-in widgets plus your own widgets and pages.
@@ -105,7 +105,7 @@ layout (more topics in `system`, a `tutorial` project with one topic per lesson)
   second brain or a freelance business - their topics already know the job (Settings -> Templates).
 - **Notifications**: a feed next to the widgets, its unread count on Home in the sidebar (and a Telegram thread if you want) for cron jobs, sales,
   orders, deployments and your scripts - Stripe, Shopify, GitHub or any webhook, or `maxxing feed post`.
-- **Your look**: a theme (*Solid*, *Glass*, or one Harness makes for you), light or dark, six accent colors (the logo follows), a neutral or tinted background,
+- **Your look**: a theme (*Solid*, *Glass*, or one Osiris makes for you), light or dark, six accent colors (the logo follows), a neutral or tinted background,
   23 interface fonts and 11 code fonts.
 - **Customize and import**: change the product's code and keep your changes across updates; import
   your memory and skills from another agent.

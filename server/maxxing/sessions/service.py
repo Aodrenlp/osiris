@@ -54,7 +54,7 @@ def _thread_engine(m: dict) -> str:
 
 
 def _check_engine(engine: str | None) -> str:
-    """A session's own engine ("" = the engine of the whole of Harness): one this version can run. Whether it is
+    """A session's own engine ("" = the engine of the whole of Osiris): one this version can run. Whether it is
     installed and connected is the caller's check (api/engines.check_switch) and, at each turn, the runner's."""
     engine = (engine or "").strip()
     if engine and not engines.usable(engine):
@@ -538,7 +538,7 @@ def create_session(path: str, message: str | None = None, title: str | None = No
     given = (title or "").strip()[:120]
     model = _check_model(model)
     effort = _check_effort(effort)
-    engine = _check_engine(engine)                      # its own engine ("" = the engine of the whole of Harness)
+    engine = _check_engine(engine)                      # its own engine ("" = the engine of the whole of Osiris)
     meta = store.new_meta(p, given or _default_title(p, message), model=model or "", engine=engine,
                           source=source, notify=notify, cron=cron, env=env, timeout_s=timeout_s, plan_mode=plan_mode,
                           permission_mode=permission_mode)
@@ -1027,7 +1027,7 @@ def update_session(sid: str, title: str | None = None, model: str | None = None,
                    plan_mode: bool | None = None, favorite: bool | None = None,
                    path: str | None = None, effort: str | None = None, push: bool | None = None,
                    engine: str | None = None) -> dict:
-    """`engine`: the session's own engine for its next turns ("" = back to the engine of the whole of Harness). A model
+    """`engine`: the session's own engine for its next turns ("" = back to the engine of the whole of Osiris). A model
     the new engine does not run is dropped with it (its default answers), unless `model` names another one."""
     cur = _require(sid)
     if engine is not None:
@@ -1056,7 +1056,7 @@ def update_session(sid: str, title: str | None = None, model: str | None = None,
                 m.pop("engine_choice", None)
             now, mdl = engines.of_session(m, cfg), _text(m.get("model"))
             # a bare id is a model of the old engine's own provider (Codex's gpt-5 is no Claude model): dropped too,
-            # unless it is a Claude id going to Claude Code (`sonnet` picked while Harness ran on OpenCode)
+            # unless it is a Claude id going to Claude Code (`sonnet` picked while Osiris ran on OpenCode)
             bare_other = now != was and mdl and not engines.provider_of(mdl) and \
                 not (now == engines.DEFAULT and engines._claude_id(mdl))
             if model is None and (not engines.model_fits(now, mdl) or bare_other):
@@ -1441,7 +1441,7 @@ def _add_task_starts(f, before: int, events: list[dict]) -> None:
     """A task whose task_started line is before the page (a long agent: its progress lines only) would show
     without its kind (the UI hides tasks of unknown kind): copy kind / background / description / agent_type
     of that line onto the task's first event of the page. Only lines that can be a start are parsed (`task_started`,
-    or a Harness `task` event with its kind)."""
+    or an Osiris `task` event with its kind)."""
     first: dict[str, dict] = {}
     for e in events:
         if e["type"] == "task":
@@ -1475,7 +1475,7 @@ def _add_task_starts(f, before: int, events: list[dict]) -> None:
         if pos > 0 and i < 0:
             carry, body = buf, b""
         for ln in reversed(body.split(b"\n")):
-            # the start of a task: Claude's own `task_started` line (an old log) or Harness's `task` event with its
+            # the start of a task: Claude's own `task_started` line (an old log) or Osiris's `task` event with its
             # kind (the journal since its v2 events)
             if b"task_started" not in ln and not (b'"type": "task"' in ln and b'"kind"' in ln):
                 continue

@@ -1,6 +1,6 @@
 // The small form of Settings -> Webhooks / Events (new or change), like the cron editor. It covers the common case:
-// a source (or a Harness event) and one action. What it does not show (filters, headers, stored fields, queue, size)
-// is kept as it is on a change; Harness sets those from a session (`maxxing webhooks`, docs 37 / 38).
+// a source (or an Osiris event) and one action. What it does not show (filters, headers, stored fields, queue, size)
+// is kept as it is on a change; Osiris sets those from a session (`maxxing webhooks`, docs 37 / 38).
 import * as React from 'react'
 import { useT, type TKey } from '@/i18n'
 import { isApiError } from '@/lib/api'

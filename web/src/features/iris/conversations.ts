@@ -9,7 +9,7 @@ import type { Session } from '@/lib/types'
 
 /* ------------------------------------------------------------------ the order chosen by hand */
 
-/** By date, unless the topic was ordered by hand (the order Harness keeps in the topic): then that order, the
+/** By date, unless the topic was ordered by hand (the order Osiris keeps in the topic): then that order, the
  *  conversations it does not know yet (new ones) on top. */
 export function sortSessions(list: Session[], saved?: string[]): Session[] {
   const byDate = [...list].sort((a, b) => b.updated - a.updated)

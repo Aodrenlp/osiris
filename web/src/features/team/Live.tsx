@@ -1,6 +1,6 @@
 // Team in the background of every page (Settings -> Features -> team_page on): the user's presence for their
-// contacts while Harness is open and visible, and a new message of a chat that is not on screen: a system
-// notification when Harness is in the background, else the message itself in a popup to read and answer (MessagePopup).
+// contacts while Osiris is open and visible, and a new message of a chat that is not on screen: a system
+// notification when Osiris is in the background, else the message itself in a popup to read and answer (MessagePopup).
 import * as React from 'react'
 import { useNavigate } from 'react-router'
 import { teamPresence, useTeam } from '@/lib/queries'

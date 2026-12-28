@@ -40,12 +40,12 @@ def installed() -> bool:
 
 # ==== accounts (engines/accounts.py, docs/dev/ENGINES.md "Accounts") =================================================
 # The live subscription credential is ONE of: the token of `claude setup-token` (secrets.json `claude_oauth_token`),
-# or the `claude login` file of the config folder. Harness's precedence is token, API key, file (claude_auth); an
+# or the `claude login` file of the config folder. Osiris's precedence is token, API key, file (claude_auth); an
 # API key is no subscription (capture says None). Applying an account leaves exactly one live credential: the
 # token (and no key; the file stays, inert) or the file (and no token, no key). Signing in with a token already
 # replaces an API key in Settings, so a switch does the same. The folder itself (transcripts, MCP servers, settings)
 # is shared by every account and never touched. Claude Code renews its login IN PLACE: a turn of the previous account
-# can write it back after a switch, `account_same` tells whose it is and Harness puts the active account back.
+# can write it back after a switch, `account_same` tells whose it is and Osiris puts the active account back.
 def account_capture() -> dict | None:
     from maxxing import claude_auth, config
     s = config.load_secrets()
@@ -106,8 +106,8 @@ def account_clear() -> None:
 
 # ==== the driver (docs/dev/ENGINES.md) ===============================================================================
 # Claude Code is driven from the runner's own process: `launch` gives the `claude -p` command, `ClaudeStream`
-# translates its stream-json lines into Harness events, `encode_*` write its control lines. `legacy_events` reads
-# the journals written before Harness stored its own events (raw stream-json lines).
+# translates its stream-json lines into Osiris events, `encode_*` write its control lines. `legacy_events` reads
+# the journals written before Osiris stored its own events (raw stream-json lines).
 import json as _json        # noqa: E402
 import math as _math        # noqa: E402
 import os as _os            # noqa: E402
@@ -151,7 +151,7 @@ def secret_paths(home: Path) -> list[Path]:
 
 
 def mcp_store():
-    """Harness's MCP store (engines.mcp_store): the list Claude Code keeps, its OAuth sign-ins."""
+    """Osiris's MCP store (engines.mcp_store): the list Claude Code keeps, its OAuth sign-ins."""
     from maxxing.engines import claude_mcp
     return claude_mcp
 
@@ -167,7 +167,7 @@ def through_provider(provider: dict, key: str, name: str) -> dict:
             "ANTHROPIC_DEFAULT_OPUS_MODEL": name, "ANTHROPIC_SMALL_FAST_MODEL": name}
 
 
-# What Harness supports with this engine today (the keys: engines/__init__.py; docs/dev/ENGINES.md section 3)
+# What Osiris supports with this engine today (the keys: engines/__init__.py; docs/dev/ENGINES.md section 3)
 CAPS: dict = {
     "vendor": "Anthropic", "status": "ready", "rules": "native", "auth": ["subscription", "api_key"], "resume": True, "steer":
     True, "inject": True, "aside": True, "plan_mode": True, "approvals": True, "modes": ["bypass",
@@ -210,7 +210,7 @@ def claude_bin() -> str:
 
 
 def config_env(env: dict | None = None) -> dict[str, str]:
-    """`CLAUDE_CONFIG_DIR` when Harness has Claude Code's folder of its own (config `claude_dir`), else nothing."""
+    """`CLAUDE_CONFIG_DIR` when Osiris has Claude Code's folder of its own (config `claude_dir`), else nothing."""
     from maxxing import config
     own = config.load_config().get("claude_dir")
     if env is not None and own:
@@ -251,7 +251,7 @@ def permission_args(mode: str) -> tuple[list[str], dict[str, str]]:
 
 
 # Claude Code sends subagents to the background by default: the turn ends, then waits for a notification to carry on
-# (slower, and in Harness 91 % of the agents went there). Unless `background_agents` is on, each turn asks for
+# (slower, and in Osiris 91 % of the agents went there). Unless `background_agents` is on, each turn asks for
 # foreground agents - several in one message still run in parallel - and keeps background ones for when the user
 # asks for them.
 FOREGROUND_AGENTS = ("Subagents (Agent tool): run them in the foreground, always passing run_in_background: false, "
@@ -267,7 +267,7 @@ def compact_window_env(limit: int | None) -> int | None:
 
 
 # Claude Code lists every skill (name + description) in each prompt within 1% of the context window (x4 characters):
-# 8,000 on a 200k model, where its own skills already take ~6,000 and those of Harness lose their description (picked
+# 8,000 on a 200k model, where its own skills already take ~6,000 and those of Osiris lose their description (picked
 # 13 times in 16 instead of 16, bench of 30/11). 3% fits them all; it is a ceiling, a listing costs only its length.
 SKILL_LISTING_FRACTION = 0.03
 SKILL_LISTING_MAX = 0.2                     # above: the list would crowd out the conversation, Claude Code's own is used
@@ -532,9 +532,9 @@ def _system(ev: dict) -> list[dict]:
                                   and (s["name"].startswith("claude.ai ") or s.get("source") == "claudeai")]
         return [out]
     if sub == "compact_boundary":
-        return [C.ev("note", text="Harness compacted its context automatically.", level="info")]
+        return [C.ev("note", text="Osiris compacted its context automatically.", level="info")]
     if sub == "status" and ev.get("status") == "compacting":    # the start: a summary that may take a minute
-        return [C.ev("note", text="Harness is compacting its context…", level="info", compacting=True)]
+        return [C.ev("note", text="Osiris is compacting its context…", level="info", compacting=True)]
     if sub == "status" and (ev.get("compact_result") == "failed" or ev.get("compact_error")):
         why = str(ev.get("compact_error") or "").strip()[:300]
         return [C.ev("note", text="Compaction failed" + (f": {why}" if why else "."), level="warn")]
@@ -634,7 +634,7 @@ def _result(ev: dict) -> dict:
 
 
 def translate(ev: dict, seen: set | None = None) -> list[dict]:
-    """One stream-json object of Claude Code -> Harness events. `seen`: the message ids whose usage was given (one
+    """One stream-json object of Claude Code -> Osiris events. `seen`: the message ids whose usage was given (one
     set per process; None = no `usage` events, for the stateless reading of an old journal)."""
     t = ev.get("type")
     if ev.get("parent_tool_use_id"):                     # inside a sub-agent: only what it calls matters
@@ -666,7 +666,7 @@ def translate(ev: dict, seen: set | None = None) -> list[dict]:
 
 
 def legacy_events(ev: dict) -> list[dict]:
-    """A line of a journal written before Harness stored its own events (raw stream-json, clipped, with the runner's
+    """A line of a journal written before Osiris stored its own events (raw stream-json, clipped, with the runner's
     `mx_*` keys) -> the events it would be today. Stateless: no `usage`, nothing transient."""
     return [e for e in translate(ev) if e["type"] in C.SERVED and not e.get("sub")]
 

@@ -63,7 +63,7 @@ export function ResourceRow({ r, byId, v, onOpen }: { r: InfraResource; byId: Ma
               <Icon className="size-3" /> {tDyn(t, `infra.kind.${r.kind}`, r.kind)}
             </Badge>
           )}
-          {r.details.harness && <Badge variant="muted">Harness</Badge>}
+          {r.details.harness && <Badge variant="muted">Osiris</Badge>}
           {r.details.sandbox && <Badge variant="muted">{t('infra.sandboxed')}</Badge>}
           {r.details.system && <Badge variant="muted">{t('infra.system')}</Badge>}
         </span>
@@ -149,7 +149,7 @@ function TierTitle({ tier }: { tier: 'own' | 'hosted' }) {
   )
 }
 
-/** Subtitle of a place block: who runs it and how Harness reads it. */
+/** Subtitle of a place block: who runs it and how Osiris reads it. */
 function placeSub(p: Place, v: InfraView, t: TFn, domains: boolean, mask: (s: string) => string) {
   if (p.tier === 'none') return t('infra.place.noneSub')
   if (domains) return t(p.tier === 'own' ? 'infra.place.pointsOwn' : 'infra.place.pointsHosted', { name: p.sensitive ? mask(p.label) : p.label })

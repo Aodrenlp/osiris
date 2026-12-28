@@ -333,7 +333,7 @@ export function UserMessage({
   attachments: string[]
   at?: number
   source?: string
-  /** Not typed by the owner (another session, an agent, a job, Harness): a card with who sent it. */
+  /** Not typed by the owner (another session, an agent, a job, Osiris): a card with who sent it. */
   from?: MessageFrom
   /** The part of the text for the owner (the rest is instructions for Claude). */
   shown?: string

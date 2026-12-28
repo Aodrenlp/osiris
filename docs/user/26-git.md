@@ -11,7 +11,7 @@ Osiris shows git as pictures: the branches, the commits, what is not pushed yet.
   rights on each; click one to see all its branches and commits. Turn it on in Settings -> Features.
 
 The graphs are read-only: nothing is ever committed or pushed from them. A pull request opened from the page is
-the exception: you can comment, approve, merge or close it (see [Pull requests in Harness](code#pull-requests-in-harness)).
+the exception: you can comment, approve, merge or close it (see [Pull requests in Osiris](code#pull-requests-in-harness)).
 
 ## Graphs in the chat
 
@@ -69,7 +69,7 @@ The repository must be inside the files root (`/root` by default): the same fold
   write, triage, read) is at the top of the repository once it is open.
 - Click a repository: the graph of its branches and commits (the 200 most recent, **Show more** for up to 1,000),
   the details of a commit (in a sheet from the bottom on a phone or a tablet), and for GitHub the pull
-  requests (**Open / To review / Closed**; click one to open it in Harness). The short id at the end of a line is a link to the commit on GitHub, when it is there. A clone linked to GitHub has a button to switch between the server's copy and GitHub (which shows every
+  requests (**Open / To review / Closed**; click one to open it in Osiris). The short id at the end of a line is a link to the commit on GitHub, when it is there. A clone linked to GitHub has a button to switch between the server's copy and GitHub (which shows every
   branch, even those not fetched on the server). With many branches, the lines of the graph squeeze on a narrow
   screen and long branch names end with "…" (full name on hover).
 

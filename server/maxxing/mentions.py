@@ -19,7 +19,7 @@ SESSIONS = 60                             # most recent sessions offered
 
 def _plain(name: str) -> str:
     """A name chosen elsewhere (a Team contact's, set by their server; a session title, an agent name) as it goes into the prompt: one line, no
-    brackets or backticks that could pass for Harness's own notes or for a command."""
+    brackets or backticks that could pass for Osiris's own notes or for a command."""
     return " ".join(str(name or "").replace("`", "'").replace("[", "(").replace("]", ")").split())[:64]
 
 

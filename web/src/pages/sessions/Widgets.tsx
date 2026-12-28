@@ -77,7 +77,7 @@ export function ModelPicker({
   /** The engine that answered the last turn (Session.engine): when the next turns run on another one, the button
    *  shows what comes next, not the model of an engine that is no longer the session's. */
   lastEngine?: string
-  /** The session's own engine ("" = the engine of the whole of Harness): its models are the ones listed. */
+  /** The session's own engine ("" = the engine of the whole of Osiris): its models are the ones listed. */
   engine?: string
   /** Shown with it: the engines that are ready, to run the next turns on another one (the model goes back to that
    *  engine's default). Absent: the list of engines is not offered. */
@@ -98,7 +98,7 @@ export function ModelPicker({
   defaultModel?: string
 }) {
   const t = useT()
-  // the list of the session's engine (its own choice, else Harness's): its own models, then the favourites of
+  // the list of the session's engine (its own choice, else Osiris's): its own models, then the favourites of
   // Settings -> Engine
   const eng = useSessionEngine(engine)
   const { data } = useChatModels(eng.id)
@@ -106,7 +106,7 @@ export function ModelPicker({
   const { data: all_engines } = useEngines()
   // the engines that can answer now; a choice is only offered when there is one to make
   const ready = (all_engines?.engines || []).filter((e) => e.ready || e.id === eng.id)
-  // (a session with its own engine can always come back to following Harness's, even when it is the only one ready)
+  // (a session with its own engine can always come back to following Osiris's, even when it is the only one ready)
   const engines = onEngine && (ready.length > 1 || !!engine) ? ready : []
   const confirmSwitch = async () => {
     const ctx = contextTokens ?? 0
@@ -120,7 +120,7 @@ export function ModelPicker({
   }
   const pickEngine = async (id: string) => {
     // the row marked default = follow Settings -> Engine: clears the session's own choice even when it is that same
-    // engine now (a later change of Harness's engine then moves the session too)
+    // engine now (a later change of Osiris's engine then moves the session too)
     if (id === eng.active && engine) {
       if (eng.id !== id && !(await confirmSwitch())) return
       onEngine?.('')

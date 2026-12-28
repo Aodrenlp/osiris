@@ -58,7 +58,7 @@ def _sh(*cmd: str, timeout: int = 120, input: str | None = None, env: dict | Non
 
 # ---- can this machine host it? ------------------------------------------------------------------------------------
 
-WHY_NOT = {"not_root": "the mail server needs Harness to run as root",
+WHY_NOT = {"not_root": "the mail server needs Osiris to run as root",
            "not_debian": "the mail server installs on Debian and Ubuntu (apt and systemd)"}
 
 
@@ -80,7 +80,7 @@ def unsupported() -> str | None:
 
 def foreign_packages() -> list[str]:
     """Mail packages already on the machine before our install: someone else's mail server. Postfix, Dovecot and
-    OpenDKIM installed by Harness are ours; Exim or Sendmail installed since are always someone else's."""
+    OpenDKIM installed by Osiris are ours; Exim or Sendmail installed since are always someone else's."""
     if dry():
         return []
     ours = store.installed() or _ours().exists()
@@ -95,7 +95,7 @@ def foreign_packages() -> list[str]:
 
 
 def _ours() -> Path:
-    """Marks the mail packages as installed by Harness (a failed install can then be tried again)."""
+    """Marks the mail packages as installed by Osiris (a failed install can then be tried again)."""
     return store.root() / "installed-by-harness"
 
 
@@ -130,7 +130,7 @@ def _services_before() -> tuple[list[str], list[str]]:
 
 def claim() -> None:
     """From here the mail packages are ours: written before they are installed, so that an install cut in the middle
-    (a restart of Harness) is simply run again."""
+    (a restart of Osiris) is simply run again."""
     store.root().mkdir(parents=True, exist_ok=True)
     _ours().touch()
 
@@ -149,7 +149,7 @@ def port_busy(port: int) -> bool:
 # ---- packages and configuration -----------------------------------------------------------------------------------
 
 def install_packages() -> None:
-    # needrestart (Ubuntu) restarts services after a package install - Harness itself among them, in the middle of this
+    # needrestart (Ubuntu) restarts services after a package install - Osiris itself among them, in the middle of this
     env = {"DEBIAN_FRONTEND": "noninteractive", "NEEDRESTART_SUSPEND": "1"}
     _sh("debconf-set-selections", input="postfix postfix/main_mailer_type select No configuration\n")
     code, out = _sh("apt-get", "install", "-y", "--no-install-recommends", *PACKAGES, timeout=900, env=env)
@@ -370,7 +370,7 @@ def signature() -> str:
 
 def install_timer() -> None:
     """Every day `maxxing mailserver refresh`: the certificate Caddy renewed (or got from another authority), and the
-    configuration written again after an upgrade of Dovecot or of Harness."""
+    configuration written again after an upgrade of Dovecot or of Osiris."""
     if dry():
         return
     from ..crons import maxxing_bin

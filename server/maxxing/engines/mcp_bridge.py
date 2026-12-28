@@ -1,6 +1,6 @@
 """The MCP servers of a turn for an engine that is not Claude Code. Stdlib only (the helpers run it).
 
-Harness's own servers come with the turn (`contract.mcp_servers(spec)`: the browser, the devices, and with `mcp_auto`
+Osiris's own servers come with the turn (`contract.mcp_servers(spec)`: the browser, the devices, and with `mcp_auto`
 the servers chosen for the turn); when the turn is not restricted (`spec.mcp_strict` False) every server of Settings
 -> MCP that Claude Code would load in the folder is added (mcp_auto.candidates: user scope, then local and approved
 project ones). `${VAR}` / `${VAR:-default}` in their values are expanded from the turn's environment (the Keys vault).

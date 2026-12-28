@@ -1,4 +1,4 @@
-"""Claude Code's subagent format (`.claude/agents/<name>.md`) for Harness agents.
+"""Claude Code's subagent format (`.claude/agents/<name>.md`) for Osiris agents.
 
     ---
     name: writer
@@ -9,7 +9,7 @@
     ---
     The role (system prompt)...
 
-`export_md` writes an agent in that format (its role = the body), `parse_md` reads one (fields Harness has no
+`export_md` writes an agent in that format (its role = the body), `parse_md` reads one (fields Osiris has no
 equivalent for - mcpServers, hooks, memory, skills... - are listed in `ignored`), and `subagents` gives the
 `--agents` JSON that makes the agents of a topic (option `subagent`) callable from the topic's own sessions.
 """

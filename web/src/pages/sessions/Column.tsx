@@ -653,7 +653,7 @@ export function SessionColumn({ col, sid, variant, index, count, place, agentRun
 
   const tgLinked = !!tg?.configured && !!tg?.chat
   // a session on another engine (Settings -> Engine) does not need Claude's sign-in
-  const eng = useSessionEngine(session?.engine_choice)   // the session's engine (its own, else Harness's): what the chat offers comes from it
+  const eng = useSessionEngine(session?.engine_choice)   // the session's engine (its own, else Osiris's): what the chat offers comes from it
   const planOk = !eng.caps || eng.caps.plan_mode      // no plan mode: greyed (an old one can still be switched off)
   // what the active engine cannot do is greyed with this reason, never hidden
   const notWith = t('engoff.notWith', { engine: eng.caps?.label || eng.id })
@@ -680,7 +680,7 @@ export function SessionColumn({ col, sid, variant, index, count, place, agentRun
   const actions = {
     rename: (title: string) => patch.mutate({ id: sid, title }),
     model: (model: string) => patch.mutate({ id: sid, model }),
-    // its own engine for the next turns ("" = Harness's); the server drops a model that engine does not run
+    // its own engine for the next turns ("" = Osiris's); the server drops a model that engine does not run
     engine: (engine: string) => {
       const before = engineSwitching.get(sid) || Promise.resolve(true) // one after the other, in the order picked
       const p = before.then(() => patch.mutateAsync({ id: sid, engine })).then(
@@ -737,7 +737,7 @@ export function SessionColumn({ col, sid, variant, index, count, place, agentRun
   const cutError = session?.state === 'error' ? session.error : null
   const cutOff = !session || !!authReason
   const cutEngine = session?.engine_choice || ''
-  const cutLabel = eng.caps?.label                  // the card names the session's engine, not Harness's
+  const cutLabel = eng.caps?.label                  // the card names the session's engine, not Osiris's
   const cut = React.useMemo<CutActions>(
     () =>
       cutOff
@@ -1367,7 +1367,7 @@ export function NewSessionColumn({ col, variant, index, count, place }: { col: E
   const [effort, setEffort] = React.useState<Effort | ''>('')
   const [planMode, setPlanMode] = React.useState(false)
   const copy = useNewCopy(col.path, hasTask(`new:${col.path}`))
-  const [engine, setEngine] = React.useState('')   // the new session's own engine ("" = Harness's)
+  const [engine, setEngine] = React.useState('')   // the new session's own engine ("" = Osiris's)
   const eng = useSessionEngine(engine)
   const planOk = !eng.caps || eng.caps.plan_mode
   const newCommands = useSlashCommands(col.path, { model, onModel: setModel, effort, onEffort: setEffort, engine, plan: planMode, onPlan: planOk ? () => setPlanMode((p) => !p) : undefined, planOff: planOk ? undefined : t('engoff.notWith', { engine: eng.caps?.label || eng.id }), copy: copy.want, onCopy: copy.available ? () => copy.toggle(!copy.want) : undefined })

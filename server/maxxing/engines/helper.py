@@ -1,17 +1,17 @@
 """The shared half of every helper engine (docs/dev/ENGINES.md, "Adding another engine").
 
-A helper is a small program of ours that drives an engine's CLI once per user message and speaks Harness's own
+A helper is a small program of ours that drives an engine's CLI once per user message and speaks Osiris's own
 protocol (engines/contract.py), never another CLI's: `python -m maxxing.engines.<id>`.
 
     stdin   JSON lines: {"cmd": "start", "spec": TurnSpec} first, then {"cmd": "message", "text"} (one message = one
             turn of the CLI; written while a turn runs, added to that turn when the engine's Turn can: `inject`),
             {"cmd": "interrupt"} (stop the running step, keep the process and the thread: the next message goes on),
             {"cmd": "answer", ...} (the answer to an `ask` event: reserved, no helper engine asks today - an engine
-            that asks does it through Harness's approval server, engines/acp.py - the helper says so with an error
+            that asks does it through Osiris's approval server, engines/acp.py - the helper says so with an error
             event instead of ignoring it). A field of the start command that this version does not know ends the
             process with an error naming it (a dropped field would be a dropped restriction). End of
             input = finish the running turn, then exit.
-    stdout  Harness events, one JSON line each (contract.ev / tool_use / result): per turn `init` when the CLI really
+    stdout  Osiris events, one JSON line each (contract.ev / tool_use / result): per turn `init` when the CLI really
             started, then assistant / thinking / tool_use / tool_result / usage / note, and exactly one `result`.
     stderr  what the CLI said; before any event, a fixed marker line tells why the process cannot go on:
             MARKER_LOST (the thread to go on with is gone) or MARKER_EXISTS (the new thread already exists), and the
@@ -85,7 +85,7 @@ class HelperEngine(contract.Engine):
     def fork_ask(self, thread: str, question: str, *, cwd: str, model: str = "",
                  policy: "contract.Policy | None" = None, env_extra: dict | None = None, keys=None, path: str = "",
                  timeout: float = 120, tools_off: list[str] | None = None, budget_usd: float | None = None) -> dict:
-        """The side question (CAPS aside): an ephemeral turn in plan mode on a copy of Harness's thread `thread`
+        """The side question (CAPS aside): an ephemeral turn in plan mode on a copy of Osiris's thread `thread`
         (`TurnSpec.fork`: the engine's module copies it and its Turn opens the copy; the thread is never written).
         `cost` is the question's own (helper engines report each turn's cost, not a thread's running total)."""
         spec = contract.TurnSpec(session="aside", cwd=cwd, path=path, model=model, mode="plan", ephemeral=True,
@@ -143,7 +143,7 @@ class Run:
     eng: object                           # the engine module
     spec: contract.TurnSpec
     cwd: str
-    tid: str                              # Harness's thread (key of Threads); "oneshot-..." for an ephemeral turn
+    tid: str                              # Osiris's thread (key of Threads); "oneshot-..." for an ephemeral turn
     model: str
     box: sandbox.Box = field(default_factory=sandbox.Box)
     servers: dict | None = None           # the MCP servers the engine gets (servers_of)
@@ -258,7 +258,7 @@ def translate(raw: dict) -> dict:
 
 
 def servers_of(run: Run) -> dict:
-    """The MCP servers given to the engine (engines/mcp_bridge.py: Harness's own, those of Settings -> MCP), minus
+    """The MCP servers given to the engine (engines/mcp_bridge.py: Osiris's own, those of Settings -> MCP), minus
     those an agent may not use, translated (`translate`). The ones to reconnect are kept in run.stale; the remote
     ones in run.box.mcp (their hosts are let through the proxy). None for an ephemeral turn."""
     if run.servers is None:
@@ -338,7 +338,7 @@ def emit(ev: dict) -> None:
 # -- threads ---------------------------------------------------------------------------------------------------
 
 class Threads:
-    """Harness thread id -> {thread: the engine's own id, cwd, model, at}. Locked file, atomic writes (several
+    """Osiris thread id -> {thread: the engine's own id, cwd, model, at}. Locked file, atomic writes (several
     sessions run at once)."""
 
     def __init__(self, path: Path) -> None:
@@ -524,7 +524,7 @@ class Turn:
         mine = self.eng.home() / "homes" / safe_name(self.run.tid)
         if mine.is_dir() and not mine.is_symlink():
             own.append(str(mine))
-        for wait in (0.5, 1, 2, 4, 0):        # ETXTBSY: an install of an older Harness still writing the binary
+        for wait in (0.5, 1, 2, 4, 0):        # ETXTBSY: an install of an older Osiris still writing the binary
             try:
                 self.proc = sandbox.popen(self.argv(binary), self.run.box, own, self.eng.API_DOMAINS,
                                           cwd=self.cwd, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
@@ -561,7 +561,7 @@ class Turn:
                 if isinstance(ev, dict):
                     self.seen(ev)
         except Exception as e:  # noqa: BLE001 - an event the translator did not expect: the turn ends WITH a result
-            self.errors.append(f"{self.eng.LABEL}: Harness could not read its output "
+            self.errors.append(f"{self.eng.LABEL}: Osiris could not read its output "
                                f"({type(e).__name__}: {e})"[:300])
             self.broken = True
             self.kill()
@@ -571,7 +571,7 @@ class Turn:
             self.done()
         except Exception as e:  # noqa: BLE001 - same: the figures are missing, the result is still said
             if not self.errors:
-                self.errors.append(f"{self.eng.LABEL}: Harness could not read its final figures "
+                self.errors.append(f"{self.eng.LABEL}: Osiris could not read its final figures "
                                    f"({type(e).__name__}: {e})"[:300])
         rc = self.proc.returncode
         if rc and not self.interrupted and not self.broken:
@@ -639,8 +639,8 @@ def read_start() -> contract.TurnSpec | None:
         d = json.loads(sys.stdin.readline())
         if isinstance(d, dict) and d.get("cmd") == "start" and isinstance(d.get("spec"), dict):
             if d.get("protocol", contract.VERSION) != contract.VERSION:      # said, never guessed
-                sys.stderr.write(f"harness: this helper speaks protocol {contract.VERSION}, Harness sent "
-                                 f"{d.get('protocol')}: the engine's module and Harness are not the same version\n")
+                sys.stderr.write(f"harness: this helper speaks protocol {contract.VERSION}, Osiris sent "
+                                 f"{d.get('protocol')}: the engine's module and Osiris are not the same version\n")
                 return None
             return contract.TurnSpec.from_json(d["spec"])
     except contract.SpecError:
@@ -677,7 +677,7 @@ def main(argv: list[str], eng) -> int:
                     f"(or `maxxing engines install {eng.ID}`).")
     threads = Threads(eng.home() / "threads.json")
     thread = None
-    if spec.ephemeral and spec.fork:          # a side question: the engine's thread of that Harness thread, copied
+    if spec.ephemeral and spec.fork:          # a side question: the engine's thread of that Osiris thread, copied
         thread = threads.get(spec.fork).get("thread")
         if not thread or not getattr(eng, "FORKS", False):
             sys.stderr.write(MARKER_LOST + f": {spec.fork}\n")
@@ -686,7 +686,7 @@ def main(argv: list[str], eng) -> int:
         thread = threads.get(tid).get("thread")
         alive = getattr(eng, "thread_alive", None)
         if not spec.fresh and thread and alive and not alive(thread):
-            threads.drop(tid)                 # gone on the engine's side: Harness starts a new one and catches up
+            threads.drop(tid)                 # gone on the engine's side: Osiris starts a new one and catches up
             thread = None
         if not spec.fresh and not thread:
             sys.stderr.write(MARKER_LOST + f": {tid}\n")
@@ -781,7 +781,7 @@ def main(argv: list[str], eng) -> int:
                 messages[:0] = getattr(turn, "unsent", [])      # messages written during it that it refused
             for path in created.sweep():      # where the policy forbids writing: a file that was not there
                 emit(contract.ev("note", level="warn", text=f"{eng.LABEL} created {path}, which this turn may not "
-                                                             f"write: Harness moved it to {created.moved.get(path)} "
+                                                             f"write: Osiris moved it to {created.moved.get(path)} "
                                                              "(if you made it meanwhile, move it back)."))
             if turn.lost:                     # the engine lost the thread: said by the marker, no init printed
                 threads.drop(tid)
@@ -815,7 +815,7 @@ def machine() -> tuple[str, str]:
 
 
 def node(install: bool = True) -> str | None:
-    """The Node.js an engine is downloaded (npm) or run with: the one on PATH, else Harness's own (deps.toml),
+    """The Node.js an engine is downloaded (npm) or run with: the one on PATH, else Osiris's own (deps.toml),
     installed now when the server has none yet - a fresh server gets its tools in the background, after the
     installer's engine step, and `TOOLS=0` never installs them."""
     import shutil
@@ -947,7 +947,7 @@ def version_of(binary: str | None, env: dict[str, str] | None = None) -> str | N
 
 
 def thread_home(run: Run) -> Path:
-    """<state>/engines/<id>/homes/<thread>: a home of its own for each Harness thread, for a CLI that keeps its
+    """<state>/engines/<id>/homes/<thread>: a home of its own for each Osiris thread, for a CLI that keeps its
     sessions and ONE global instructions file in its home (two sessions never share instructions). Created."""
     h = run.eng.home() / "homes" / safe_name(run.tid)
     h.mkdir(parents=True, exist_ok=True, mode=0o700)

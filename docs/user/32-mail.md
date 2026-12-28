@@ -11,7 +11,7 @@ Turn it on in **Settings -> Features -> E-mail**. The **E-mail** entry appears i
 
 ## Adding a mailbox
 
-**Add a mailbox**, then type the address and its password. Harness finds the server settings by itself in most
+**Add a mailbox**, then type the address and its password. Osiris finds the server settings by itself in most
 cases (known providers, the domain's mail servers, Thunderbird's public directory); check them under **Server
 settings** when it only guessed. It signs in to check them before saving.
 
@@ -19,7 +19,7 @@ settings** when it only guessed. It signs in to check them before saving.
   usual password.
 - **Outlook.com / Microsoft 365**: Microsoft now often refuses a password over IMAP; if sign-in fails, the mailbox
   needs a sign-in with Microsoft, which comes later.
-- Many server hosts block ports 25 and 465 going out: when 465 does not answer, Harness uses 587 by itself.
+- Many server hosts block ports 25 and 465 going out: when 465 does not answer, Osiris uses 587 by itself.
 
 The password is kept in **Settings -> Keys** (`MAIL_<ID>_PASSWORD`), never given to sessions. Add as many mailboxes
 as you want: on a computer they are listed in the second bar next to the sidebar (see
@@ -28,7 +28,7 @@ and **Add a mailbox** at the bottom; on a phone, the same list opens from **☰*
 picking a folder closes it). **Mailbox settings** (the
 **...** menu of the mailbox, with **New folder**)
 changes the name shown to the people you write to, the signature and the servers; **Remove** only removes it from
-Harness, the mailbox and its messages stay at your provider. The agents lose their rights on it: added again, it
+Osiris, the mailbox and its messages stay at your provider. The agents lose their rights on it: added again, it
 starts with none.
 
 ## Reading and sorting
@@ -68,14 +68,14 @@ message side by side (from 760 px wide). Drag the right edge of the message list
 - The message leaves through the SMTP server of your mailbox, never from this server. A copy goes to Sent (Gmail
   and Outlook file it themselves), Bcc included (the Bcc stays in the draft and the Sent copy, never in what the
   recipients get). A reply marks the original as answered, also when you send it later from Drafts.
-- If the connection to the mail server breaks after it received the message, Harness says it was **probably sent**
+- If the connection to the mail server breaks after it received the message, Osiris says it was **probably sent**
   instead of offering to send it again: check the Sent folder (or ask the recipient) first. The draft is kept, and the
   composer asks before a second try. When the server refuses the message (spam, too large) or the connection stalls
-  while the message is still being sent, nothing was sent: Harness says so and you can try again.
+  while the message is still being sent, nothing was sent: Osiris says so and you can try again.
 - A forward carries at most 50 attachments of the original (25 MB in total), and a reply or a forward quotes at most
   200,000 characters of the original (the rest is marked as cut).
 - Addresses with accents or non-Latin letters work. A domain such as `例え.jp` is sent in its standard ASCII form
-  (`xn--...`); letters of that kind before the @ need a mail server that supports them (SMTPUTF8), else Harness says
+  (`xn--...`); letters of that kind before the @ need a mail server that supports them (SMTPUTF8), else Osiris says
   it cannot send it.
 - Replying to a mail whose **Reply-To** is not its sender sends the answer to the Reply-To address. That address
   never becomes a known contact by itself, so agents with "new recipients wait for my OK" still ask before writing
@@ -88,7 +88,7 @@ per mailbox per day** (the composer shows what is left). Change the daily cap wi
 ## Agents and your mail
 
 An agent (Settings -> Features -> Agents) sees **no mailbox** until you give it one: on the agent's page, Settings ->
-**E-mail** -> Pick a mailbox, then **Give access**. It never sees the password: it goes through Harness, which checks every action.
+**E-mail** -> Pick a mailbox, then **Give access**. It never sees the password: it goes through Osiris, which checks every action.
 
 - **Rights**: Read, Write drafts, File and move, Mark read / unread and star, Send. Pick only what its job needs.
 - **Only mail from** (optional): `client@example.com`, `*@stripe.com`. The agent then only sees mail from these
@@ -99,7 +99,7 @@ An agent (Settings -> Features -> Agents) sees **no mailbox** until you give it 
   A list edited by hand in `agent.json` where no entry is a valid address or domain (accents, a typo, a plain text
   instead of a list) closes the mailbox (shown as `nobody@invalid.invalid`) rather than opening it to everyone.
 - **Sending** (with the Send right): **every message waits for my OK** (default), **only someone I never wrote to waits
-  for my OK**, or **sends alone**. "Someone I wrote to" = an address you sent to from Harness, or a message of an agent
+  for my OK**, or **sends alone**. "Someone I wrote to" = an address you sent to from Osiris, or a message of an agent
   you allowed: writing to you first never makes anyone known, and what an agent sends alone does not count. The
   limits of 20 recipients a message and 100 a day stay in every case.
 - **Start the agent on each new mail** (optional): a folder (Inbox by default), a word in the subject. All the new mail
@@ -114,14 +114,14 @@ send it yourself), **Refuse** drops it. The card lists every attachment, the for
 own version of the draft, Allow no longer sends the agent's: send yours from the E-mail page. A draft deleted from the
 mailbox is never sent.
 
-The agent never marks a mail read, unless you give it that right: you still see what is new. Harness notes what it did
+The agent never marks a mail read, unless you give it that right: you still see what is new. Osiris notes what it did
 ("seen by Mail sorter at 14:02 · filed in Invoices") next to the mail, on this page only: nothing is written in your
 mailbox.
 
 ### Who checks the senders
 
 Anyone can write any `From:` address. What proves a sender is the verdict your mail provider writes on top of each
-incoming mail (the `Authentication-Results` header: DKIM, SPF, DMARC). Harness only trusts it when it is sure your
+incoming mail (the `Authentication-Results` header: DKIM, SPF, DMARC). Osiris only trusts it when it is sure your
 provider writes it on **every** mail, since otherwise a sender could write a fake verdict of their own:
 
 - **Gmail, Yahoo, iCloud, Fastmail, Zoho**: automatic, once the mailbox really is there (its servers) and a few
@@ -132,15 +132,15 @@ provider writes it on **every** mail, since otherwise a sender could write a fak
 - **Nobody**: **Mailbox settings** says so. No sender is verified, so an agent with an "Only mail from" list sees no mail.
 
 **Mailbox settings** -> **Sender checks (advanced)** names the servers yourself (for a redirection or a filter in front
-of your mailbox). A provider that skips the check on some of its own internal mail is a risk Harness cannot see.
+of your mailbox). A provider that skips the check on some of its own internal mail is a risk Osiris cannot see.
 
-**Checks.** Harness looks for new mail every 10 minutes (5, 10, 30 or 60: **Mailbox settings** -> Check for new mail
+**Checks.** Osiris looks for new mail every 10 minutes (5, 10, 30 or 60: **Mailbox settings** -> Check for new mail
 every), and right away with the **Refresh** button or `maxxing mail refresh`. The page itself always shows the mailbox
 live; the checks start the agents and fill **All mailboxes** (shown when you have two or more). A check takes 200 new
 mails at most, the oldest first: the rest comes with the next one, a minute later. Two checks of a mailbox never run at
 once. The text an agent gets with each mail is read from the start of the mail only: its attachments are not
 downloaded. A folder nobody looked at for more than 6 hours (its agent's trigger or the E-mail page was off, the
-server was stopped) starts again from its newest mail: what came in meanwhile starts no agent. A mail Harness cannot
+server was stopped) starts again from its newest mail: what came in meanwhile starts no agent. A mail Osiris cannot
 read (an unknown charset, a broken structure) never stops the check: the agent gets its headers without its text,
 the other mails still start their agents, and a restart during a check never starts an agent twice with the same
 mails. Mail kept for a busy agent only reaches it if its trigger and rights still allow it. When the mail server
@@ -159,9 +159,9 @@ Mailboxes on your own domain (`you@example.com`), hosted on this server: free, a
 page and in any mail app (phone, Apple Mail, Outlook, Thunderbird). Open it with **Host a mailbox** (badge **VPS**)
 at the bottom of the list of mailboxes or on the empty page; **Connect a mailbox** is for one you already have.
 
-**Install.** Type your domain and press **Install**. Harness installs the mail programs of the system (Postfix,
+**Install.** Type your domain and press **Install**. Osiris installs the mail programs of the system (Postfix,
 Dovecot, OpenDKIM), names the server `mail.<your domain>` and gets its certificate through Caddy. It takes a Debian or
-Ubuntu server with a public address (a VPS), with Harness running as root: on another system the page says why it
+Ubuntu server with a public address (a VPS), with Osiris running as root: on another system the page says why it
 cannot, and on a machine without a public address (a home computer behind a box, a laptop) it warns that mail from
 the internet will not reach it. A machine that already runs a mail program is left alone.
 
@@ -171,10 +171,10 @@ when you press **Check now**, **Check** or **Test again**.
 **My mail server.** Two summaries side by side, *Receiving* and *Sending*, each with its state and its facts, then
 **Recommendations**: what to do, the most blocking first (or "Nothing to do").
 - *Receiving*: the public address, the three ports (25 mail from other servers, 587 sending from a mail app, 993
-  reading from a mail app), your domains, and the last message that came from outside. Harness sees the machine, not
+  reading from a mail app), your domains, and the last message that came from outside. Osiris sees the machine, not
   a firewall placed in front of it: if mail does not arrive, open ports 25, 587 and 993 for incoming traffic in the
   console of your hosting provider.
-- *Sending*: at install Harness tests whether this server may send to other mail servers (outgoing port 25). Many
+- *Sending*: at install Osiris tests whether this server may send to other mail servers (outgoing port 25). Many
   hosting providers block it and only they can open it: **ask your hosting provider to open port 25** (a form in its
   console, often named "Unblock ports" or "Limits", or a support ticket; usually granted), then **Test again**. When
   port 25 is open, one setting is left: the **reverse DNS** of the server's address, set at
@@ -183,9 +183,9 @@ when you press **Check now**, **Check** or **Test again**.
 **Domains.** A domain is what comes after the `@`. DNS records tell the world that its mail arrives here. With the
 domain on your Cloudflare account (key in Settings -> Keys), **Add them on Cloudflare** does it; otherwise **Copy all**
 gives them as a zone file to paste at your registrar, or copy them one by one. **Check** says which ones are in place.
-Harness never changes a record that is already there with another value, except the ones it added itself. Add as many
+Osiris never changes a record that is already there with another value, except the ones it added itself. Add as many
 domains as you want, each with its own records and signature. Removing a domain (or the mail server) also
-deletes from Cloudflare the records Harness added there; the others stay.
+deletes from Cloudflare the records Osiris added there; the others stay.
 
 **Mailboxes.** **New mailbox**: type the part before the `@`; the password is made for you and the mailbox is on the
 E-mail page at once. Open a mailbox for the settings of a mail app: user name (the full address), password (shown on
@@ -236,4 +236,4 @@ sender's unless you pass that address with `--to`. `read` prints the first 20,00
 `maxxing mail refresh` checks the mailboxes now; `maxxing mail outbox` lists the messages of agents waiting for your
 OK. In an agent's run the same commands only reach what its E-mail setting allows: its own mailboxes and waiting
 messages, files of its topic to attach, its own folder (or its writable folders) to save attachments, and a
-`refresh` there only asks Harness for a check (within a minute).
+`refresh` there only asks Osiris for a check (within a minute).

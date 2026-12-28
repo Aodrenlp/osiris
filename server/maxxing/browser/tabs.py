@@ -1,4 +1,4 @@
-"""The tabs of one profile of the Harness Browser, kept in <state>/browser/tabs/<profile>.json.
+"""The tabs of one profile of the Osiris Browser, kept in <state>/browser/tabs/<profile>.json.
 
     {"tabs": [{key, url, title, nav, by: {kind: you|session|agent, sid?, name?, path?}, at, used, asleep}]}
 

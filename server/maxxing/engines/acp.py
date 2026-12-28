@@ -6,7 +6,7 @@ prompt's reply. An engine module built on it gives only what is its own (its com
 names): `class Turn(acp.Turn)` with `argv`, and optionally `MODE`, `AUTH`, `TOOLS`, `LOST` and the hooks below
 (`before_prompt`, `name_of`, `question`, `replied`, `price`).
 
-One run of the agent per user message, like every helper engine (helper.Turn.run_cli starts it, inside Harness's
+One run of the agent per user message, like every helper engine (helper.Turn.run_cli starts it, inside Osiris's
 walls when the policy has some):
 
     -> initialize
@@ -17,12 +17,12 @@ walls when the policy has some):
     -> session/set_mode {modeId}          when the module names one (its "never ask" mode), or what its
                                           `before_prompt` gives (an agent whose mode is a config option)
     -> session/prompt {prompt}            the message: never on a command line
-    <- session/update ...                 translated to Harness events as they come
-    <- session/request_permission         a turn with Harness's approvals (mode Ask, an agent's approvals: CAPS
+    <- session/update ...                 translated to Osiris events as they come
+    <- session/request_permission         a turn with Osiris's approvals (mode Ask, an agent's approvals: CAPS
                                           approvals, `TurnSpec.approval_tool`): Allow / Deny of the user, through
                                           the approval server's files (approval_mcp.ask). Otherwise answered
                                           "allow" (once: "always" makes some agents write a settings file) when the
-                                          turn asks nothing (bypass, or Harness's walls), "reject" when its mode
+                                          turn asks nothing (bypass, or Osiris's walls), "reject" when its mode
                                           asks and nobody can answer. A question to the user (`question`) is asked
                                           through the interactive context, else "cancelled"; a finished
                                           plan (`plan`) ends a plan-mode turn: it is the answer
@@ -53,7 +53,7 @@ from maxxing import approval_mcp
 from maxxing.engines import contract, helper
 
 PROTOCOL = 1                                 # ACP's own version number (initialize)
-# ACP's tool kinds -> Harness's (contract.TOOL_KINDS); a module's TOOLS is more exact when it knows the tool's name
+# ACP's tool kinds -> Osiris's (contract.TOOL_KINDS); a module's TOOLS is more exact when it knows the tool's name
 KINDS = {"read": "read", "edit": "edit", "search": "search", "execute": "shell", "fetch": "fetch"}
 END_GRACE_S = 0.5                            # after the prompt's reply: the last notifications (usage) come in
 IMAGE_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif",
@@ -95,10 +95,10 @@ class Turn(helper.Turn):
 
     MODE = ""                                # the session mode to select (the agent's "ask nothing" mode), if any
     AUTH = ""                                # the auth method to select (a key given by environment), if it must be
-    TOOLS: dict[str, tuple[str, dict[str, str]]] = {}    # its tool names -> (kind, {its input field: Harness's})
+    TOOLS: dict[str, tuple[str, dict[str, str]]] = {}    # its tool names -> (kind, {its input field: Osiris's})
     LOST = re.compile(r"unknown session|session\b.*not found|not found: session|no such session|does not exist", re.I)
     IMAGES = False                           # the message's pictures go as ACP image blocks (CAPS images)
-    approval: dict | None = None             # Harness's approval files of the turn (__init__), None = no approvals
+    approval: dict | None = None             # Osiris's approval files of the turn (__init__), None = no approvals
     plan_given = False                       # a plan-mode turn ended with its plan (`plan`)
     INJECT = False                           # a message written during the turn goes as a prompt (CAPS inject)
 
@@ -118,7 +118,7 @@ class Turn(helper.Turn):
         self._think: list[str] = []
         self._tools: dict[str, dict] = {}
         self.mcp = dict(helper.servers_of(self.run))
-        # Harness's approval server is not the agent's tool: its permission requests are asked through its files
+        # Osiris's approval server is not the agent's tool: its permission requests are asked through its files
         srv = self.mcp.pop(approval_mcp.SERVER_NAME, None)
         if self.spec.approval_tool and srv is not None:
             env = contract.mcp_servers(self.spec).get(approval_mcp.SERVER_NAME, {}).get("env") or {}
@@ -219,7 +219,7 @@ class Turn(helper.Turn):
             self._open()
         elif what == "session":
             if err and self.thread and self.LOST.search(text):
-                self.lost = True             # said before any event: Harness starts a new thread with the history
+                self.lost = True             # said before any event: Osiris starts a new thread with the history
                 return self._close()
             if err:
                 return self._fail(text or "it could not open the session")
@@ -393,11 +393,11 @@ class Turn(helper.Turn):
 
     def allows(self) -> bool:
         """Whether what the agent asks permission for is allowed. A short internal call (`only_kinds`: a title, a
-        summary, on text Harness did not write) is refused everything it has to ask for."""
+        summary, on text Osiris did not write) is refused everything it has to ask for."""
         return self.spec.only_kinds is None
 
     def asks(self) -> bool:
-        """Whether the turn's mode asks before what is not pre-allowed (Harness's mode `default`, `acceptEdits` or
+        """Whether the turn's mode asks before what is not pre-allowed (Osiris's mode `default`, `acceptEdits` or
         `plan` outside its walls): with no approvals, nobody can answer and the request is refused."""
         return self.spec.mode in ("default", "acceptEdits", "plan") and not self.spec.policy.walled
 
@@ -410,9 +410,9 @@ class Turn(helper.Turn):
         return [str(o.get("name") or "") for o in (msg.get("params") or {}).get("options") or [] if isinstance(o, dict)]
 
     def _asked(self, msg: dict) -> None:
-        """A request of the agent. A permission: asked to the user when the turn has Harness's approvals, else
-        allowed when the turn asks nothing (its limits are Harness's walls, not questions), refused when its mode
-        asks; anything else is a client capability Harness did not declare."""
+        """A request of the agent. A permission: asked to the user when the turn has Osiris's approvals, else
+        allowed when the turn asks nothing (its limits are Osiris's walls, not questions), refused when its mode
+        asks; anything else is a client capability Osiris did not declare."""
         if msg["method"] != "session/request_permission":
             return self._send({"id": msg["id"], "error": {"code": -32601, "message": "not supported"}})
         if self.interrupted:
@@ -455,7 +455,7 @@ class Turn(helper.Turn):
         self._answer(msg, None, str(opts[n].get("optionId")) if 0 <= n < len(opts) else "")
 
     def _ask(self, msg: dict, question: bool = False) -> None:
-        """Harness's Allow / Deny (approval_mcp.ask: the card in the session, Telegram), in a thread of its own: the
+        """Osiris's Allow / Deny (approval_mcp.ask: the card in the session, Telegram), in a thread of its own: the
         turn's other messages and an interrupt are read meanwhile. Questions have their own structured response."""
         p = msg.get("params") or {}
         call = p.get("toolCall") if isinstance(p.get("toolCall"), dict) else {}
@@ -482,7 +482,7 @@ class Turn(helper.Turn):
         threading.Thread(target=wait, daemon=True).start()
 
     def _planned(self, msg: dict, plan: str) -> None:
-        """A plan-mode turn whose plan is ready: Harness's plan mode lets the user validate it after the turn (the
+        """A plan-mode turn whose plan is ready: Osiris's plan mode lets the user validate it after the turn (the
         next message is in another mode), so the plan is the answer and the turn ends here."""
         if self.spec.mode != "plan":
             return self._answer(msg, None)

@@ -1,4 +1,4 @@
-"""Routes other Harness servers call (Team, see maxxing/teampeer.py). Public: every request but /hello is signed
+"""Routes other Osiris servers call (Team, see maxxing/teampeer.py). Public: every request but /hello is signed
 with the link key of a contact (or of a group). Nothing answers while Team is off."""
 from __future__ import annotations
 

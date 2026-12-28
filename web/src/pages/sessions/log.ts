@@ -202,7 +202,7 @@ function fold(st: LogState, evs: SessionEvent[], next: number, sid: string, keyP
           }
         }
         const r = req >= 0 ? items[req] : undefined
-        // only a summary turn's: the answer to another message of Harness (a check to fix, a review) is a real answer
+        // only a summary turn's: the answer to another message of Osiris (a check to fix, a review) is a real answer
         // a checkpoint's writing report is a real answer too (its proposals, fenced blocks, live in the card)
         const report = r?.kind === 'request' && r.ev.kind === 'checkpoint_reply' && !ev.text.includes('```checkpoint')
         if (r?.kind === 'request' && r.ev.kind && !report && !ev.error) items[req] = { ...r, summary: [r.summary, ev.text].filter(Boolean).join('\n\n') }
@@ -253,7 +253,7 @@ function fold(st: LogState, evs: SessionEvent[], next: number, sid: string, keyP
         // The end of a failed turn joins what the turn already said about it (one card, not three rows).
         const end = items[items.length - 1]
         // A turn stopped after its result line (a background task it waited on, a restart): that line is no clean end.
-        // A turn started by Harness (a compaction summary: a request) is a turn too: the one before it ended cleanly.
+        // A turn started by Osiris (a compaction summary: a request) is a turn too: the one before it ended cleanly.
         if (ev.stopped) {
           for (let i = items.length - 1; i >= 0; i--) {
             const it = items[i]

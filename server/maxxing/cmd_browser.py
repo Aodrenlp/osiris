@@ -1,4 +1,4 @@
-"""`maxxing browser` - the Harness Browser (maxxing/browser) from a terminal.
+"""`maxxing browser` - the Osiris Browser (maxxing/browser) from a terminal.
 Claude browses with its tools (one set per turn), never with this command: it says who may use the browser and how.
 
     maxxing browser status [--json]             feature, what is missing, settings, browsers, exits, requests waiting
@@ -149,7 +149,7 @@ def _handler(a) -> int:
             st = unit.available(fresh=True)
             print("ready" if st["ok"] else "still missing: " + ", ".join(st["missing"]))
             if st["ok"] and not browser.feature_on():
-                print("Turn it on: maxxing browser enable (or Settings -> Features -> Harness Browser).")
+                print("Turn it on: maxxing browser enable (or Settings -> Features -> Osiris Browser).")
             return 0 if st["ok"] else 1
         if cmd in ("enable", "disable"):
             from . import config
@@ -259,7 +259,7 @@ def _handler(a) -> int:
                 change["profile"] = prof
             _save(owner, change, tuple(inherit))
             r = browser.resolve(path)
-            print(f"{path}: {'may use the Harness Browser' if r['enabled'] else 'no browser'}; profile "
+            print(f"{path}: {'may use the Osiris Browser' if r['enabled'] else 'no browser'}; profile "
                   f"{r['profile'] or 'of ' + r['project'] + ' (made at first use)'}"
                   + (f" (inherited from {browser.owner_path(r['from']['profile'])})"
                      if r["from"]["profile"] and r["from"]["profile"] != owner else "")
@@ -275,7 +275,7 @@ def _handler(a) -> int:
             def where(k: str) -> str:
                 o = r["from"][k]
                 return "" if o == owner else f" (inherited from {browser.owner_path(o)})" if o else " (default)"
-            print(f"{path}: {'may use the Harness Browser' if r['enabled'] else 'off'}{where('enabled')}; "
+            print(f"{path}: {'may use the Osiris Browser' if r['enabled'] else 'off'}{where('enabled')}; "
                   f"profile {r['profile'] or 'of ' + r['project'] + ' (made at first use)'}{where('profile')}")
             return 0
     except browser.BrowserError as e:
@@ -290,5 +290,5 @@ def _handler(a) -> int:
     return 2
 
 
-cli.register("browser", "the Harness Browser: setup, status, profiles, exits, on / off for a project, topic or agent",
+cli.register("browser", "the Osiris Browser: setup, status, profiles, exits, on / off for a project, topic or agent",
              _configure, _handler)

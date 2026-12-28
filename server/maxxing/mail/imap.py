@@ -530,7 +530,7 @@ _BIDI = re.compile(r"[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]")
 
 
 def _line(s: Any) -> str:
-    """A header value on one line: `=?utf-8?q?hi=0AFrom:_x?=` decodes to two lines that would read like Harness's own
+    """A header value on one line: `=?utf-8?q?hi=0AFrom:_x?=` decodes to two lines that would read like Osiris's own
     (the text of an agent's turn, `maxxing mail read`). Raw 8-bit bytes (`From: \u00c9lodie <...>`, read as lone
     surrogates by the parser) are decoded as UTF-8, and the bidi controls are taken out."""
     if not s:

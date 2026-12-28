@@ -91,7 +91,7 @@ Rules:
 - Keep exactly, untouched: variables in braces ({{count}}, {{name}}...), HTML tags, URLs, `code` spans, commands, file
   paths and file names (CLAUDE.md, memory.md, tasks.json), environment variables, keyboard keys (Ctrl+K), emojis,
   the characters … → · and the line breaks (\\n).
-- Never translate these names: Osiris, Harness, Claude, Claude Code, Anthropic, Telegram, GitHub, Git,
+- Never translate these names: Osiris, Osiris, Claude, Claude Code, Anthropic, Telegram, GitHub, Git,
   Shopify, Stripe, Cloudflare, Tailscale, Caddy, MCP, Jarvis, Radar, and every product, model or service name.
   "AGPL" stays as is.
 - A key ending in "#one" is the singular of the same key without it (used when {{count}} is 1): translate it as a
@@ -121,7 +121,7 @@ def claude_env() -> dict[str, str]:
             sys.path.insert(0, str(chk.ROOT / "server"))
             from maxxing.engines import claude_code
             env.update({k: v for k, v in claude_code.credentials_env().items() if k in names})
-        except Exception:  # noqa: BLE001 - no Harness here: `claude login` of this machine is used
+        except Exception:  # noqa: BLE001 - no Osiris here: `claude login` of this machine is used
             pass
     return env
 

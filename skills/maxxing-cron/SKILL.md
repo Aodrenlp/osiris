@@ -21,7 +21,7 @@ timeout. "Run now" and history are there too.
 | Field | Meaning |
 |---|---|
 | `name` | short label (max 80 chars) |
-| `schedule` | 5-field cron expression (`""` for a one-time job) in the **workspace time zone** (Settings -> General, `maxxing status` line `Time zone`), never converted to the server's clock: Harness makes cron fire at those times (it switches the system zone, or with `system_clock = keep` the crontab lines check the schedule themselves) - `min hour day month weekday`; also `@daily`, `@hourly`, `@weekly`, `@monthly`, `@reboot` |
+| `schedule` | 5-field cron expression (`""` for a one-time job) in the **workspace time zone** (Settings -> General, `maxxing status` line `Time zone`), never converted to the server's clock: Osiris makes cron fire at those times (it switches the system zone, or with `system_clock = keep` the crontab lines check the schedule themselves) - `min hour day month weekday`; also `@daily`, `@hourly`, `@weekly`, `@monthly`, `@reboot` |
 | `kind` | `shell` (runs `command` with bash) or `claude` (sends `prompt` to a Claude session in `topic_path`) |
 | `command` | shell only, e.g. `{{WORKSPACE}}/projects/acme/scripts/report.sh` |
 | `topic_path` | claude only: `projects/acme/topics/blog` (`""` = workspace root) |

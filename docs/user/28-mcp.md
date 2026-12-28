@@ -53,11 +53,11 @@ Many services (state **To connect**) use a sign-in instead of a key:
 1. Click **Connect**, then **Open the sign-in page**.
 2. Sign in at the service and accept.
 3. The browser then shows "This site can't be reached" on `localhost`: that is expected. The service sends you
-   back to an address that only exists on the Harness server; the connection code is in that address. Copy the
+   back to an address that only exists on the Osiris server; the connection code is in that address. Copy the
    whole address from the address bar (it contains `code=`).
-4. Back in Harness, paste it (**Paste** button, or Ctrl+V) and click **Finish**.
+4. Back in Osiris, paste it (**Paste** button, or Ctrl+V) and click **Finish**.
 
-Do it within a few minutes: the code expires (then click **Try again**). This works whatever the access to Harness
+Do it within a few minutes: the code expires (then click **Try again**). This works whatever the access to Osiris
 (domain or Tailscale): Claude Code, on the server, finishes the connection with the code you pasted.
 
 The connection is kept for every session (Claude Code renews it on its own). Done once per server.
@@ -78,9 +78,9 @@ such as an ads account adds a few thousand) and time at the start of each turn (
 - the servers Claude asked for in this session.
 
 When Claude needs a server it was not given, it runs `maxxing mcp load <name>` (it knows which ones exist) and stops;
-Harness continues by itself with the server loaded (at most twice in a row), and the topic keeps it from then on.
+Osiris continues by itself with the server loaded (at most twice in a row), and the topic keeps it from then on.
 When a message needs a **claude.ai connector** (Google Drive, Gmail...), that message loads every server, as before
-(Claude Code loads connectors only all together). The tools of the [Harness Browser](browser) and of your
+(Claude Code loads connectors only all together). The tools of the [Osiris Browser](browser) and of your
 [Devices](devices) are always loaded when a turn may use them.
 
 A message sent while Claude still has commands or agents running in the background goes to that same Claude, with

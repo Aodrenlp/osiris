@@ -1,6 +1,6 @@
 // Smart update, in the Version card: what the next update does to THIS server (preflight, simulated on a
-// throw-away copy), the right button ("Update" or "Update with Harness"), and after an update the verification
-// of extensions and customizations ("Fix with Harness" when something stopped working).
+// throw-away copy), the right button ("Update" or "Update with Osiris"), and after an update the verification
+// of extensions and customizations ("Fix with Osiris" when something stopped working).
 import * as React from 'react'
 import { useNavigate } from 'react-router'
 import { ArrowUpCircle, Bot, CheckCircle2, CircleAlert, CircleCheck, CircleDashed, PackageCheck, ShieldCheck, Wrench } from 'lucide-react'

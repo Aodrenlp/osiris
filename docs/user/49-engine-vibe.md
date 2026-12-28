@@ -3,7 +3,7 @@ section: Using Osiris
 ---
 # Engine: Mistral Vibe
 
-Mistral AI's coding agent, **beta**. Harness runs Mistral Vibe as it is; what differs from Claude Code is listed in the
+Mistral AI's coding agent, **beta**. Osiris runs Mistral Vibe as it is; what differs from Claude Code is listed in the
 box **What changes with Mistral Vibe** (Settings -> Engine -> Mistral Vibe). See [Engines](engines) for what is common to
 every engine.
 
@@ -11,9 +11,9 @@ every engine.
 
 A key: **OpenRouter**'s, or **Mistral API**'s own (models named `mistral/<model>`, at its own prices). Put it in
 Settings -> Keys, then choose it in Settings -> Providers. Signing in with a Mistral account is not
-supported yet. **Install** in its panel downloads the version Harness
+supported yet. **Install** in its panel downloads the version Osiris
 was tested with into a Python environment of its own (about 450 MB; it needs `uv`, or Python 3.12 or newer, on the
-server); its data stays in Harness's own folder.
+server); its data stays in Osiris's own folder.
 
 ## Models
 
@@ -25,20 +25,20 @@ default), and any other model of the provider can be picked as a favourite. No e
 Conversation, tools, files and the Changes view, memory, skills, MCP servers, steer, agents, the Sandbox mode of a
 topic, sandboxed agents, the small calls.
 
-## How Harness adapts it
+## How Osiris adapts it
 
 - **Memory**: the folder's CLAUDE.md, its imports and the levels above are given as its instructions (Vibe does not
   read CLAUDE.md). Each session has its own Vibe folder, so two sessions never share instructions.
-- **Rules**: Mistral Vibe runs without asking (its mode "auto-approve"), and its rules are not ones Harness relies on, so rules hold
-  **inside the Sandbox only** (see [Engines](engines)): there, Harness's sandbox goes around the whole of it.
+- **Rules**: Mistral Vibe runs without asking (its mode "auto-approve"), and its rules are not ones Osiris relies on, so rules hold
+  **inside the Sandbox only** (see [Engines](engines)): there, Osiris's sandbox goes around the whole of it.
   Outside it, a session runs with full access and a note says so once per session.
-- **MCP servers**: those of Settings -> MCP and Harness's own are given to it at the start of each message. Vibe lets
+- **MCP servers**: those of Settings -> MCP and Osiris's own are given to it at the start of each message. Vibe lets
   the model find their tools with a search of its own first: a turn that uses one costs more tokens.
 - **Off**: its sub-agents, background processes and connectors, its self-update, its telemetry.
 
 ## Limits
 
-- **Estimated cost**: Mistral Vibe says the tokens of a turn, not dollars. Harness prices them at the list prices of
+- **Estimated cost**: Mistral Vibe says the tokens of a turn, not dollars. Osiris prices them at the list prices of
   the provider's catalogue; a model without a list price shows no cost, and a budget is then refused.
   It says what a turn used only when the turn ends: a budget is checked then and cannot stop a turn in the middle
   (a turn that went past it is said).

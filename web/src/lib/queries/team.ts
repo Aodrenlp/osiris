@@ -153,7 +153,7 @@ export function useTeamLeave() {
 export function useTeamMute() {
   return useMut(({ cid, muted }: { cid: string; muted: boolean }) => api.post<TeamChat>(`${chatUrl(cid)}/mute`, { muted }), { invalidate: inv })
 }
-/** "This Harness is open" for the contacts (the server sends it at most every 2 min). */
+/** "This Osiris is open" for the contacts (the server sends it at most every 2 min). */
 export const teamPresence = () => api.post<Ok>('/api/team/presence').catch(() => undefined)
 export function useTeamRead() {
   return useMut((cid: string) => api.post<Ok>(`${chatUrl(cid)}/read`), { invalidate: unlessBus([teamKeys.state]), errorToast: false })
@@ -188,7 +188,7 @@ export function useTeamForward() {
   )
 }
 
-// Connections with other Harness servers (server/maxxing/teampeer.py)
+// Connections with other Osiris servers (server/maxxing/teampeer.py)
 export type TeamContact = {
   address: string; id: string; name: string; emoji: string; color: Profile['color']
   status: 'accepted' | 'request' | 'waiting'; fingerprint: string; since: number; last_seen: number

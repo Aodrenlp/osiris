@@ -3,7 +3,7 @@ section: Using Osiris
 ---
 # Engine: GitHub Copilot CLI
 
-GitHub's coding agent, **beta**. Harness runs GitHub Copilot CLI as it is; what differs from Claude Code is listed in the
+GitHub's coding agent, **beta**. Osiris runs GitHub Copilot CLI as it is; what differs from Claude Code is listed in the
 box **What changes with GitHub Copilot CLI** (Settings -> Engine -> GitHub Copilot CLI). See [Engines](engines) for what is common to
 every engine.
 
@@ -12,10 +12,10 @@ every engine.
 Either an **OpenRouter** key (Copilot CLI's "bring your own key": no GitHub account is used), or the token of your
 **GitHub Copilot plan**: a fine-grained personal access token with the *Copilot Requests* permission, put in Settings ->
 Keys and chosen for **GitHub Copilot plan** in Settings -> Providers (models named `github-copilot/<model>`). There is
-no sign-in button: the token is enough. Harness removes every other GitHub token of the server from its environment, so
+no sign-in button: the token is enough. Osiris removes every other GitHub token of the server from its environment, so
 it never signs in with one you did not choose. **Install** in its panel downloads
-the version Harness was tested with (about 225 MB, with Node.js on the server; its first run unpacks about 330 MB more,
-once); its data stays in Harness's own folder. Copilot CLI is GitHub's proprietary program: it is downloaded from
+the version Osiris was tested with (about 225 MB, with Node.js on the server; its first run unpacks about 330 MB more,
+once); its data stays in Osiris's own folder. Copilot CLI is GitHub's proprietary program: it is downloaded from
 GitHub's own package, unmodified.
 
 ## Models
@@ -28,21 +28,21 @@ and any other model of the provider can be picked as a favourite. No effort leve
 Conversation, tools, files and the Changes view, memory, skills, MCP servers, steer, agents, the Sandbox mode of a
 topic, sandboxed agents, the small calls, thinking with the models that think.
 
-## How Harness adapts it
+## How Osiris adapts it
 
 - **Memory**: Copilot CLI reads the folder's CLAUDE.md, the files it imports and the folder's skills **by itself**;
-  Harness adds only what it would not read (the levels above the folder, the turn's own instructions). Each session
+  Osiris adds only what it would not read (the levels above the folder, the turn's own instructions). Each session
   has its own Copilot folder.
-- **Rules**: Copilot CLI runs without asking (its option "allow all"; its "autopilot" mode is never used), and its rules are not ones Harness relies on, so rules hold
-  **inside the Sandbox only** (see [Engines](engines)): there, Harness's sandbox goes around the whole of it.
+- **Rules**: Copilot CLI runs without asking (its option "allow all"; its "autopilot" mode is never used), and its rules are not ones Osiris relies on, so rules hold
+  **inside the Sandbox only** (see [Engines](engines)): there, Osiris's sandbox goes around the whole of it.
   Outside it, a session runs with full access and a note says so once per session.
-- **MCP servers**: those of Settings -> MCP and Harness's own are given to it at the start of each message.
+- **MCP servers**: those of Settings -> MCP and Osiris's own are given to it at the start of each message.
 - **Off**: GitHub's own tools, its web search and web fetch (they need a GitHub sign-in), its self-update, its
   telemetry.
 
 ## Limits
 
-- **Estimated cost**: Copilot CLI says the tokens of a turn, not dollars. Harness prices them at the list prices of
+- **Estimated cost**: Copilot CLI says the tokens of a turn, not dollars. Osiris prices them at the list prices of
   the provider's catalogue; a model without a list price shows no cost, and a budget is then refused.
   It says what a turn used only when the turn ends: a budget is checked then and cannot stop a turn in the middle
   (a turn that went past it is said).

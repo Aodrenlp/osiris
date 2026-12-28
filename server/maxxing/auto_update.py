@@ -6,7 +6,7 @@ ALL of these hold:
   message, no cron job, no side question, the last turn ended more than 10 minutes ago: `claude_update.busy_reason`);
 - the simulated update (`smartupdate.preflight`) is "simple": no conflict with a customization, none to review, no
   unsaved change in the code folder and no extension the new version drops. Otherwise (`auto_update_adapt`, on by
-  default) the "Update with Harness" session is opened unattended: it adapts the changes, then updates, or says in
+  default) the "Update with Osiris" session is opened unattended: it adapts the changes, then updates, or says in
   the feed what blocks; once per target and at most every ADAPT_RETRY_S. With `auto_update_adapt` off the person
   is told instead, once per target. An upgrade note does not hold the update back: the notes only change
   the workspace, they are announced in the notifications once the new version runs (`smartupdate.after_update`);
@@ -14,7 +14,7 @@ ALL of these hold:
   pending (a conflict or a rolled-back version waits for a person, it is not retried every day);
 - the same target was not tried in the last 24 hours (`maxxing update` rolls itself back when the new version does
   not start; one attempt per version a day, never a loop).
-The update is the usual `maxxing update --auto` (not `--smart`: no Harness session is opened unattended). Only the
+The update is the usual `maxxing update --auto` (not `--smart`: no Osiris session is opened unattended). Only the
 installed server does it (`claude_update.runs_here`). While the server is busy the next pass comes after BUSY_POLL_S
 instead of POLL_S, so a short quiet moment between two jobs is not missed.
 
@@ -137,7 +137,7 @@ def _simple(rep: dict) -> bool:
 
 def adapt_enabled(cfg: dict | None = None) -> bool:
     """`auto_update_adapt` (on by default): when the new version needs this server's changes adapted, the automatic
-    update opens the "Update with Harness" session itself instead of waiting for somebody to click."""
+    update opens the "Update with Osiris" session itself instead of waiting for somebody to click."""
     return bool((cfg or config.load_config()).get("auto_update_adapt", True))
 
 
@@ -147,15 +147,15 @@ def start_assist(rep: dict) -> dict:
 
 
 def _adapt(assist, now: float, d: dict, rep: dict, tried: dict) -> tuple[str, str | None]:
-    """The new version needs this server's changes adapted (customizations, unsaved edits, extensions): a Harness
+    """The new version needs this server's changes adapted (customizations, unsaved edits, extensions): an Osiris
     session does it, then updates. Once per target, and not more than once every ADAPT_RETRY_S (on beta the target
     moves every day: a session that could not finish is not followed by another one each day). Off: the person is
     told, once per target (the version number stays the same for many commits on beta)."""
     target, version = rep.get("target"), rep.get("latest")
     if not adapt_enabled():
-        feed.system(f"Harness {version} is available but needs you",
+        feed.system(f"Osiris {version} is available but needs you",
                     "The automatic update waits: a customization or an unsaved change of the code needs a look. "
-                    "Update with Harness from Settings -> Updates.", "info", "system", "/settings/updates",
+                    "Update with Osiris from Settings -> Updates.", "info", "system", "/settings/updates",
                     dedupe=f"auto-update-review:{target or version}")
         return "needs_review", None
     if tried.get("kind") == "adapt" and (tried.get("target") == target or now - tried["at"] < ADAPT_RETRY_S):
@@ -176,8 +176,8 @@ def _adapt(assist, now: float, d: dict, rep: dict, tried: dict) -> tuple[str, st
         config.write_json(state_file(), d, mode=0o600)
         return "failed", None
     sid = (s or {}).get("id") or ""
-    feed.system(f"Harness is adapting your changes to {version}",
-                "Automatic update: the new version needs this server's customizations adapted. A Harness session "
+    feed.system(f"Osiris is adapting your changes to {version}",
+                "Automatic update: the new version needs this server's customizations adapted. An Osiris session "
                 "does it, then updates; it says in the notifications if something waits for you.", "info", "system",
                 f"/sessions/{sid}" if sid else "/settings/updates")
     return "adapting", None
@@ -214,7 +214,7 @@ def _decide(spawn, now: float, d: dict, assist=None) -> tuple[str, str | None]:
     except Exception as e:  # noqa: BLE001 - not started: said under the switch, tried again tomorrow (never a loop)
         log.warning("automatic update to %s could not start: %s", version, getattr(e, "detail", None) or e)
         return "failed", None
-    feed.system(f"Harness is updating to {version}", "Automatic update: nobody was on the interface and nothing "
+    feed.system(f"Osiris is updating to {version}", "Automatic update: nobody was on the interface and nothing "
                 "was running. The service restarts for a few seconds.", "info", "system", "/settings/updates")
     return "started", None
 

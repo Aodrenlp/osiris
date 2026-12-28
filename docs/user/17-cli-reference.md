@@ -91,7 +91,7 @@ with a git older than 2.34 cannot check: it says so and updates. With `true`, su
 | `maxxing video new DIR [--fm]` | create a Remotion project in DIR (node_modules linked to the shared install); `--fm`: a Frame Maxxing project (`fm new`) |
 | `maxxing video render [DIR] [--out FILE] [--id Intro] [--device auto\|NAME\|server]` | render a video project with the background priority (through `maxxing heavy`). Frame Maxxing: `fm render`, a new numbered file in `out/`, posted to the feed; on one of your computers only with `--device NAME\|auto` (Compute and Terminal on). Remotion (`--id`: the composition, default `out/video.mp4`): on one of your computers whose Compute function is on (Devices), else on this server |
 | `maxxing video status` | Node.js, Frame Maxxing (its commit, `fm doctor`), Remotion and the headless browser on this server (exit 1 if Frame Maxxing is not ready) |
-| `fm …` | Frame Maxxing in a session (`fm help`): Harness sets its Chromium and posts each finished render to the feed (`FM_ON_RENDER`, set it empty for no post) |
+| `fm …` | Frame Maxxing in a session (`fm help`): Osiris sets its Chromium and posts each finished render to the feed (`FM_ON_RENDER`, set it empty for no post) |
 | `maxxing pdf IN.html OUT.pdf` | print an HTML file or an `https://` URL to PDF (A4, backgrounds) |
 | `scrapling extract get\|fetch URL OUT.md` | fetch a page (HTTP / browser) to Markdown, text or HTML |
 | `scrapling-python SCRIPT.py` | run a scraping script with Scrapling and its browser |
@@ -199,7 +199,7 @@ Remotion, the Whisper models, Garage). As root.
 | `maxxing infra status` / `infra list [--kind K] [--all] [--json]` | the Infra inventory: sources, problems, every site / database / bucket / domain / server (last snapshot); `--all` includes hidden and system resources |
 | `maxxing infra refresh` | read everything now (this server, other servers over SSH, Cloudflare, Hostinger, URL checks) |
 | `maxxing infra mail [--refresh] [--json]` | e-mail, view only: mailboxes of the E-mail page, Cloudflare Email Routing forwards, Hostinger e-mail, DNS health (MX, SPF, DKIM, DMARC) of the mail domains with what to fix |
-| `maxxing infra site add NAME (--dir D \| --port N) [--host H] [--dns] [--project P] [--keep-prefix]` | put a site online: `https://<Harness address>/<NAME>/` (sandboxed) or its own host (`--dns`: create its DNS record on Cloudflare); `--keep-prefix`: an app under `/<NAME>/` that handles the prefix itself; `site remove NAME`, `site list`, `infra reserved` (the names a site cannot take) |
+| `maxxing infra site add NAME (--dir D \| --port N) [--host H] [--dns] [--project P] [--keep-prefix]` | put a site online: `https://<Osiris address>/<NAME>/` (sandboxed) or its own host (`--dns`: create its DNS record on Cloudflare); `--keep-prefix`: an app under `/<NAME>/` that handles the prefix itself; `site remove NAME`, `site list`, `infra reserved` (the names a site cannot take) |
 | `maxxing infra db install` / `db create NAME` / `db sqlite PATH` / `db backup` | PostgreSQL on localhost, one database + user per app (URL in the vault as `DB_<NAME>_URL`), nightly backups |
 | `maxxing infra bucket install` / `bucket create NAME [--public]` | S3 buckets on this server (Garage), keys in the vault as `S3_<NAME>_*` |
 | `maxxing infra server connect TARGET [--user U] [--port N] [--label L]` | connect another server: an address, or a Hostinger VPS id (see `infra list --kind server`) |
@@ -207,7 +207,7 @@ Remotion, the Whisper models, Garage). As root.
 | `maxxing infra remote TOPIC [SERVER FOLDER] [--credentials] [--check] [--off]` | run a topic's sessions on another server of Infra over SSH (Claude Code there, in FOLDER); without SERVER: show it; `--off`: back on this server |
 | `maxxing infra domain add NAME` / `domain remove NAME` / `domain list` | domains added by hand (any registrar) |
 | `maxxing infra docker status` / `docker install [--restart]` | Docker on this server: installed from Docker's signed repository, with safe defaults (ports on 127.0.0.1 unless a file says otherwise, rotated logs); `--restart` applies the defaults to a Docker already running (restarts its containers) |
-| `maxxing infra app add NAME --compose FILE [--host H] [--dns] [--port N] [--project P] [--env K=V] [--secret K] [--allow-socket]` | run a Docker app the standard way: the compose file is checked (`app check FILE`), copied to `/srv/apps/NAME/`, started, and served at its own address; `--secret K` generates a value kept in Keys as `APP_<NAME>_<K>`. `app list`, `app status|logs|start|stop|restart NAME`, `app page NAME [--off]` (a page of Harness showing it), `app remove NAME [--purge]` (data kept unless `--purge`) |
+| `maxxing infra app add NAME --compose FILE [--host H] [--dns] [--port N] [--project P] [--env K=V] [--secret K] [--allow-socket]` | run a Docker app the standard way: the compose file is checked (`app check FILE`), copied to `/srv/apps/NAME/`, started, and served at its own address; `--secret K` generates a value kept in Keys as `APP_<NAME>_<K>`. `app list`, `app status|logs|start|stop|restart NAME`, `app page NAME [--off]` (a page of Osiris showing it), `app remove NAME [--purge]` (data kept unless `--purge`) |
 | `maxxing infra annotate ID [--project P] [--note T] [--hide\|--show]` | attach a resource to a project, note it, hide it |
 
 Scripts read keys from the environment (`os.environ["NAME"]`, `$NAME`); a script that renews a token
@@ -221,7 +221,7 @@ Scripts read keys from the environment (`os.environ["NAME"]`, `$NAME`); a script
 | `maxxing mcp add NAME URL [--where projects/P/topics/T] [--header 'Name: value'] [--sse]` | add a server by address, for every session or one topic; secrets as `${KEY}` from the vault |
 | `maxxing mcp add NAME --command 'npx -y pkg' [--env KEY=VALUE] [--where …]` | add a local program |
 | `maxxing mcp remove NAME [--where …]` | remove it |
-| `maxxing mcp load NAME [--session ID]` | in a session (setting *Load MCP servers only when a session needs them*): load that server from the next turn on; Harness continues the turn by itself |
+| `maxxing mcp load NAME [--session ID]` | in a session (setting *Load MCP servers only when a session needs them*): load that server from the next turn on; Osiris continues the turn by itself |
 
 OAuth sign-ins (state "To connect") are done in Settings -> MCP -> **Connect**. See [MCP servers](28-mcp.md).
 
@@ -277,7 +277,7 @@ What an extension, a skill or a theme written by someone else does, read before 
 ## Themes
 
 Settings -> Appearance -> [Theme](39-themes.md): a theme is a `theme.json` of values (no code; at most one field of advanced CSS), made or
-installed by Harness (skill `maxxing-theme`).
+installed by Osiris (skill `maxxing-theme`).
 
 | Command | Purpose |
 |---|---|
@@ -292,7 +292,7 @@ installed by Harness (skill `maxxing-theme`).
 ## Webhooks and events
 
 Settings -> Automate -> [Webhooks](37-webhooks.md) and [Events](38-events.md): automations without AI (one trigger,
-one action). Harness creates them from a session; the definition is JSON (see the skill `maxxing-webhooks`).
+one action). Osiris creates them from a session; the definition is JSON (see the skill `maxxing-webhooks`).
 
 | Command | Purpose |
 |---|---|
@@ -331,7 +331,7 @@ one action). Harness creates them from a session; the definition is JSON (see th
 | `maxxing mailserver install DOMAIN [--host mail.DOMAIN] [--replace]` | install it for a domain (Debian / Ubuntu, as root); `--replace` takes over mail programs already there |
 | `maxxing mailserver dns DOMAIN [--publish]` | the DNS records of a domain as a zone file; `--publish` adds them on Cloudflare |
 | `maxxing mailserver check [DOMAIN]` | check now: the DNS of a domain, or everything with sending and receiving |
-| `maxxing mailserver refresh` | point to the certificate Caddy renewed and write the configuration again after an upgrade of Dovecot or Harness (run every day by itself) |
+| `maxxing mailserver refresh` | point to the certificate Caddy renewed and write the configuration again after an upgrade of Dovecot or Osiris (run every day by itself) |
 | `maxxing mailserver box list\|add\|remove\|password ADDRESS [--name NAME] [--no-page] [--show-password] [--purge]` | mailboxes (a password on stdin, else generated and kept in Keys - printed when the mailbox is not on the E-mail page); `add --name` = its display name, `add --no-page` = not added to the E-mail page, `remove --purge` = its mail too |
 | `maxxing mailserver alias list\|set SOURCE TARGET[,TARGET]\|remove SOURCE` | aliases and forwards (`@example.com` = every other address) |
 | `maxxing mailserver domain add\|remove NAME`, `logs [--tail N] [--raw]`, `uninstall --yes [--purge]` | more domains, the mail log (one line per message: received, sent, waiting, failed, refused; `--raw` = the system log), stop the server (the mail stays unless `--purge`) |
@@ -339,7 +339,7 @@ one action). Harness creates them from a session; the definition is JSON (see th
 
 `ACCOUNT` = id or address (default: the first mailbox). See [E-mail](32-mail.md).
 
-## Harness Browser
+## Osiris Browser
 
 | Command | Purpose |
 |---|---|
@@ -359,7 +359,7 @@ one action). Harness creates them from a session; the definition is JSON (see th
 `profile`, `forget`, `setup` and `settings` are refused in an agent's runs. Exits are added in Settings -> Browser
 (their passwords go to Settings -> Keys).
 
-See [Harness Browser](33-browser.md).
+See [Osiris Browser](33-browser.md).
 
 ## Devices
 
@@ -396,7 +396,7 @@ See [Local models](52-local-models.md).
 | Command | Purpose |
 |---|---|
 | `maxxing engines list [--json]` | the active engine, and what each engine can do and is missing (not installed, no key, not signed in) |
-| `maxxing engines use ENGINE` | switch the whole of Harness to an engine (as **Switch all of Harness to …** in Settings -> Engine); refused with the reason when something is missing |
+| `maxxing engines use ENGINE` | switch the whole of Osiris to an engine (as **Switch all of Osiris to …** in Settings -> Engine); refused with the reason when something is missing |
 | `maxxing engines install ENGINE` | install the pinned version of an engine |
 | `maxxing engines model ENGINE MODEL [--small]` | an engine's default model; `--small`: its small model (titles, summaries) |
 | `maxxing engines favorite ENGINE MODEL [--remove]` | a model offered in the chat's model menu |

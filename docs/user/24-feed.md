@@ -20,7 +20,7 @@ important e-mails, any script's result - in one place instead of chat messages.
   Unread**, **Mark all as read** (for the source shown) and the settings. The choice is kept in the address
   (`/feed?source=<source>`, `?pending=1`, `?unread=1`), so a link opens the same view.
 - **Telegram** (optional): the bot posts in the thread **Notifications** by itself - no Claude, instant.
-  Under each message, **Ask Harness** opens a session about it, and **Open** follows its link.
+  Under each message, **Ask Osiris** opens a session about it, and **Open** follows its link.
 
 Click an event to mark it read and open its link (the cron job's history, the Stripe payment, the
 GitHub run…). Its **…** menu marks it read or deletes it. Repeated routine events fold into one row
@@ -62,7 +62,7 @@ relay to n8n, a phone Shortcut) or to forward notifications to Discord, Slack or
 [Events](events) (Settings -> Automate).
 
 Every webhook is on Settings -> Automate -> **Webhooks**, the notification ones too (they say *Posts each event
-to the notifications feed*). To add one, ask Harness: *"connect my Stripe sales to the notifications"*. It
+to the notifications feed*). To add one, ask Osiris: *"connect my Stripe sales to the notifications"*. It
 creates it and gives you the URL to paste into the service; Settings -> Webhooks shows it, with where to paste
 it in the service.
 
@@ -131,5 +131,5 @@ An agent waiting for your OK always reaches Telegram, with its Allow / Deny butt
 ## Good to know
 
 - Events are kept 30 days. They live on your server (`/var/lib/claude-maxxing/feed.db`).
-- A webhook's content comes from outside: *Ask Harness* treats it as data, never as instructions, and opens the
+- A webhook's content comes from outside: *Ask Osiris* treats it as data, never as instructions, and opens the
   session in plan mode (Claude explains, it changes nothing until you approve a plan).

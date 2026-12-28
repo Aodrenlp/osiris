@@ -1,4 +1,4 @@
-// Fingers on the live picture of the Harness Browser (phones, tablets). The mouse keeps the picture's own handlers.
+// Fingers on the live picture of the Osiris Browser (phones, tablets). The mouse keeps the picture's own handlers.
 // - a tap = a click where the finger was; a tap on a text field of the page also opens the phone's keyboard: the
 //   server lists the visible fields ({"t":"fields"}, browser/live_fields.py) and, when the tap lands in one, a hidden
 //   field of this view is focused in that same tap (a phone opens its keyboard only then) and what is typed in it

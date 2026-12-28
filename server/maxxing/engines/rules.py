@@ -10,7 +10,7 @@ A rule is a string, in a Policy (`deny`, `allow`), in an agent's tool lists, in 
 
 `kind` is one of contract.TOOL_KINDS. A path pattern is absolute (`/**` = all a folder holds, `*` inside a name).
 A native rule (a tool's own name) is given as it is to the engine that has such a tool; for the other engines it
-counts by the kind of that tool when Harness knows it (`NATIVE_KIND`: the names of Claude Code, which the rules
+counts by the kind of that tool when Osiris knows it (`NATIVE_KIND`: the names of Claude Code, which the rules
 written before the contract use), else it is ignored. Stdlib only.
 """
 from __future__ import annotations

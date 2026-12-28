@@ -1,4 +1,4 @@
-// A pull request inside Harness (the PR view of the file viewer: `mx-pr:` paths). Server: gitview.github_pull and
+// A pull request inside Osiris (the PR view of the file viewer: `mx-pr:` paths). Server: gitview.github_pull and
 // the /api/git/pull* routes; a session on a PR: /api/code/pr-session. Plan: plans/code-worktree-pr.md (lot 5).
 import { useQuery } from '@tanstack/react-query'
 import { api } from '@/lib/api'

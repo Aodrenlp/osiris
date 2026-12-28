@@ -5,7 +5,7 @@ import { resolveTheme, useUI } from '@/stores/ui'
 import { useAuthState } from '@/lib/queries'
 
 /** `boot`: where the boot logo of index.html lands (the first visible one). The theme in use may bring its own logo
- *  (per mode); one that cannot load (signed out: theme files need a session) falls back to the Harness logo. */
+ *  (per mode); one that cannot load (signed out: theme files need a session) falls back to the Osiris logo. */
 export function LogoMark({ className, boot }: { className?: string; boot?: boolean }) {
   const logo = useUI((s) => s.customTheme?.logo)
   const mode = useUI((s) => s.customTheme?.mode ?? resolveTheme(s.theme))

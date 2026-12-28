@@ -14,7 +14,7 @@ Two setup modes (field "mode"):
 - "link" (default, recommended): signal-cli becomes a linked device of a Signal account (startLink -> an
   sgnl://linkdevice URI shown as a QR code by Settings -> finishLink). Best with a SECOND number / phone for the bot:
   the owner writes to that number and links with the code of Settings. With the owner's own account, the conversation
-  with Harness is "Note to Self" (the owner's messages to their own number arrive as sync messages): the account holder
+  with Osiris is "Note to Self" (the owner's messages to their own number arrive as sync messages): the account holder
   is the owner, no link code, and every other chat is ignored.
 - "register": a dedicated number registered by signal-cli itself (number -> captcha when Signal asks for one ->
   the SMS code -> verify).
@@ -112,14 +112,14 @@ _EXT = {"audio/aac": ".aac", "audio/mp4": ".m4a", "audio/ogg": ".ogg", "audio/mp
         "application/pdf": ".pdf", "text/plain": ".txt"}
 
 LINK_STEPS = [
-    ("Best: a second phone number for Harness (a cheap SIM or a second phone with Signal). You then write to that "
+    ("Best: a second phone number for Osiris (a cheap SIM or a second phone with Signal). You then write to that "
      "number from your own Signal, and link with the code shown here."),
-    "On the phone of the account Harness should use: Signal -> Settings -> Linked devices -> Link new device.",
+    "On the phone of the account Osiris should use: Signal -> Settings -> Linked devices -> Link new device.",
     "Scan this QR code.",
-    "Your own account works too: then write to Harness in \"Note to Self\" (Harness ignores your other chats).",
+    "Your own account works too: then write to Osiris in \"Note to Self\" (Osiris ignores your other chats).",
 ]
 REGISTER_STEPS = [
-    "Enter a phone number that is NOT used by a Signal app (it becomes Harness's own account) and save.",
+    "Enter a phone number that is NOT used by a Signal app (it becomes Osiris's own account) and save.",
     (f"If Signal asks for a captcha: open {CAPTCHA_URL}, solve it, right-click \"Open Signal\", copy the link, paste "
      "it in Captcha and save again."),
     "Signal sends a code by SMS to that number: enter it in Verification code and save again.",
@@ -263,7 +263,7 @@ class _PlacesCaps:
 def _group_name(title: str) -> str:
     """A place title within Signal's 32 characters: "[emoji ]project/topic · session" keeps the emoji and the session
     title when the whole does not fit (the description says where it lives)."""
-    title = " ".join(str(title or "").split()) or "Harness"
+    title = " ".join(str(title or "").split()) or "Osiris"
     if len(title) > GROUP_NAME_MAX and " · " in title:
         head, tail = title.split(" · ", 1)
         icon = head.split(" ", 1)[0] if " " in head and not head[0].isalnum() else ""
@@ -341,11 +341,11 @@ class SignalChannel(Channel):
     def fields(cls) -> list[Field]:
         return [
             Field("mode", "Connection", kind="select", options=list(MODES), placeholder="link", required=False,
-                  help="link (recommended) = Harness becomes a linked device of a Signal account, by QR code: best "
-                       "with a second number for Harness; your own account works too (Note to Self). register = a "
-                       "spare number registered by Harness itself (SMS code)."),
+                  help="link (recommended) = Osiris becomes a linked device of a Signal account, by QR code: best "
+                       "with a second number for Osiris; your own account works too (Note to Self). register = a "
+                       "spare number registered by Osiris itself (SMS code)."),
             Field("number", "Phone number", required=False, placeholder="+33612345678",
-                  help="register only: the number Harness registers, with its country code. It must not be used by "
+                  help="register only: the number Osiris registers, with its country code. It must not be used by "
                        "a Signal app (registering it would sign that app out)."),
             Field("captcha", "Captcha", secret=True, required=False, kind="password",
                   help=f"register only, when Signal asks for it: open {CAPTCHA_URL}, solve it, right-click "
@@ -380,7 +380,7 @@ class SignalChannel(Channel):
                         "next": "Registered. Write to this number from your own Signal and send the link code."}
             return await running._register_step(values)
         return {"name": number, "mode": "register",
-                "next": "Harness installs signal-cli, then asks Signal for a code by SMS (see this screen)."}
+                "next": "Osiris installs signal-cli, then asks Signal for a code by SMS (see this screen)."}
 
     def setup_info(self) -> dict:
         state = self._state
@@ -569,7 +569,7 @@ class SignalChannel(Channel):
         await asyncio.to_thread(self._set_account, {"number": number, "aci": aci, "mode": "link", "at": time.time()})
         me = aci or number
         if me and not store.settings(CID)["owners"]:
-            # the account holder is the owner: "Note to Self" is the conversation with Harness until someone links
+            # the account holder is the owner: "Note to Self" is the conversation with Osiris until someone links
             # another number with the code of Settings (a second-number setup)
             await asyncio.to_thread(store.update, CID, owners=[me], home=number or aci, home_name="Note to Self",
                                     enabled=True)
@@ -616,7 +616,7 @@ class SignalChannel(Channel):
                 store.set_secret(CID, "code", None)
             await asyncio.to_thread(done)
             with contextlib.suppress(ChannelError):
-                await self._call("updateProfile", {"account": number, "givenName": "Harness", "familyName": "Maxxing"},
+                await self._call("updateProfile", {"account": number, "givenName": "Osiris", "familyName": "Maxxing"},
                                  account=False)
             log.info("signal: %s registered", _mask(number))
             self._set_state("starting", "")
@@ -729,7 +729,7 @@ class SignalChannel(Channel):
             if "rate limit" in low or "ratelimit" in low:     # the sync stops its pass and goes on later
                 raise ChannelError(f"Signal: {msg[:300]}", "rate_limited")
             if "authorizationfailed" in low or "not registered" in low or "unregistered user" in low.replace(" ", ""):
-                self._set_state("logged_out", "Signal signed Harness out (device unlinked or number re-registered): "
+                self._set_state("logged_out", "Signal signed Osiris out (device unlinked or number re-registered): "
                                               "set Signal up again.")
             raise ChannelError(f"Signal: {msg[:300]}", "refused")
         self._seen = time.time()
@@ -814,7 +814,7 @@ class SignalChannel(Channel):
         return False
 
     def _map(self, env: dict) -> tuple[Incoming | None, str | None] | None:
-        """An envelope -> (Incoming, the vote emoji of a reaction or None), or None: not for Harness.
+        """An envelope -> (Incoming, the vote emoji of a reaction or None), or None: not for Osiris.
         (None, "group:<id>"): an update without text in one of our groups (someone left, it was deleted...)."""
         me = self._me()
         srcs = (str(env.get("sourceUuid") or ""), str(env.get("sourceNumber") or ""), str(env.get("source") or ""))
@@ -824,7 +824,7 @@ class SignalChannel(Channel):
         thread: str | None = None
         if isinstance(sync, dict):
             # the owner wrote from another device of the account: only "Note to Self" and our session groups (the
-            # owner's own account: they are its groups) are messages to Harness - never the owner's other groups
+            # owner's own account: they are its groups) are messages to Osiris - never the owner's other groups
             dest = {str(sync.get(k) or "") for k in ("destination", "destinationNumber", "destinationUuid")} - {""}
             group = self._group_of(sync)
             if not from_me:
@@ -848,7 +848,7 @@ class SignalChannel(Channel):
             if not user:
                 return None
             name = str(env.get("sourceName") or "")
-            if group and self._ours(group):                # a session place: every message is for Harness
+            if group and self._ours(group):                # a session place: every message is for Osiris
                 chat, thread, private, mentioned = SPACE, f"group:{group}", False, True
             elif group:
                 chat, private = f"group:{group}", False

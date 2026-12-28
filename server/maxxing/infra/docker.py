@@ -605,13 +605,13 @@ def app_remove(name: str, purge: bool = False) -> dict:
     return {"name": name, "removed": True, "data_kept": None if purge else str(d)}
 
 
-# ---- a page of Harness that shows the app (an extension with an iframe) ----------------------------
+# ---- a page of Osiris that shows the app (an extension with an iframe) ----------------------------
 def _ext_dir(name: str) -> Path:
     from .. import extensions
     return extensions.root() / f"{PAGE_PREFIX}{name}"
 
 
-PAGE_JS = """// Written by `maxxing infra app page` - the app %(name)s inside Harness. Remove: maxxing infra app page %(name)s --off
+PAGE_JS = """// Written by `maxxing infra app page` - the app %(name)s inside Osiris. Remove: maxxing infra app page %(name)s --off
 const URL_ = %(url)s
 export function mount(el, ctx) {
   el.style.cssText = 'display:flex;flex-direction:column;height:100%%;min-height:70vh'
@@ -647,8 +647,8 @@ def _page_is_ours(d: Path) -> bool:
 
 
 def page_create(name: str) -> dict:
-    """A page of Harness (extension app-<name>) showing the app in an iframe, and the app's site told that Harness
-    may show it (frame-ancestors: only the Harness address)."""
+    """A page of Osiris (extension app-<name>) showing the app in an iframe, and the app's site told that Osiris
+    may show it (frame-ancestors: only the Osiris address)."""
     from . import caddy
     meta = _need(name)
     if not meta.get("url"):
@@ -662,7 +662,7 @@ def page_create(name: str) -> dict:
     if hh:
         caddy.set_frame_parent(name, f"https://{hh}")
         if _site(meta["url"]) != _site(f"https://{hh}"):
-            notes.append("the app and Harness are not on the same domain: a sign-in inside the page may be refused "
+            notes.append("the app and Osiris are not on the same domain: a sign-in inside the page may be refused "
                          "by the browser (use the Open in a tab button)")
     d.mkdir(parents=True, exist_ok=True)
     (d / "manifest.json").write_text(json.dumps({"id": d.name, "name": name, "type": "page", "icon": "app-window",

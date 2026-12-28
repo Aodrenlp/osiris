@@ -1,6 +1,6 @@
 ---
 name: maxxing-local-models
-description: Install, show, add, remove or use the AI models that run on this server (the Local models page, `maxxing local-models`) - text, vision, search (embeddings, rerank), image, dictation and voice models served behind one address and API keys (Ollama, LocalAI, llama.cpp, any OpenAI-compatible engine you pick for the machine, and Harness's own Whisper and Piper). Use when the Local models page sends a request ("install a text model suited to this server", "install image generation", "install local dictation", "remove the local model X"), or the user asks for a local / free / private / offline model, Ollama, LocalAI, local image generation, LM Studio, llama.cpp, "an API key for my local models", "use my models from my laptop / n8n / phone", or a script, a cron or an agent that uses a local model.
+description: Install, show, add, remove or use the AI models that run on this server (the Local models page, `maxxing local-models`) - text, vision, search (embeddings, rerank), image, dictation and voice models served behind one address and API keys (Ollama, LocalAI, llama.cpp, any OpenAI-compatible engine you pick for the machine, and Osiris's own Whisper and Piper). Use when the Local models page sends a request ("install a text model suited to this server", "install image generation", "install local dictation", "remove the local model X"), or the user asks for a local / free / private / offline model, Ollama, LocalAI, local image generation, LM Studio, llama.cpp, "an API key for my local models", "use my models from my laptop / n8n / phone", or a script, a cron or an agent that uses a local model.
 ---
 
 # Local models
@@ -22,7 +22,7 @@ You pick the engine and the model that suit the machine. What the page sees, and
   127.0.0.1 ports 8080, 1234, 9931, 8000 or 8090. Another port or machine: `maxxing local-models server add URL`.
 - The kind of a model comes from the capabilities the engine reports (LocalAI `GET /v1/models/capabilities`, Ollama
   `POST /api/show`), else from its name.
-- Dictation and voice: Harness's own Whisper and Piper are listed as `harness/whisper-<size>` and `harness/piper`, and
+- Dictation and voice: Osiris's own Whisper and Piper are listed as `harness/whisper-<size>` and `harness/piper`, and
   the gateway serves them on `/v1/audio/transcriptions` and `/v1/audio/speech`. An engine's own speech models
   (LocalAI's whisper, kokoro...) are relayed on the same paths.
 - Images are served only through an OpenAI-style `POST /v1/images/generations` (LocalAI, stable-diffusion.cpp's
@@ -36,10 +36,10 @@ Usual choices (check the facts on the engine's site first, they change):
 - **Vision** (reads images): Ollama, a model with the `vision` capability (`moondream`, `qwen2.5vl:3b`, `gemma3:4b`).
 - **Search**: embeddings with Ollama (`nomic-embed-text`, `bge-m3` for many languages); a rerank model needs an
   engine with `/v1/rerank` (LocalAI, `bge-reranker-v2-m3`): the gateway does not relay rerank yet, say it.
-- **Dictation**: Harness's own: `maxxing voice install small` (installs faster-whisper, downloads the model; `medium`
-  is more accurate and slower, about 1.5 GB). To make Harness use it: `maxxing voice set --engine local --model small`,
+- **Dictation**: Osiris's own: `maxxing voice install small` (installs faster-whisper, downloads the model; `medium`
+  is more accurate and slower, about 1.5 GB). To make Osiris use it: `maxxing voice set --engine local --model small`,
   only if the user asks (it changes the mic and Telegram). Remove: `maxxing voice remove <model>`.
-- **Voice** (reading aloud): Harness's own Piper: `maxxing voice tts-install` (French and English voices) or
+- **Voice** (reading aloud): Osiris's own Piper: `maxxing voice tts-install` (French and English voices) or
   `maxxing voice tts-install <voice id>...` (an unknown id prints the list). Kokoro or another engine's voice: LocalAI.
 - **Images**: LocalAI is the simplest on Linux without a graphics card (its install script checks the download; run it
   as a systemd service with `LOCALAI_ADDRESS=127.0.0.1:8080`, then install a model from its gallery:
@@ -50,7 +50,7 @@ Usual choices (check the facts on the engine's site first, they change):
 - Done = the model appears in `maxxing local-models status`; then give the user a one-line `curl` through the
   gateway to try it.
 
-Which voice models Harness itself uses (mic, Telegram, Listen) is set in Settings -> Voice (`maxxing voice set`).
+Which voice models Osiris itself uses (mic, Telegram, Listen) is set in Settings -> Voice (`maxxing voice set`).
 
 ## Using a model from code on this server
 
@@ -70,6 +70,6 @@ What each model and each key used (requests, tokens, speed, errors): page Local 
 
 ## Rules
 - Never open an engine itself to the network (`OLLAMA_HOST=0.0.0.0`, LocalAI or llama.cpp on 0.0.0.0): they have no
-  password. Keep it on 127.0.0.1; the address of Harness, with a key, is the way in.
+  password. Keep it on 127.0.0.1; the address of Osiris, with a key, is the way in.
 - A local model is for small jobs (translate, summarize, sort, extract, embeddings, dictation), not a replacement for
   Claude.

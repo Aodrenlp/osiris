@@ -22,14 +22,14 @@ goes on with that result, its approval requests). The alerts are, in the main ch
   run, an agent at its budget or its runs per hour, and the server's problems (disk almost full, a service down,
   Claude signed out, a backup that failed or is old; Settings -> Feed -> *Server problems in the
   notifications*), with their buttons; once handled, the message says how it ended. A request too long for one
-  message ends with *…(cut, open it to see all)* and keeps only **Refuse** / **Open**: send or allow it from Harness. In
+  message ends with *…(cut, open it to see all)* and keeps only **Refuse** / **Open**: send or allow it from Osiris. In
   the agent's thread when it has the Telegram option;
 - **server alerts** (Settings -> Telegram -> *Server alerts*, on by default): an update that failed or was rolled
   back, an update available, a known vulnerability, Claude Code that could not update;
 - **sign-in alerts** and the [two-step sign-in](#two-step-sign-in) requests;
 - **job reports** (*Cron reports*): per job, failures only (default) or every run; failures ring;
 - the [notifications feed](feed) when its Telegram option is on (sales, orders, your scripts…, with an *Ask
-  Harness* button).
+  Osiris* button).
 
 Changing from a threads mode to **Simple** asks first, then deletes the session threads and the *Crons*,
 *Alerts*, *Notifications* threads from Telegram (with their messages; the sessions stay in the web UI; agents keep

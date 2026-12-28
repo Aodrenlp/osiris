@@ -1,4 +1,4 @@
-"""What the Harness Browser may open and do: addresses (pages and hosts), DevTools commands, Chromium policies.
+"""What the Osiris Browser may open and do: addresses (pages and hosts), DevTools commands, Chromium policies.
 
 Three layers, each one enough on its own for what it covers:
 - the proxy (proxy.py) refuses every host that is not on the public internet - the server itself, its local network,
@@ -242,7 +242,7 @@ def check_command(raw: str | bytes) -> tuple[str | None, dict | None]:
     if method in UPLOAD_METHODS and _uploads_only(c):
         return None, c
     if method in r["blocked_methods"] or method.split(".", 1)[0] in r["blocked_domains"]:
-        return f"{method} is not allowed in the Harness Browser", c
+        return f"{method} is not allowed in the Osiris Browser", c
     p = c.get("params") if isinstance(c.get("params"), dict) else {}
     url = p.get("url")
     if isinstance(url, str) and url and _bad_scheme(url):
@@ -311,7 +311,7 @@ APP_LINK_WORLD = "mx-guard"
 
 def policy(downloads: bool = False, search: str = "google") -> dict:
     """The managed policy of one browser (any public site: the proxy refuses local hosts). `search`: the engine of
-    Chromium's own address bar (the window of the noVNC display), the one Harness's address bar uses."""
+    Chromium's own address bar (the window of the noVNC display), the one Osiris's address bar uses."""
     p: dict = {
         # "*": anything that is not the web is refused - a page that opens an application of the computer (tiktok://,
         # mailto:, zoommtg:...) makes a Chromium with a window ask "Open xdg-open?", a window of Chromium itself

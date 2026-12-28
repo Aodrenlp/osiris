@@ -182,7 +182,7 @@ export type Agent = {
   triggers: AgentTrigger[]
   /** mailboxes of the E-mail page it may use (none by default) */
   mail?: MailGrant[]
-  /** May it use the Harness Browser (maxxing/browser): off unless turned on. */
+  /** May it use the Osiris Browser (maxxing/browser): off unless turned on. */
   browser?: BrowserSwitch
   /** The person's devices it may use (ids; none unless turned on). */
   devices?: string[]
@@ -452,7 +452,7 @@ export type Session = {
   compact_tokens?: number | null
   /** The engine that answered it last. */
   engine?: string
-  /** Its own engine for the next turns (the model picker); "" = the engine of the whole of Harness (Settings -> Engine). */
+  /** Its own engine for the next turns (the model picker); "" = the engine of the whole of Osiris (Settings -> Engine). */
   engine_choice?: string
   /** The engines its turns ran on: several = its total mixes their ways of counting. */
   engines_used?: string[]
@@ -501,8 +501,8 @@ export type Approval = {
 }
 export const EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'] as const
 export type Effort = (typeof EFFORTS)[number]
-export type CreateSessionBody = { path: string; message?: string; title?: string; model?: string; /** Its own engine (none: the engine of the whole of Harness). */ engine?: string; effort?: Effort | ''; attachments?: string[]; plan_mode?: boolean; /** false: never rings the phones. */ push?: boolean; /** Absolute path of a voice message sent directly. */ voice?: string; /** This page's id for the first message (see SendMessageBody). */ client_id?: string; /** Work on a separate copy (Code mode). */ worktree?: { repo: string; base?: string; prepare?: string; copy_env?: boolean; remember?: boolean }; }
-export type PatchSessionBody = { title?: string; model?: string; /** Its own engine for the next turns; "" = back to the engine of the whole of Harness. */ engine?: string; effort?: Effort | ''; archived?: boolean; notify?: boolean; push?: boolean; plan_mode?: boolean; favorite?: boolean; /** Move to another topic (idle sessions only). */ path?: string }
+export type CreateSessionBody = { path: string; message?: string; title?: string; model?: string; /** Its own engine (none: the engine of the whole of Osiris). */ engine?: string; effort?: Effort | ''; attachments?: string[]; plan_mode?: boolean; /** false: never rings the phones. */ push?: boolean; /** Absolute path of a voice message sent directly. */ voice?: string; /** This page's id for the first message (see SendMessageBody). */ client_id?: string; /** Work on a separate copy (Code mode). */ worktree?: { repo: string; base?: string; prepare?: string; copy_env?: boolean; remember?: boolean }; }
+export type PatchSessionBody = { title?: string; model?: string; /** Its own engine for the next turns; "" = back to the engine of the whole of Osiris. */ engine?: string; effort?: Effort | ''; archived?: boolean; notify?: boolean; push?: boolean; plan_mode?: boolean; favorite?: boolean; /** Move to another topic (idle sessions only). */ path?: string }
 export type SendMessageBody = { text: string; attachments?: string[]; /** Sent during a voice call, in that language: Claude answers short and easy to say. */ call?: string; /** Absolute path of a voice message sent directly: the server transcribes it, then sends it. */ voice?: string; /** This page's id for the message, found again in `client_ids` of its queue item and its log event (a reload mid-send checks it). */ client_id?: string; /** The @ of the composer: the server tells Claude how to write to each. */ mentions?: Mention[] }
 export type SendMessageResult = { queued: boolean; session: Session }
 /** Who the composer's @ can name (GET /api/sessions/{id}/mentions). */
@@ -524,7 +524,7 @@ type StopReason = 'done' | 'error' | 'interrupted' | 'budget' | 'auth' | 'rate_l
 
 export type Usage = { input: number; output: number; cache_read: number; cache_write: number }
 export type SessionEvent =
-  | { type: 'user'; text: string; attachments: string[]; at: number; source: SessionSource; /** Audio of a voice message sent directly. */ voice?: string[]; /** The web pages' ids of the message(s) it carries (SendMessageBody.client_id). */ client_ids?: string[]; /** Added to a running turn (Add to task): read at Claude's next step. */ injected?: boolean; /** A summary turn of Harness (compaction, handoff, the summary a handed-off session starts with): its answer folds into it. */ kind?: 'compact' | 'handoff' | 'seed' | 'checkpoint' | 'checkpoint_reply'; /** Not typed by the owner (another session, an agent, a job, Harness): shown as a folded card (MessageCard). */ from?: MessageFrom; /** The part of the text for the owner when the rest is instructions for Claude. */ shown?: string; /** The @ it names (composer menu): drawn as chips. */ mentions?: SentMention[] }
+  | { type: 'user'; text: string; attachments: string[]; at: number; source: SessionSource; /** Audio of a voice message sent directly. */ voice?: string[]; /** The web pages' ids of the message(s) it carries (SendMessageBody.client_id). */ client_ids?: string[]; /** Added to a running turn (Add to task): read at Claude's next step. */ injected?: boolean; /** A summary turn of Osiris (compaction, handoff, the summary a handed-off session starts with): its answer folds into it. */ kind?: 'compact' | 'handoff' | 'seed' | 'checkpoint' | 'checkpoint_reply'; /** Not typed by the owner (another session, an agent, a job, Osiris): shown as a folded card (MessageCard). */ from?: MessageFrom; /** The part of the text for the owner when the rest is instructions for Claude. */ shown?: string; /** The @ it names (composer menu): drawn as chips. */ mentions?: SentMention[] }
   /** Transcript of the voice message just above (or why it failed). */
   | { type: 'voice_text'; text: string; error: string | null; stopped?: boolean; at: number }
   | { type: 'assistant'; text: string; at: number; /** Written by Claude Code in place of an answer, the API refused the call: why (rate_limit, server_error…). */ error?: string }
@@ -921,10 +921,10 @@ export type Device = {
   claude: boolean
   used_by: { session: string; owner: string; at: number } | null
   watched: boolean
-  /** connections of the Harness Browser going out through it now, and the last one (a browser exit) */
+  /** connections of the Osiris Browser going out through it now, and the last one (a browser exit) */
   relay?: { open: number; at: number | null } | null
   hello: { v: string; os: string; arch: string; caps: string[]; screen: { w: number; h: number; scale?: number } | null; note: string; screens?: DeviceScreen[]; display?: number | null; allow?: DeviceFunction[] | null; models?: { name: string; port: number }[] } | null
-  /** each function with both keys: on, off in Harness, off on the device, or too old an app */
+  /** each function with both keys: on, off in Osiris, off on the device, or too old an app */
   function_states?: Record<DeviceFunction, DeviceFunctionState>
   /** the screen chosen (index in hello.screens), -1 / absent = the main one */
   display?: number
@@ -1125,16 +1125,16 @@ export type Settings = {
   /** Apps panel: the icon the user gave an app (route -> NamedIcon name or emoji), shown everywhere. */
   app_icons?: Record<string, string>
   nav_badges_hidden?: string[]   // Settings -> Features -> Badges: sidebar pages whose counter badge is off
-  /** Settings -> Features: the Harness Browser (each topic / agent may then be let use it) */
+  /** Settings -> Features: the Osiris Browser (each topic / agent may then be let use it) */
   browser_feature?: boolean
   /** Settings -> Features: Devices (Claude uses the person's computers and phones running Harness Link) */
   devices_feature?: boolean
   local_models_feature?: boolean
-  /** Settings -> Features: Accounts (the Hub: one container and one Harness per account, /accounts) */
+  /** Settings -> Features: Accounts (the Hub: one container and one Osiris per account, /accounts) */
   accounts_feature?: boolean
-  /** This Harness is an account of a Hub: what its organization decides (read-only, null on an installation of its own) */
+  /** This Osiris is an account of a Hub: what its organization decides (read-only, null on an installation of its own) */
   managed?: Managed | null
-  /** Settings -> Features: Jarvis (one assistant who runs Harness: /jarvis) */
+  /** Settings -> Features: Jarvis (one assistant who runs Osiris: /jarvis) */
   jarvis_feature?: boolean
   /** Settings -> Features: the sidebar Screenshot button (a PNG of a part of the page, downloaded) */
   screenshot_button?: boolean
@@ -1197,7 +1197,7 @@ export type TokenStats = {
   days: { date: string; tokens: number; cost_usd: number }[]
   /** Recent turns: median seconds until Claude Code's first event (start) and its first answer. */
   latency?: { start_s: number | null; first_answer_s: number | null; turns: number }
-  /** The server's day (YYYY-MM-DD, Harness time zone) and the period asked (`from` / `to`), null = every day. */
+  /** The server's day (YYYY-MM-DD, Osiris time zone) and the period asked (`from` / `to`), null = every day. */
   today?: string
   period?: { from: string; to: string } | null
   at: number
@@ -1291,7 +1291,7 @@ export type VersionInfo = {
   license?: { enabled: boolean; moved_to_git?: number | null; move_error?: string | null }
   /** Last verification (after an update, or on demand): extensions load, customization checks pass. */
   report?: { at: number; version: string; ok: boolean; problems: number } | null
-  /** Last update seen by the restarted server; notes_session = the Harness session applying its upgrade notes. */
+  /** Last update seen by the restarted server; notes_session = the Osiris session applying its upgrade notes. */
   after?: { to: string; at: number; notes_session?: string | null; notes_path?: string | null; done?: boolean } | null
   /** Automatic update while nobody is on the interface (`auto_update`, default off). */
   auto_update?: {
@@ -1803,7 +1803,7 @@ export type MailDraft = {
 export type MailSent = { ok: boolean; message_id: string; recipients: number; refused: string[]; sent_folder: string | null }
 export type MailAction = 'seen' | 'unseen' | 'flag' | 'unflag' | 'move' | 'archive' | 'trash' | 'junk' | 'inbox' | 'delete'
 
-// ---- the Harness Browser (api/browser.py) ---------------------------------------------------------------------------
+// ---- the Osiris Browser (api/browser.py) ---------------------------------------------------------------------------
 /** A project's / topic's (.maxxing.json) or an agent's (agent.json) own `browser` block: `enabled` is inherited
  *  topic -> project (an agent's never is); `profile` is an agent's choice only (else its project's). */
 type BrowserSwitch = { enabled?: boolean; profile?: string }
@@ -1824,7 +1824,7 @@ export type BrowserSettings = {
   /** the address bar's search engine */
   search: 'google' | 'duckduckgo' | 'bing'
 }
-/** stream = Chromium without a window + the Harness live view; vnc = a real window on a virtual screen + noVNC */
+/** stream = Chromium without a window + the Osiris live view; vnc = a real window on a virtual screen + noVNC */
 export type BrowserDisplay = 'stream' | 'vnc'
 /** A profile: its own Chromium (sign-ins) and its exit. `main` always exists (name "" = "Personal");
  *  one per project (made at its first use, or when the project has agents). */
@@ -2061,7 +2061,7 @@ export type BrowserOwner = {
   asks: BrowserAsk[]
 }
 
-/** Settings -> System -> Disk space (GET /api/system/cleanup): what Harness can free by itself, measured only. */
+/** Settings -> System -> Disk space (GET /api/system/cleanup): what Osiris can free by itself, measured only. */
 export type CleanupPartId = 'leftovers' | 'caches' | 'journal' | 'apt' | 'previews' | 'trash' | 'attachments'
 interface CleanupPart {
   id: CleanupPartId
@@ -2111,7 +2111,7 @@ export interface JarvisWork {
   /** its last answer ends on a question: it waits for the owner */
   question: boolean
   turns: number
-  /** closed and its session archived by Harness (one Jarvis started, where the owner never wrote) */
+  /** closed and its session archived by Osiris (one Jarvis started, where the owner never wrote) */
   archived?: boolean
   /** why Jarvis started a new session although the topic had ones that could take the work */
   fresh?: string
@@ -2164,7 +2164,7 @@ export type Engine = {
   approvals: boolean
   modes: string[]
   sandbox: 'native' | 'none'
-  /** Deny rules and "Protect the secrets": `native` = applied by the engine itself, `sandbox` = only in Sandbox mode (Harness's sandbox). */
+  /** Deny rules and "Protect the secrets": `native` = applied by the engine itself, `sandbox` = only in Sandbox mode (Osiris's sandbox). */
   rules: 'native' | 'sandbox'
   memory: 'native' | 'injected'
   skills: boolean
@@ -2192,7 +2192,7 @@ export type Engine = {
   providers: { id: string; label: string; kind: 'subscription' | 'key'; connected: boolean | null }[]
   key?: { provider: string; names: string[]; ok: boolean }
   needs: ('install' | 'key' | 'signin' | 'planned')[]
-  /** Nothing missing: Harness can be switched to it. */
+  /** Nothing missing: Osiris can be switched to it. */
   ready: boolean
   installing: boolean
   /** signed in to its own account (Claude plan, ChatGPT plan): its subscription provider shows connected */
@@ -2205,7 +2205,7 @@ export type Engine = {
   /** What its module says of its limits (English), shown as they are after the generated lines of the box. */
   note?: string | string[]
 }
-/** ONE active engine for the whole of Harness; `default`: the engine of an installation that never chose. */
+/** ONE active engine for the whole of Osiris; `default`: the engine of an installation that never chose. */
 export type EnginesState = { active: string; default: string; engines: Engine[]; problems?: Record<string, string>; fallback?: string[] }
 /** GET /api/engines/{id}/impact: what a switch to it would refuse. */
 export type EngineImpact = { engine: string; plan_sessions: number; agents: number; agents_boxed: number; agent_issues?: Record<string, number>; modes: string[]; aside: boolean }
@@ -2265,7 +2265,7 @@ export interface LocalModel {
   params: string
   quant: string
   loaded: boolean | null
-  /** Harness itself uses it (the dictation model chosen in Settings -> Voice, Piper for reading aloud). */
+  /** Osiris itself uses it (the dictation model chosen in Settings -> Voice, Piper for reading aloud). */
   used: boolean
   /** A text model made for code (from its name). */
   code: boolean
@@ -2285,7 +2285,7 @@ export interface LocalUsage {
   total: LocalUsageCounts
   per_day: (LocalUsageCounts & { date: string })[]
   models: (LocalUsageCounts & { model: string; last_day: string; callers: string[] })[]
-  /** `via`: `key:<id>` (an API key: its `name`, `default`, `revoked`) or `harness` (Harness itself). */
+  /** `via`: `key:<id>` (an API key: its `name`, `default`, `revoked`) or `harness` (Osiris itself). */
   callers: (LocalUsageCounts & { via: string; name: string; default: boolean; revoked: boolean; models: string[] })[]
 }
 export interface LocalModelsStatus {

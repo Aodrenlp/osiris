@@ -1,6 +1,6 @@
 // Feature page "Local models" (/local-models, Settings -> Features -> local_models_feature): every AI model that runs on
 // this server, found by a scan, by use (text, vision, search, images, dictation, voice, video when one is found); all
-// of them answer at one address with an API key, the voice models of Harness itself too. Installing an engine, adding
+// of them answer at one address with an API key, the voice models of Osiris itself too. Installing an engine, adding
 // or removing a model opens a session draft (AskSession): the session picks the engine that suits the machine. The tab
 // is in the URL (?tab=images). The Usage tab: what each model did and who asked (Usage.tsx).
 import * as React from 'react'
@@ -132,7 +132,7 @@ function Overview({ st, onTab }: { st: LocalModelsStatus; onTab: (t: Tab) => voi
   )
 }
 
-/** Dictation and voice: which model Harness itself uses, and where that is chosen. */
+/** Dictation and voice: which model Osiris itself uses, and where that is chosen. */
 function HarnessUses({ st, tab }: { st: LocalModelsStatus; tab: KindTab }) {
   const t = useT()
   const used = ofKind(st, tab).find((m) => m.used)

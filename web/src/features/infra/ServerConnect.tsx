@@ -1,5 +1,5 @@
 // Connecting the other servers of the Infra page (server/maxxing/infra/connect.py): a Hostinger VPS in one click (the
-// Harness key is added through the Hostinger API when the VPS does not accept one of ours yet), any server by address
+// Osiris key is added through the Hostinger API when the VPS does not accept one of ours yet), any server by address
 // (when no key works, the line to paste in its authorized_keys), then rename / disconnect.
 import * as React from 'react'
 import { KeyRound, Plug, Plus, Unplug } from 'lucide-react'

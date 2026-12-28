@@ -1,18 +1,18 @@
 """Usage of the local models (the Usage tab of the Local models page): what each model did, day by day, and who
-asked for it - an API key of the gateway (api/local_models.py) or Harness itself (dictation: voice.py, reading
+asked for it - an API key of the gateway (api/local_models.py) or Osiris itself (dictation: voice.py, reading
 aloud: tts.py, wherever they are called from).
 
 - Counted only while the feature is on (`local_models_feature`); a model called straight on its engine's own port
-  (Ollama's 11434...) never goes through Harness and is not counted.
+  (Ollama's 11434...) never goes through Osiris and is not counted.
 - `<state>/local_models_usage.json` = {"days": {"YYYY-MM-DD": {"<model>\\t<via>": {req, err, in, out, ms, audio_s,
-  chars, gen_ms}}}}, the day in the Harness time zone (sessions/store.day_of), DAYS days kept. `via`: `key:<id>` or `harness`.
+  chars, gen_ms}}}}, the day in the Osiris time zone (sessions/store.day_of), DAYS days kept. `via`: `key:<id>` or `harness`.
   `in` / `out`: tokens as the engine reports them (`usage` of the answer, streams too); a stream without `usage`
   counts one output token per chunk that carries text (what Ollama and llama.cpp send). `ms`: from the request to the
   last byte; `gen_ms` the same for the answers that had output tokens (the speed: out / gen_ms). `audio_s`: seconds heard (dictation) or spoken (voice). `chars`: characters read aloud.
 - Counted in memory, written at most every FLUSH_S seconds (a timer writes what the last call left), before every
   read (summary()), when the gateway shuts down and when the process exits.
 - `via` comes from a context variable the gateway sets for the request (to_thread copies it): everything else is
-  Harness.
+  Osiris.
 """
 from __future__ import annotations
 

@@ -1,6 +1,6 @@
-"""A device as an exit of the Harness Browser: its TCP connections, through the device's websocket.
+"""A device as an exit of the Osiris Browser: its TCP connections, through the device's websocket.
 
-The Harness Browser's proxy sends a profile's connections out by an exit (browser/exits.py); an exit of type `device`
+The Osiris Browser's proxy sends a profile's connections out by an exit (browser/exits.py); an exit of type `device`
 is one of the person's devices running Harness Link (a computer at home, a phone on 4G): the sites see the device's
 address. Chromium and the pages stay on this server; the device only carries bytes.
 

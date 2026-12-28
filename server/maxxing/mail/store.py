@@ -1,8 +1,8 @@
-"""<state>/mail/mail.db: what Harness knows about the mailboxes besides the mailboxes themselves.
+"""<state>/mail/mail.db: what Osiris knows about the mailboxes besides the mailboxes themselves.
 
     poll      per mailbox and folder: UIDVALIDITY, last UID seen, last check (ok / error)
     messages  the newest mails seen by the checks (headers + a short extract): the "All mailboxes" view
-    contacts  addresses the owner wrote to from Harness or allowed an agent to write to ("approve_send": "new" sends
+    contacts  addresses the owner wrote to from Osiris or allowed an agent to write to ("approve_send": "new" sends
               alone to them); never the senders of incoming mail (anyone can write first)
     seen_by   what an agent did with a mail ("read", "draft", "filed in Invoices"...), shown on the E-mail page -
               only here, never written to the mailbox (no IMAP keyword)
@@ -256,7 +256,7 @@ def add_contacts(account: str, addresses: list[str]) -> None:
 
 
 def unknown(account: str, addresses: list[str]) -> list[str]:
-    """The addresses the owner never wrote to from Harness (nor allowed an agent to)."""
+    """The addresses the owner never wrote to from Osiris (nor allowed an agent to)."""
     with conn() as c:
         return [a for a in addresses
                 if not c.execute("SELECT 1 FROM contacts WHERE account=? AND address=?", (account, a.lower())).fetchone()]

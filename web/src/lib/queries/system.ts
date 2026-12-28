@@ -140,7 +140,7 @@ export function useUpdate() {
   return useMut(() => api.post<Ok>('/api/system/update'), { invalidate: [qk.system.version] })
 }
 
-/** Settings -> Updates: Harness updates itself while nobody is on the interface and nothing runs. */
+/** Settings -> Updates: Osiris updates itself while nobody is on the interface and nothing runs. */
 export function useAutoUpdate() {
   return useMut((enabled: boolean) => api.put<Ok>('/api/system/auto-update', { enabled }), { invalidate: [qk.system.version] })
 }
@@ -157,11 +157,11 @@ export function usePreflight(enabled: boolean, target?: string | null) {
     retry: false,
   })
 }
-/** Open the Harness session that adapts this server's changes, then updates. */
+/** Open the Osiris session that adapts this server's changes, then updates. */
 export function useUpdateAssist() {
   return useMut(() => api.post<{ session: Session }>('/api/system/update/assist'))
 }
-/** Open a Harness session that fixes what the last verification found broken. */
+/** Open an Osiris session that fixes what the last verification found broken. */
 export function useUpdateFix() {
   return useMut(() => api.post<{ session: Session }>('/api/system/update/fix'))
 }

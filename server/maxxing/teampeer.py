@@ -1,6 +1,6 @@
 """Team between servers: connections, signed requests, delivery. See docs/dev/INTERNALS.md#maxxing.teampeer.
 
-Every Harness talks straight to the others over HTTPS - no server in between, ours included. Standard library only.
+Every Osiris talks straight to the others over HTTPS - no server in between, ours included. Standard library only.
 
 Connecting (one-time invitation, the code never travels):
   A: create_invite() -> "<A address>#<code>" (32 random bytes, 15 min, one use), sent by A through a channel A trusts.
@@ -661,7 +661,7 @@ def receive(frm: str, event: dict, scope: str = "") -> dict:
             p.update(_clean_profile(event.get("profile")))
             _save(doc)
             return {"ok": True}
-        if kind == "presence" and p.get("status") != "accepted":   # "my Harness is open": last_seen (contacts only)
+        if kind == "presence" and p.get("status") != "accepted":   # "my Osiris is open": last_seen (contacts only)
             raise PeerError(403, "forbidden", "Not a contact")
     touch(frm)
     if kind != "presence":
@@ -815,7 +815,7 @@ def signal_all(addresses: list[str], event: dict) -> None:
 
 
 def presence() -> None:
-    """The user has Harness open: tell the contacts, at most every PRESENCE_EVERY s."""
+    """The user has Osiris open: tell the contacts, at most every PRESENCE_EVERY s."""
     now = time.time()
     with _lock:
         if now - _presence_sent[0] < PRESENCE_EVERY or not readiness()["ok"]:

@@ -1,4 +1,4 @@
-"""The navigators of the Harness Browser: what a person opens and what a turn drives, each with its own tabs.
+"""The navigators of the Osiris Browser: what a person opens and what a turn drives, each with its own tabs.
 
 A profile is sign-ins (cookies, saved logins) and an exit: one Chromium. A navigator is a window of tabs
 in a profile's Chromium. Several navigators may use the same profile (the same sign-ins); each one sees only its tabs:

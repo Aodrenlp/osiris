@@ -1,4 +1,4 @@
-// The Apps panel (the Apps row of the sidebar): every page of Harness and every page extension as tiles, in groups
+// The Apps panel (the Apps row of the sidebar): every page of Osiris and every page extension as tiles, in groups
 // with a title that the user creates, renames, deletes and orders (settings `apps_layout`, appsLayout.ts), with a
 // search filter, like an app drawer. No edit mode: a click opens the app, a drag moves it (a finger: press, then
 // move), a right click (a finger: press and release) opens its menu (open, in the sidebar or not - `sidebar_hidden`

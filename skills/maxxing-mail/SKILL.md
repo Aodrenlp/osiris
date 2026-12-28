@@ -11,7 +11,7 @@ goes through `maxxing mail`. Docs: `docs/user/32-mail.md` (Docs -> E-mail).
 ## The user's own mail server
 
 Mailboxes on the user's domain hosted on this server (E-mail -> Host a mailbox, `maxxing mailserver`): Postfix, Dovecot
-and OpenDKIM installed from the system's packages (Debian / Ubuntu, Harness as root). Only on the user's request, and
+and OpenDKIM installed from the system's packages (Debian / Ubuntu, Osiris as root). Only on the user's request, and
 never from an agent.
 
 ```bash

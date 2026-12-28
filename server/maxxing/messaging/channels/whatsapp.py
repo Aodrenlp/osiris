@@ -4,10 +4,10 @@
   and receives; Meta calls the public webhook /api/messaging/hook/whatsapp (signed with the app secret: X-Hub-Signature-256)
   and the server answers through graph.facebook.com. Needs a public HTTPS address. The owner links with the code of
   Settings, like the other apps. Meta only lets a business write first inside 24 h after the user's last message
-  (error 131047): Harness answers, it never starts a conversation after that window (templates are out of scope).
+  (error 131047): Osiris answers, it never starts a conversation after that window (templates are out of scope).
 - "web": the user's own number as a linked device (QR code, like WhatsApp Web), through a small Node bridge running
-  Baileys (unofficial: WhatsApp may ban numbers that use it). The conversation with Harness is the "Message yourself"
-  chat of the linked account: it is the owner, no link code; every other chat is ignored (privacy: Harness never writes
+  Baileys (unofficial: WhatsApp may ban numbers that use it). The conversation with Osiris is the "Message yourself"
+  chat of the linked account: it is the owner, no link code; every other chat is ignored (privacy: Osiris never writes
   to the user's contacts from their own number). The bridge (channels/whatsapp_web) is installed on demand under <state>/messaging/whatsapp-web.
 """
 from __future__ import annotations
@@ -55,13 +55,13 @@ BRIDGE_SRC = Path(__file__).with_name("whatsapp_web")
 BACKOFF_MAX = 300.0
 HISTORY_SKIP = 600                 # web: messages older than this (history sync, catch-up) are not acted upon
 CALL_TIMEOUT = 60.0
-OWN_KEEP = 2000                    # web: ids of the messages Harness sent (never taken for the user's)
+OWN_KEEP = 2000                    # web: ids of the messages Osiris sent (never taken for the user's)
 UNREACHABLE = ("did not answer", "unreachable")
 WINDOW_ERROR = 131047              # "re-engagement message": more than 24 h since the user's last message
 
 WINDOW_MESSAGE = ("WhatsApp refused the message: more than 24 hours passed since your last message to this number. "
-                  "Write anything to the WhatsApp number first, then Harness can answer again.")
-WEB_WARNING = ("Unofficial connection: Harness links to your own WhatsApp account as a linked device (like WhatsApp "
+                  "Write anything to the WhatsApp number first, then Osiris can answer again.")
+WEB_WARNING = ("Unofficial connection: Osiris links to your own WhatsApp account as a linked device (like WhatsApp "
                "Web), through the open source Baileys library. WhatsApp does not allow this and may ban the number. "
                "Use a number you can afford to lose, or the official Cloud API mode.")
 _EXT = {"audio/ogg": ".ogg", "audio/opus": ".ogg", "audio/mpeg": ".mp3", "audio/mp4": ".m4a", "audio/aac": ".aac",
@@ -240,7 +240,7 @@ class WhatsAppChannel(Channel):
             Field("app_secret", "App secret", secret=True, required=False, kind="password",
                   help="Cloud API: App settings -> Basic -> App secret (checks that webhook calls come from Meta)."),
             Field("verify_token", "Webhook verify token", secret=True, required=False, kind="password",
-                  help="Cloud API: leave empty, Harness makes one and shows it below."),
+                  help="Cloud API: leave empty, Osiris makes one and shows it below."),
         ]
 
     async def check(self, values: dict[str, str]) -> dict:
@@ -282,7 +282,7 @@ class WhatsAppChannel(Channel):
                     "me": self._me_user, "warning": WEB_WARNING, "error": self._error,
                     "steps": ["On your phone: WhatsApp -> Settings -> Linked devices -> Link a device.",
                               "Scan this QR code.",
-                              ("Write to Harness in the \"Message yourself\" chat (your own name at the top of "
+                              ("Write to Osiris in the \"Message yourself\" chat (your own name at the top of "
                                "the chat list).")]}
         from ..core import hook_url
         url = hook_url(CID)
@@ -770,7 +770,7 @@ class WhatsAppChannel(Channel):
         return None
 
     async def _ready(self, ev: dict) -> None:
-        """Linked: the account itself is the owner, its "Message yourself" chat the conversation with Harness."""
+        """Linked: the account itself is the owner, its "Message yourself" chat the conversation with Osiris."""
         self._me_user = _jid_user(ev.get("me"))
         self._lid_user = _jid_user(ev.get("lid"))
         self._me_jid = f"{self._me_user}@s.whatsapp.net"
@@ -783,7 +783,7 @@ class WhatsAppChannel(Channel):
         self._set_state("connected", "")
 
     def _from_bridge(self, ev: dict) -> Incoming | None:
-        """A bridge "message" event -> Incoming, or None: not the self chat (privacy), sent by Harness (loops), old."""
+        """A bridge "message" event -> Incoming, or None: not the self chat (privacy), sent by Osiris (loops), old."""
         msg_id = str(ev.get("id") or "")
         if not msg_id or ev.get("own") or msg_id in self._own or not self._me_user:
             return None

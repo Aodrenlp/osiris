@@ -1,17 +1,17 @@
-"""Mistral Vibe helper: runs a Harness turn with Mistral AI's coding CLI.
+"""Mistral Vibe helper: runs an Osiris turn with Mistral AI's coding CLI.
 
-    python -m maxxing.engines vibe           (Harness's helper protocol: engines/helper.py)
+    python -m maxxing.engines vibe           (Osiris's helper protocol: engines/helper.py)
 
 Mistral Vibe is driven over the Agent Client Protocol (`vibe-acp`, engines/acp.py). One run per message; the message,
 the MCP servers and their secrets go on its stdin. It is a Python program (PyPI `mistral-vibe`, Python 3.12 or newer):
 it is installed in a virtualenv of its own under the engine's home.
 
-Its own: each Harness thread gets a Vibe home of its own (<state>/engines/vibe/homes/<thread>: VIBE_HOME), which holds
+Its own: each Osiris thread gets a Vibe home of its own (<state>/engines/vibe/homes/<thread>: VIBE_HOME), which holds
 its sessions and the one file it reads its instructions from (AGENTS.md: the folder's CLAUDE.md, its imports, the
 turn's instructions, the skills; Vibe reads a folder's own AGENTS.md only in a folder it trusts, and none is trusted,
 so nothing is read twice). Its configuration is given by environment, nothing is written to a config file, the key
 included: the provider names the variable that holds the key (OpenRouter's), the model and its list prices are the
-turn's. Its mode is "auto-approve" (it asks nothing): what a turn may do is Harness's walls in Sandbox mode (CAPS
+turn's. Its mode is "auto-approve" (it asks nothing): what a turn may do is Osiris's walls in Sandbox mode (CAPS
 `rules: "sandbox"`). Switched off, because a run lasts one message and the version is pinned: its telemetry, its
 update checks, its model catalogue, its notifications, its connectors, its sub-agents, its background processes and
 its pull request monitor.
@@ -43,7 +43,7 @@ CAPS: dict = {
 }
 BIN_ENV, BIN_PATH = "MAXXING_VIBE_BIN", "venv/bin/vibe-acp"
 FORWARDED_ENV = (BIN_ENV, "FAKE_VIBE_DIR")   # what the runner unit receives (the binary, the test double)
-PIN = "3.2.0"                                # the Mistral Vibe version Harness was tested with
+PIN = "3.2.0"                                # the Mistral Vibe version Osiris was tested with
 PACKAGE = "mistral-vibe"
 PYTHON_MIN = (3, 12)                         # what that version asks of Python (a GIL build)
 ADAPTER_VERSION = "1"
@@ -67,7 +67,7 @@ SWITCHES = {
 }
 ALIAS = "run"                                # the one model entry of a turn
 
-# Vibe's tool (`_meta.tool_name`) -> (kind, {its input field: Harness's})
+# Vibe's tool (`_meta.tool_name`) -> (kind, {its input field: Osiris's})
 TOOLS: dict[str, tuple[str, dict[str, str]]] = {
     "bash": ("shell", {}),
     "read_file": ("read", {"filePath": "file_path"}),
@@ -228,7 +228,7 @@ class Turn(acp.Turn):
 
 
 class Driver(helper.HelperEngine):
-    """Harness's walls apply what a Policy shapes, in Sandbox mode only (helper.HelperEngine.enforces)."""
+    """Osiris's walls apply what a Policy shapes, in Sandbox mode only (helper.HelperEngine.enforces)."""
     id, label = ID, LABEL
 
     def estimate_cost(self, model: str, usage: dict) -> float:

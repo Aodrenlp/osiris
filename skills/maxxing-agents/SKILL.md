@@ -123,8 +123,8 @@ commands above. A lasting rule of the owner for its role: `maxxing agents teach 
   (`[{"tool": "Bash", "match": "sendmail", "reason": "write a draft instead"}]`: refused before running, reason shown
   to Claude), `subagent` (callable as a Claude Code subagent from the topic's sessions). A run that fails with
   "sandbox cannot run on this server" -> `maxxing agents sandbox-setup` as root (or `maxxing doctor`).
-- `browser` (the Harness Browser: Chromium on the server for sites without an API; off by default; needs Settings ->
-  Features -> Harness Browser, or `maxxing browser enable`; skill `maxxing-browser`): `{"enabled": true, "profile": "<id>"}`. Turned on, the agent gets its own browser (a
+- `browser` (the Osiris Browser: Chromium on the server for sites without an API; off by default; needs Settings ->
+  Features -> Osiris Browser, or `maxxing browser enable`; skill `maxxing-browser`): `{"enabled": true, "profile": "<id>"}`. Turned on, the agent gets its own browser (a
   window of tabs) in **its project's profile** (the sign-ins and the connection every session and agent of the project
   share); `profile: <id>` puts it on another profile (to keep its sign-ins apart), `inherit` brings it back. It opens
   any public site; **in its sandbox, only its `domains`** (the same list as its commands and WebFetch: add a site there).
@@ -134,7 +134,7 @@ commands above. A lasting rule of the owner for its role: `maxxing agents teach 
   `ask_human`; it still reads pages with WebFetch / `curl` / an API first. Started by an outside text, it asks before
   every browser action (unless `trust_outside`). Docs: `33-browser.md`.
 - Claude Code agent files: `maxxing agents export <agent> [-o FILE]` / `maxxing agents import FILE --topic P/T
-  [--name N]` (free, no trigger; fields Harness has no equivalent for are listed as ignored; `bypassPermissions`
+  [--name N]` (free, no trigger; fields Osiris has no equivalent for are listed as ignored; `bypassPermissions`
   becomes `acceptEdits`).
 - Without the sandbox, `permission_mode` `acceptEdits` / `default`: it reads its topic and writes in its folder and
   its `writable` folders; Bash is refused except `maxxing agents|feed`. A role that needs commands: `--sandbox`

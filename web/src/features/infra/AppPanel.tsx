@@ -1,5 +1,5 @@
 // "Manage" block of a Docker app on its Infra page (Infra -> Docker): the buttons of an app installed by `maxxing infra app add`
-// (start / stop / restart, logs, a page of Harness that shows it). Other containers are read-only.
+// (start / stop / restart, logs, a page of Osiris that shows it). Other containers are read-only.
 import * as React from 'react'
 import { useNavigate } from 'react-router'
 import { AppWindow, FileText, Play, RotateCw, Square, Trash2 } from 'lucide-react'

@@ -90,7 +90,7 @@
   --header-h: 56px;
 }
 
-/* Native controls (checkboxes, radios, selects, scrollbars, date pickers) follow the Harness theme, not the OS one:
+/* Native controls (checkboxes, radios, selects, scrollbars, date pickers) follow the Osiris theme, not the OS one:
    index.html declares both schemes, so without this the browser drew them in the system's (dark boxes in page
    extensions on a light theme). */
 :root { color-scheme: light; }
@@ -898,7 +898,7 @@ html[data-compact] .mx-sheet[data-state='closed'] { animation: mx-sheet-down 180
 [data-sonner-toast]:not([data-visible='false']) {
   pointer-events: auto;
 }
-/* Toasts ("Harness finished"...): they glide in and out on a soft ease instead of sonner's plain one, and their
+/* Toasts ("Osiris finished"...): they glide in and out on a soft ease instead of sonner's plain one, and their
  * content rises a little once the card is there. Transform and opacity only; still under reduced motion. */
 @media (prefers-reduced-motion: no-preference) {
   [data-sonner-toast] { transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms cubic-bezier(0.22, 1, 0.36, 1), height 420ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease; }
@@ -1054,7 +1054,7 @@ html:not([data-compact]) .mx-content {
   border-left: 1px solid color-mix(in oklab, var(--foreground) 7%, transparent);
 }
 
-/* Iris, 2026-12-22 (« plus écologique, blanc, bleu foncé ou vert, oublie la DA de Harness ») : light only. A white
+/* Iris, 2026-12-22 (« plus écologique, blanc, bleu foncé ou vert, oublie la DA de Osiris ») : light only. A white
    page, a barely grey sidebar, navy as the one accent, green for what is about the planet (CO2 line, leaf). */
 html:not(.dark) {
   --sf-h: 250;

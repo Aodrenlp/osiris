@@ -1,4 +1,4 @@
-// The topic where Settings opens a session draft about Harness itself (new widget / page / skill, publish, update).
+// The topic where Settings opens a session draft about Osiris itself (new widget / page / skill, publish, update).
 // system/harness on recent workspaces; older ones have system/update (before 2.0.0a33) or no `system` project at
 // all: then another topic the user has (general/inbox, any inbox, the first one), never a missing one (its draft
 // could not be sent).

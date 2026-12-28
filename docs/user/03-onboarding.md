@@ -21,7 +21,7 @@ every step also exists in Settings.
    - paste an Anthropic API key (pay-as-you-go).
    A real one-line test call confirms it works.
    **Use another engine**, under it, opens the engines of Settings -> Engine: look at Codex, OpenCode or another
-   beta engine, install it, connect it (its subscription, or **Paste a key** next to its provider), then **Switch all of Harness to …**; the step
+   beta engine, install it, connect it (its subscription, or **Paste a key** next to its provider), then **Switch all of Osiris to …**; the step
    then shows that engine instead. If another engine was chosen in the installer, the step is already named after
    it (**Connect Codex**...), and the same block brings you back to Claude Code. See [Engines](engines).
 4. **Import** (optional) – coming from another agent (Hermes, Claude Code, OpenClaw…)? Copy the
@@ -45,9 +45,9 @@ Proposed once after the wizard (and once after the update that brought it), and 
 left of the sidebar) -> **Getting started guide**, the palette (⌘K) and Settings -> General. An address ending in
 `?guide` opens it too.
 
-It speaks the language of Harness (Settings -> General), examples included.
+It speaks the language of Osiris (Settings -> General), examples included.
 
-1. **Your level**: *Beginner* (step by step, simple examples) or *Intermediate* (what Harness adds, examples that go
+1. **Your level**: *Beginner* (step by step, simple examples) or *Intermediate* (what Osiris adds, examples that go
    further).
 2. **The tour**: *Full* (about 5 minutes: sessions, Zones and Tabs, memory, agents on their page and in the
    sessions, scheduled jobs, tasks, phone, code, sites, e-mail, Team, files, the Browser and Devices (off until you switch them on from the card), backup, the pages to switch on, server
@@ -57,7 +57,7 @@ It speaks the language of Harness (Settings -> General), examples included.
 Each step lights up the part of the screen it explains, with a one-line explanation and a tip. On the steps where
 you do something, **Opus writes for you, as you go**, one example (two for *Intermediate*: a simple one, then a more
 ambitious one) about your own projects - what you imported from another agent, or your sessions and agents if you
-already use Harness - each one following on from what you did at the step before. The examples are written when
+already use Osiris - each one following on from what you did at the step before. The examples are written when
 you get near the step (a few seconds each, on your Claude plan); if Opus cannot write one, the step keeps its
 explanation.
 

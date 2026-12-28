@@ -1,8 +1,8 @@
-"""The screen of the Harness Browser (browser.display() is "vnc" once Xvfb, x11vnc and noVNC are installed - no setting:
+"""The screen of the Osiris Browser (browser.display() is "vnc" once Xvfb, x11vnc and noVNC are installed - no setting:
 without them the browser runs headless with the live view).
 
 Chromium runs with a real window on a virtual screen inside the profile's unit (unit.py, host.sh: Xvfb + x11vnc on
-`run/<pid>/vnc.sock`), so everything else of the Harness Browser stays as it is: profiles, sign-ins, exits, the tools of
+`run/<pid>/vnc.sock`), so everything else of the Osiris Browser stays as it is: profiles, sign-ins, exits, the tools of
 the turns, the memory cap of the unit, the sleep of tabs and profiles, `max_active_profiles`. What changes is how the
 person watches and takes over: the noVNC page, served by this server behind the sign-in (api/browser.py):
 

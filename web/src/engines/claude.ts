@@ -1,5 +1,5 @@
 // What only Claude Code's own names tell. Used through '@/engines' (legacyKind, authServer), never directly:
-// the rest of the interface reads Harness events (a tool's `kind`, its `server`).
+// the rest of the interface reads Osiris events (a tool's `kind`, its `server`).
 import type { ToolKind } from '@/lib/types'
 
 /** What a tool of Claude Code does, by its name: for what only carries a name (an approval, a step stored before

@@ -3,7 +3,7 @@ import { api } from '../api'
 import type { ChatModels, EngineAccounts, EngineLogin, EngineCatalog, EnginesState, ProvidersState } from '../types'
 import { useMut } from './util'
 
-// Engines (api/engines.py): ONE active engine for the whole of Harness; a session may run on another one it chose
+// Engines (api/engines.py): ONE active engine for the whole of Osiris; a session may run on another one it chose
 // (Session.engine_choice, the model picker). The bus topic `engines` refreshes every key
 // below (BUS_KEYS), the providers' too.
 const engineKeys = {
@@ -26,7 +26,7 @@ export function useActiveEngine() {
 }
 
 /** The engine a session's next turns run on: its own choice (Session.engine_choice, a new session's pick) while the
- *  server knows it, else the active one. `own`: it is the session's choice, not Harness's engine. */
+ *  server knows it, else the active one. `own`: it is the session's choice, not Osiris's engine. */
 export function useSessionEngine(choice?: string | null) {
   const { data } = useEngines()
   const active = data?.active || data?.default || ''
@@ -37,7 +37,7 @@ export function useSessionEngine(choice?: string | null) {
 
 export type EngineSettingsPatch = { model?: string; small_model?: string; favorites?: string[] }
 
-/** `engine`: switch the whole of Harness (409 not_ready); `settings`: an engine's models and favourites. */
+/** `engine`: switch the whole of Osiris (409 not_ready); `settings`: an engine's models and favourites. */
 export function useSaveEngines() {
   return useMut((b: { engine?: string; settings?: Record<string, EngineSettingsPatch>; fallback?: string[] }) => api.put<EnginesState>('/api/engines', b), { invalidate: [engineKeys.all] })
 }

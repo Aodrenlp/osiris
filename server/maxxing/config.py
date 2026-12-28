@@ -101,8 +101,8 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "short_titles_model": True,           # short titles by the smallest model (a call per new session), the local heuristic as fallback
     "claude_deny": [],
     "claude_auto_update": False,          # Claude Code updated by the server while nothing runs (claude_update.py)
-    "auto_update": False,                 # Harness updates itself while nobody is on the interface (auto_update.py)
-    "auto_update_adapt": True,            # ... and, when the new version needs this server's changes adapted, opens the "Update with Harness" session itself
+    "auto_update": False,                 # Osiris updates itself while nobody is on the interface (auto_update.py)
+    "auto_update_adapt": True,            # ... and, when the new version needs this server's changes adapted, opens the "Update with Osiris" session itself
     "claude_quiet_start": True,           # CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: faster start, smaller prompt
     "background_agents": False,           # False: each turn asks Claude for foreground subagents (spawn.agents_args)
     "mcp_auto": False,                    # True: each turn loads only the MCP servers its session needs (mcp_auto.py)
@@ -133,16 +133,16 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "sidebar_hidden": [],              # Apps panel: pages unpinned from the sidebar (routes), still opened from the panel
     "sidebar_added": [],               # Apps panel: pages out of the sidebar by default that the user put in it (/settings)
     "nav_badges_hidden": [],           # Settings -> Features -> Badges: sidebar pages whose counter badge is off (routes)
-    "browser_feature": False,          # Settings -> Features: the Harness Browser (one Chromium for the user, sessions, agents)
+    "browser_feature": False,          # Settings -> Features: the Osiris Browser (one Chromium for the user, sessions, agents)
     "browser": {},                     # its settings (maxxing/browser DEFAULTS: sites, sign-ins, asks, sleep)
     "devices_feature": False,          # Settings -> Features: Devices (Claude uses the user's computers and phones)
-    "engine": "claude-code",           # Settings -> Engine: THE engine of the whole of Harness (engines.active)
+    "engine": "claude-code",           # Settings -> Engine: THE engine of the whole of Osiris (engines.active)
     "engines": {},                     # per engine settings: {<engine id>: {"model", "small_model", "favorites"}}
     "providers": {},                   # Settings -> Providers: {"openrouter": {"key": "<vault entry>"}}
     "local_models_feature": False,     # Settings -> Features: Local models (Ollama & co. behind one address and API keys)
-    "accounts_feature": False,         # Settings -> Features: Accounts (the Hub: one container and one Harness per account, maxxing/hub)
+    "accounts_feature": False,         # Settings -> Features: Accounts (the Hub: one container and one Osiris per account, maxxing/hub)
     "local_models_backends": [],       # its OpenAI-compatible servers added by hand (base URLs, local_models.py)
-    "jarvis_feature": False,           # Settings -> Features: Jarvis (one assistant who runs Harness: jarvis.py)
+    "jarvis_feature": False,           # Settings -> Features: Jarvis (one assistant who runs Osiris: jarvis.py)
     "jarvis": {},                      # its settings (jarvis.DEFAULTS: model, root, ask_first, internals, daily, brief, dream)
     "dashboard": {"order": [], "hidden": []},
     "extensions": {"disabled": [], "pinned": []},

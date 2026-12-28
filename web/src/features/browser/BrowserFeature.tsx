@@ -1,4 +1,4 @@
-// The Harness Browser's switch: off by default; once on, every session has it (a project or a topic can say no: its
+// The Osiris Browser's switch: off by default; once on, every session has it (a project or a topic can say no: its
 // menu -> Browser) and an agent once turned on (its settings -> Browser). Here: the switch and what this server lacks
 // (Set up), at the top of Settings -> Browser and in Settings -> Features (with a link to Settings -> Browser).
 // BrowserSettingsForm: the settings shared by every profile (asking the user, downloads, sleep, profiles at once,

@@ -1,4 +1,4 @@
-// Settings -> Browser (/settings/browser): the Harness Browser. Its switch and what this server lacks (Set up), then
+// Settings -> Browser (/settings/browser): the Osiris Browser. Its switch and what this server lacks (Set up), then
 // My browser (its picture, profile and connection; "Open" = its window), the Profiles (one per project, `main` =
 // "General" = the person's and the projects general and system, more added by hand), the Connections (where the
 // pages go out: the server's IP, a phone, a box, a proxy) and the settings shared by every profile.

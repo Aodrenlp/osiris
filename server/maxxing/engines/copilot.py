@@ -1,19 +1,19 @@
-"""GitHub Copilot CLI helper: runs a Harness turn with GitHub's Copilot CLI.
+"""GitHub Copilot CLI helper: runs an Osiris turn with GitHub's Copilot CLI.
 
-    python -m maxxing.engines copilot           (Harness's helper protocol: engines/helper.py)
+    python -m maxxing.engines copilot           (Osiris's helper protocol: engines/helper.py)
 
 Copilot CLI is driven over the Agent Client Protocol (`copilot --acp`, engines/acp.py). One run per message; the message
 and the MCP servers go on its stdin. Its model is reached with a key by environment ("bring your own key": OpenRouter's
 OpenAI-compatible API), which needs no GitHub sign-in: nothing is written to a config file, the key included.
 
-Its own: each Harness thread gets a home of its own (<state>/engines/copilot/homes/<thread>/copilot: COPILOT_HOME, its
+Its own: each Osiris thread gets a home of its own (<state>/engines/copilot/homes/<thread>/copilot: COPILOT_HOME, its
 sessions; the turn's HOME is not changed, so the tools it runs find the user's own settings, and it writes two small
 identifier files there: .state/gh/device-id, .cache/Microsoft/DeveloperTools/deviceid), and one cache shared by all threads
 (<state>/engines/copilot/cache: it unpacks about 330 MB on its first run). It reads the folder's CLAUDE.md, the files
 that one imports and the folder's skills by itself, so the home's instructions file (copilot-instructions.md) holds only
 what it would not read: the turn's own instructions and the MCP servers to reconnect. It asks nothing once its option
 "allow all" is on (set before the message); its "autopilot" mode is never used (it loops on extra turns). What a turn may
-do is Harness's walls in Sandbox mode (CAPS `rules: "sandbox"`). Switched off: its self-update, its telemetry, its
+do is Osiris's walls in Sandbox mode (CAPS `rules: "sandbox"`). Switched off: its self-update, its telemetry, its
 GitHub connections (offline mode: no GitHub sign-in, no GitHub tools, no web search or fetch) and its question form.
 
 The server's environment may hold GitHub tokens for other work: the CLI would pick one up and try it, so every GITHUB*,
@@ -43,7 +43,7 @@ CAPS: dict = {
 }
 BIN_ENV, BIN_PATH = "MAXXING_COPILOT_BIN", "npm/node_modules/.bin/copilot"
 FORWARDED_ENV = (BIN_ENV, "FAKE_COPILOT_DIR")    # what the runner unit receives (the binary, the test double)
-PIN = "1.0.118"                              # the Copilot CLI version Harness was tested with
+PIN = "1.0.118"                              # the Copilot CLI version Osiris was tested with
 PACKAGE = "@github/copilot"
 NODE_MIN = (18, 0, 0)                        # its npm package is a small Node.js launcher of a native program
 ADAPTER_VERSION = "1"
@@ -61,7 +61,7 @@ NOTE = ["With an OpenRouter key it runs without a GitHub sign-in: GitHub's own t
 FOREIGN = ("GITHUB", "GH_", "COPILOT")
 OWN, TOKEN = "github-copilot", "COPILOT_GITHUB_TOKEN"     # its own plan (providers.KEY_PROVIDERS) and its token
 
-# its tool (named by what its calls look like, see Turn.name_of) -> (kind, {its input field: Harness's})
+# its tool (named by what its calls look like, see Turn.name_of) -> (kind, {its input field: Osiris's})
 TOOLS: dict[str, tuple[str, dict[str, str]]] = {
     "bash": ("shell", {}),
     "view": ("read", {"path": "file_path"}),
@@ -206,7 +206,7 @@ class Turn(acp.Turn):
 
 
 class Driver(helper.HelperEngine):
-    """Harness's walls apply what a Policy shapes, in Sandbox mode only (helper.HelperEngine.enforces)."""
+    """Osiris's walls apply what a Policy shapes, in Sandbox mode only (helper.HelperEngine.enforces)."""
     id, label = ID, LABEL
 
     def estimate_cost(self, model: str, usage: dict) -> float:

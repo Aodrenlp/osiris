@@ -3,7 +3,7 @@ section: Using Osiris
 ---
 # Jarvis
 
-Jarvis is one assistant you talk to, and it runs Harness for you. You say what you want ("write the next article of
+Jarvis is one assistant you talk to, and it runs Osiris for you. You say what you want ("write the next article of
 the blog", "start a newsletter", "where are we?"), and Jarvis does the rest: it picks the right project and topic (or
 creates them), hands the work to a session there, gets the result back when the session is done and tells you, in
 the same conversation. You never have to think about projects, topics, sessions or commands.

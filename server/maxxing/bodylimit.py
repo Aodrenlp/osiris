@@ -40,7 +40,7 @@ UPLOADS = re.compile(r"^/api/(?:uploads|files/upload|files/import|import/upload|
 
 def _public(path: str) -> bool:
     # /api/devices/pair (pairing code) checks its own permission
-    # /api/team-peer/* (other Harness servers) checks its own signatures
+    # /api/team-peer/* (other Osiris servers) checks its own signatures
     # /api/browser/mcp/<session>, /api/devices/mcp/<session> (loopback + the turn's token: api/browser.py, api/devices.py)
     # /api/local-models/v1/* (the local models gateway: its API key, api/local_models.py)
     # /api/devices/render (loopback + the local token of `maxxing` commands: api/devices.py, devices/render.py)

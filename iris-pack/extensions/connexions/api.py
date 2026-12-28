@@ -3,7 +3,7 @@
 Aussi deux petits services pour l'interface d'Osiris (barre latérale, page d'un projet) :
 - GET status            -> {"daylist": bool, "daylist_url": str}  (Listes / Agenda grisés sans Daylist)
 - GET notes?project=X   -> les notes et documents du dossier d'un projet
-- GET tree?project=X&dir=a/b -> un dossier du projet (Osiris + Harness fusionnés)
+- GET tree?project=X&dir=a/b -> un dossier du projet (Osiris + Osiris fusionnés)
 - GET/POST rangement    -> {folders:[{id,name,projects}], top:["f:id","p:nom"]}  (dossiers de projets, ordre)
 - POST google/client {json} | connect {origin} | finish {code,state} | disconnect | forget   (moteur : /root/contexte/bin/google_lib.py)
 - GET archives          -> {"projects": [noms]}  (projets archivés : cachés de la barre, listés dans Archives)
@@ -166,7 +166,7 @@ def notes(ws: str, project: str) -> dict:
         for name, label in (("CLAUDE.md", "À propos du projet"), ("memory.md", "Ce qu'Osiris retient")):
             f = root / name
             if f.is_file() and f.stat().st_size > 40:
-                lab = label if origin == "iris" else label.replace("Ce qu'Osiris retient", "Ce que Harness retient").replace("À propos du projet", "À propos (Harness)")
+                lab = label if origin == "iris" else label.replace("Ce qu'Osiris retient", "Ce que Osiris retient").replace("À propos du projet", "À propos (Osiris)")
                 pinned.append({"path": str(f), "name": lab, "mtime": f.stat().st_mtime})
         _scan(root, origin, items)
     items.sort(key=lambda x: -x["mtime"])
@@ -178,7 +178,7 @@ TREE_MAX = 800
 
 
 def tree(ws: str, project: str, rel: str) -> dict:
-    """Un dossier du projet, vu comme un seul dossier : celui d'Osiris et celui du même projet côté Harness fusionnés
+    """Un dossier du projet, vu comme un seul dossier : celui d'Osiris et celui du même projet côté Osiris fusionnés
     (mêmes chemins relatifs). Dossiers d'abord ; caches et dépendances (node_modules, .git...) masqués."""
     if not project or "/" in project or project.startswith("."):
         return {"error": "bad_project", "message": "Projet inconnu."}
@@ -418,7 +418,7 @@ def _project_dir(ws: str, project: str) -> Path | None:
 
 
 def _about(ws: str, project: str) -> str:
-    """What the project is about: the start of its CLAUDE.md (Osiris workspace, then Harness's)."""
+    """What the project is about: the start of its CLAUDE.md (Osiris workspace, then Osiris's)."""
     out = []
     for root in (Path(ws), Path(HARNESS_WS)):
         f = root / "projects" / project / "CLAUDE.md"

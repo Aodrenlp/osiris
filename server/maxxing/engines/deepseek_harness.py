@@ -1,15 +1,15 @@
-"""DeepSeek Harness helper: runs a Harness turn with DeepSeek's agent harness (`dsh`).
+"""DeepSeek Harness helper: runs an Osiris turn with DeepSeek's agent harness (`dsh`).
 
-    python -m maxxing.engines deepseek-harness      (Harness's helper protocol: engines/helper.py)
+    python -m maxxing.engines deepseek-harness      (Osiris's helper protocol: engines/helper.py)
 
-Each message is one `dsh headless --json` run, the message on its stdin; its JSON lines become Harness events: the
+Each message is one `dsh headless --json` run, the message on its stdin; its JSON lines become Osiris events: the
 session id first, per model step its text / thinking / tool calls and results, the step's tokens (`usage`), then the
 end of the turn. It says tokens, not dollars: the cost is an estimate at list prices (engines/pricelist.py).
 
-Its own: each Harness thread gets a dsh home of its own (<state>/engines/deepseek-harness/homes/<thread>: DSH_HOME)
+Its own: each Osiris thread gets a dsh home of its own (<state>/engines/deepseek-harness/homes/<thread>: DSH_HOME)
 with its sessions, the one file dsh reads its instructions from (AGENTS.md) and a config patch naming the provider
 and the model of the turn (the key stays in the environment: `apiKeyEnv`). dsh has a sandbox and approvals of its
-own: Harness turns them off (`danger-full-access`, never ask) - what a turn may do is Harness's walls in Sandbox mode
+own: Osiris turns them off (`danger-full-access`, never ask) - what a turn may do is Osiris's walls in Sandbox mode
 (CAPS `rules: "sandbox"`); a short internal call runs read-only.
 
 dsh is a Node.js program that needs a recent Node (NODE_MIN): when the server's is older, `install` downloads the
@@ -40,7 +40,7 @@ CAPS: dict = {
     "via": [], "subagents": False, "ask_user": False, "voice": True,
 }
 FORWARDED_ENV = ("MAXXING_DEEPSEEK_HARNESS_BIN", "FAKE_DSH_DIR", "MAXXING_PRICES_URL")
-PIN = "0.2.2-rc.5"                           # the dsh version Harness was tested with
+PIN = "0.2.2-rc.5"                           # the dsh version Osiris was tested with
 PACKAGE = "@deepseek-ai/dsh"
 NODE_MIN = (24, 9, 0)                        # what that version asks of Node.js
 NODE_PIN = "24.23.0"                         # the Node.js downloaded when the server's is older
@@ -53,11 +53,11 @@ WINDOW = 1_048_576
 API_DOMAINS = ["openrouter.ai", "api.deepseek.com"]
 ROUTE = "harness"                            # the provider route written in its config patch
 NOTE = ["DeepSeek publishes it as a developer preview: a new version may change how it behaves.",
-        "It is a large program (about 1.3 GB installed) and needs a recent Node.js, which Harness downloads for it "
+        "It is a large program (about 1.3 GB installed) and needs a recent Node.js, which Osiris downloads for it "
         "when the server's is older.",
         "MCP servers are not given to it yet."]
 
-# dsh's tool -> (kind, {its input field: Harness's}); its file tools already use Harness's field names
+# dsh's tool -> (kind, {its input field: Osiris's}); its file tools already use Osiris's field names
 TOOLS: dict[str, tuple[str, dict[str, str]]] = {
     "bash": ("shell", {}), "pwsh": ("shell", {}),
     "read": ("read", {}), "read_image": ("read", {}),
@@ -81,7 +81,7 @@ def _package() -> Path:
 
 
 def binary() -> str | None:
-    """The pinned dsh (installed by Harness), MAXXING_DEEPSEEK_HARNESS_BIN (tests), else None."""
+    """The pinned dsh (installed by Osiris), MAXXING_DEEPSEEK_HARNESS_BIN (tests), else None."""
     explicit = os.environ.get("MAXXING_DEEPSEEK_HARNESS_BIN")
     if explicit:
         return explicit
@@ -303,7 +303,7 @@ class Turn(helper.Turn):
 
 
 class Driver(helper.HelperEngine):
-    """Harness's walls apply what a Policy shapes, in Sandbox mode only (helper.HelperEngine.enforces)."""
+    """Osiris's walls apply what a Policy shapes, in Sandbox mode only (helper.HelperEngine.enforces)."""
     id, label = ID, LABEL
 
     def estimate_cost(self, model: str, usage: dict) -> float:

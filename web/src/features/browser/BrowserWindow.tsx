@@ -1,4 +1,4 @@
-// The Harness Browser in a window that looks like a browser (LiveView), the same everywhere: "Watch" above a session's
+// The Osiris Browser in a window that looks like a browser (LiveView), the same everywhere: "Watch" above a session's
 // composer, the "!" of the Office, a topic's / an agent's browser settings. Full screen on a phone. Closing the window
 // only hides it: the browser keeps running (it is stopped from its status bar or the Browser page). It shows one
 // navigator: the agent's when `context` is an agent folder, else the session's (`session`), unless `nav` says which;
@@ -49,7 +49,7 @@ export function BrowserWindow({ open, onOpenChange, who, start, session, context
   // ONE browser: its real window (noVNC) once this server has its screen; until then the live view of the
   // headless browser (Settings -> Browser offers to install the screen)
   const vnc = !!pid && (st?.profiles.find((p) => p.id === pid)?.shown ?? (st?.vnc?.ok ? 'vnc' : 'stream')) === 'vnc'
-  // "Maximized": the window takes the whole page of Harness (nothing of the app behind it). Kept on this device.
+  // "Maximized": the window takes the whole page of Osiris (nothing of the app behind it). Kept on this device.
   const [max, setMax] = React.useState(() => {
     try {
       return window.localStorage.getItem('mx-browser-max') === '1'

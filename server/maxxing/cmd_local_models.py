@@ -60,7 +60,7 @@ def _handler(a) -> int:
         print(f"On this server: {st['local_url']}")
         print(f"Models ({len(st['models'])}):")
         for m in st["models"]:
-            extra = " · ".join(x for x in (m["params"], m["quant"], _size(m["size"]), "loaded" if m["loaded"] else "", "used by Harness" if m.get("used") else "") if x)
+            extra = " · ".join(x for x in (m["params"], m["quant"], _size(m["size"]), "loaded" if m["loaded"] else "", "used by Osiris" if m.get("used") else "") if x)
             print(f"  {m['id']:<36} {m.get('kind', 'text'):<10} {m['source']:<20} {extra}")
         for s in st["servers"]:
             if s["added"] and not s["ok"]:

@@ -1,4 +1,4 @@
-"""Harness Browser: Chromium on this server for the user, their sessions and their agents, for pages that have no API.
+"""Osiris Browser: Chromium on this server for the user, their sessions and their agents, for pages that have no API.
 
 Off unless the feature is on (Settings -> Features: `browser_feature`). Its settings are in `config.json` -> `browser`:
 global ones (sleep, asks, downloads) plus
@@ -196,7 +196,7 @@ def profile(pid: str, s: dict | None = None) -> dict | None:
 
 def display() -> str:
     """How Chromium runs: ONE browser, no setting. "vnc" = a real window on a virtual screen of its unit, watched and
-    taken over with noVNC (vnc.py) - the Harness Browser, once its screen is installed (`maxxing browser setup`).
+    taken over with noVNC (vnc.py) - the Osiris Browser, once its screen is installed (`maxxing browser setup`).
     "stream" = headless with the live view: only while this server lacks the screen (Xvfb, x11vnc, noVNC), shown in
     Settings -> Browser with an Install button. Profiles, sign-ins and cookies are the same either way."""
     from . import unit

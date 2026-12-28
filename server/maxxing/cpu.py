@@ -9,7 +9,7 @@ never caps or reservations: they only matter while the processor is full.
   background  maxxing-jobs.slice    scheduled jobs, `maxxing heavy <command>`                      CPUWeight   30
 
 (IOWeight follows CPUWeight.) The dash makes the three slices children of `maxxing.slice`, a sibling of system.slice:
-inside it the server goes first; against the rest of the machine (Docker, other services) the whole of Harness keeps
+inside it the server goes first; against the rest of the machine (Docker, other services) the whole of Osiris keeps
 its equal share. The files are written by `maxxing init` (cmd_core.ensure_cpu_slices); `set_level()` moves a running
 unit at runtime. `snapshot()` = CPU pressure (/proc/pressure/cpu) + the units that use the processor most.
 """
@@ -271,7 +271,7 @@ def describe(unit: str, names: _Names | None = None) -> tuple[str, str]:
     """(kind, name) of a unit for the CPU view: harness, session, agent, heavy, job, browser, docker, other."""
     names = names or _Names()
     if unit == "claude-maxxing.service":
-        return "harness", "Harness"
+        return "harness", "Osiris"
     m = _SID8.match(unit)
     if m:
         return _session_name(names.session(m.group(1)), m.group(1))
@@ -292,7 +292,7 @@ def describe(unit: str, names: _Names | None = None) -> tuple[str, str]:
     return "other", unit.rsplit(".", 1)[0]
 
 
-KIND_LABEL = {"harness": "Harness", "session": "Session", "agent": "Agent", "heavy": "Heavy", "job": "Job",
+KIND_LABEL = {"harness": "Osiris", "session": "Session", "agent": "Agent", "heavy": "Heavy", "job": "Job",
               "browser": "Browser", "docker": "Docker"}
 
 

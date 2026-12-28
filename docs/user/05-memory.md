@@ -20,7 +20,7 @@ organises that memory in plain markdown files that Claude Code loads automatical
 Claude Code loads every `CLAUDE.md` from the session folder up to the workspace root, and each
 `CLAUDE.md` contains the line `@memory.md`, which imports its memory file. A session in
 `projects/acme/topics/blog/` therefore reads all six files. (Claude Code itself only follows the import of the
-session's own folder; Harness passes the memory of the levels above with each turn, so nothing has to be approved.)
+session's own folder; Osiris passes the memory of the levels above with each turn, so nothing has to be approved.)
 
 ```mermaid
 ---
@@ -84,7 +84,7 @@ Nothing is lost when memory is compacted: what the daily compaction takes out of
 
 ## Learning by itself: what agents and topics learned
 
-Harness also looks at the work itself, and keeps what is worth keeping. It writes it at once and tells you in
+Osiris also looks at the work itself, and keeps what is worth keeping. It writes it at once and tells you in
 [Notifications](feed) (and on Telegram), with an **Undo** button that takes it back.
 
 - **After an agent's run**: at most one line for the agent's own `memory.md` - the way that worked after a failure,
@@ -101,7 +101,7 @@ Harness also looks at the work itself, and keeps what is worth keeping. It write
 - **Once a day, the skills nobody uses**: a skill of yours with nothing in it, or that no session started in 30
   days, gets a notification asking whether to remove it. This one is always asked: **Accept** moves the skill to the
   [Trash](settings-and-keys) (it can be restored), **Refuse** keeps it and it is never asked again. The skills
-  shipped with Harness are never concerned.
+  shipped with Osiris are never concerned.
 
 A small model reads the conversation (Haiku: a fraction of a cent per look), with no tools and no access to
 anything else. What you undo is not written again; at most three things are written in 24 hours for one agent or
@@ -109,7 +109,7 @@ topic. The daily look reads the topics that had at least three sessions in the l
 most. From a shell: `maxxing memory-review undo ID` takes one back, `maxxing memory-review daily` runs the daily
 look now.
 
-**Settings -> Memory**, card **Written by Harness**, lists everything it wrote or proposes: the line, its memory
+**Settings -> Memory**, card **Written by Osiris**, lists everything it wrote or proposes: the line, its memory
 file, why, a link to the session it comes from, and **Undo** (or **Accept** / **Refuse**). Every line it writes ends
 with its date, `(2026-11-28)` (the day in the time zone of Settings -> General), unless it already starts or ends
 with one (a date inside the text, such as a deadline, does not count), so the newer of two lines is known; the table of memory files shows when each file

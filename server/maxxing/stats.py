@@ -336,7 +336,7 @@ def _slice(m, tk, filters, facets, since, until, models):
 
 def compute(full: bool = False, since: str | None = None, until: str | None = None, filters: dict | None = None) -> dict:
     """The usage payload. `full` (the export) keeps every session instead of the top 100. `since` / `until`
-    (YYYY-MM-DD, Harness time zone, both included): project joint counters for new turns. On old sessions
+    (YYYY-MM-DD, Osiris time zone, both included): project joint counters for new turns. On old sessions
     only tokens and cost have daily totals. Unknown joint dimensions never match a specific filter.
     The chart includes days outside the period for navigation."""
     period = bool(since and until)
@@ -458,7 +458,7 @@ def compute(full: bool = False, since: str | None = None, until: str | None = No
         "days": [days[k] for k in sorted(days) if k in recent or (period and since <= k <= until)],  # type: ignore[operator]
         # recent turns of every session: seconds until Claude Code's first event / its first answer
         "latency": {"start_s": _median(starts), "first_answer_s": _median(firsts), "turns": len(starts)},
-        "today": store.day_of(time.time()),            # the Harness time zone: the presets of the period count from it
+        "today": store.day_of(time.time()),            # the Osiris time zone: the presets of the period count from it
         "period": {"from": since, "to": until} if period else None,
         "at": time.time(),
     }

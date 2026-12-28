@@ -1,10 +1,10 @@
-"""Engines (maxxing/engines): the coding agent CLI that runs every turn of Harness - ONE active engine for everything.
+"""Engines (maxxing/engines): the coding agent CLI that runs every turn of Osiris - ONE active engine for everything.
 
   GET  /api/engines                    the active engine, every engine of the matrix: its capabilities, installed and
                                        pinned version, settings {model, small_model, favorites}, the providers it
                                        accepts (connected or not), `ready` and what it `needs`
   PUT  /api/engines                    {engine?, settings?: {id: {model?, small_model?, favorites?}}} - `engine`
-                                       switches the whole of Harness (409 `not_ready` when it lacks something)
+                                       switches the whole of Osiris (409 `not_ready` when it lacks something)
   GET  /api/engines/{id}/impact        what switching to it would refuse (plan mode, agents, modes it cannot do)
   GET  /api/engines/models             the chat's model list for the active engine (?engine= another): its own
                                        models and the favourites chosen in Settings -> Engine, by provider
@@ -96,7 +96,7 @@ NEEDS = {"planned": "not available yet in this version", "install": "not install
 
 
 def check_switch(eid: str, force: bool = False, cfg: dict | None = None) -> None:
-    """ValueError(code, message) when Harness cannot switch to `eid` with the settings `cfg` (default: the saved ones)
+    """ValueError(code, message) when Osiris cannot switch to `eid` with the settings `cfg` (default: the saved ones)
     - before anything is written."""
     if eid not in engines.CAPS:
         raise ValueError("bad_engine", f"Unknown engine: {eid}")
@@ -108,7 +108,7 @@ def check_switch(eid: str, force: bool = False, cfg: dict | None = None) -> None
 
 
 def switch(eid: str, force: bool = False) -> dict:
-    """Switch the whole of Harness to `eid` (API and CLI). ValueError(code, message) when it is not ready, unless
+    """Switch the whole of Osiris to `eid` (API and CLI). ValueError(code, message) when it is not ready, unless
     `force` (the installer, before the sign-in: an unready engine's turns are refused with what is missing)."""
     check_switch(eid, force)
     config.update_config(engine=eid)

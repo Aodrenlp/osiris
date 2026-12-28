@@ -1,22 +1,22 @@
-"""OpenCode helper: runs a Harness turn with OpenCode (any model of any provider, with an API key).
+"""OpenCode helper: runs an Osiris turn with OpenCode (any model of any provider, with an API key).
 
-    python -m maxxing.engines.opencode           (Harness's helper protocol: engines/helper.py)
+    python -m maxxing.engines.opencode           (Osiris's helper protocol: engines/helper.py)
 
 It reads the start command and the user messages on stdin (`cmd_start` with the TurnSpec, then one `cmd_message` per
 turn, `cmd_interrupt` cuts the running one short), runs each message with `opencode run --standalone --format json`
-and prints Harness events: `init`, per model step its `usage`, then the step's `assistant` / `thinking` / `tool_use` /
+and prints Osiris events: `init`, per model step its `usage`, then the step's `assistant` / `thinking` / `tool_use` /
 `tool_result` events (a tool keeps OpenCode's own name and gets a `kind`), and one `result` with THIS turn's cost
 (OpenCode reports it: cost_kind `reported`). What OpenCode has no use for in the TurnSpec is ignored (CAPS tells the
 UI what OpenCode cannot do; `Driver.enforces` how it applies a Policy).
 
-Threads: Harness picks the id (`spec.thread`); OpenCode gives its own (`ses_...`): the map is kept in
+Threads: Osiris picks the id (`spec.thread`); OpenCode gives its own (`ses_...`): the map is kept in
 <state>/engines/opencode/threads.json; a session OpenCode no longer has is reported lost before `opencode run -s`
 would silently start an empty one (`thread_alive`). OpenCode keeps its data (sessions, snapshots) in
 <state>/engines/opencode/home (XDG folders; HOME stays the real one, so `~/.claude/skills` is still found).
 Memory: OpenCode reads every CLAUDE.md from the folder up (it does not follow `@memory.md` imports): the helper adds
 the imported files of the folder's own CLAUDE.md, and the turn's instructions (`spec.system`, which carries the levels
 above), as `instructions`. Its config (OPENCODE_CONFIG_CONTENT) carries those and the MCP servers of the turn
-(helper.servers_of); it is not used to restrict OpenCode: what the turn's Policy refuses is applied by Harness's walls
+(helper.servers_of); it is not used to restrict OpenCode: what the turn's Policy refuses is applied by Osiris's walls
 in Sandbox mode and nowhere else (CAPS `rules: "sandbox"`). Only a short internal call (`only_kinds`) is given fewer tools.
 
 The pinned OpenCode is installed by `maxxing engines install opencode` (npm, the platform package only). The shared
@@ -43,7 +43,7 @@ PROVIDERS = ("openrouter", "anthropic", "openai", "mistral", "xai", "alibaba", "
              "kimi-code-plan-global", "alibaba-coding-plan", "groq", "cerebras", "togetherai", "fireworks-ai",
              "deepinfra", "nvidia", "zai", "zai-coding-plan", "minimax", "minimax-coding-plan", "opencode", "opencode-go")
 CREDENTIAL_ENV = ("OPENCODE_API_KEY",)                # its own sign-in variable: no other engine gets it
-# What Harness supports with this engine today (the keys: engines/__init__.py; docs/dev/ENGINES.md section 3)
+# What Osiris supports with this engine today (the keys: engines/__init__.py; docs/dev/ENGINES.md section 3)
 CAPS: dict = {
     "vendor": "open source (MIT)", "status": "beta", "rules": "sandbox", "auth": ["api_key"], "resume": True, "steer": True,
     "inject": False, "aside": False, "plan_mode": False, "approvals": False, "modes": ["bypass", "sandbox"],
@@ -52,7 +52,7 @@ CAPS: dict = {
     "subagents": False, "ask_user": False, "voice": True,
 }
 FORWARDED_ENV = ("MAXXING_OPENCODE_BIN", "FAKE_OPENCODE_DIR")   # what the runner unit receives (the binary, the test double)
-PIN = "2.4.2"                       # the OpenCode version Harness was tested with (bump: docs/dev/ENGINES.md)
+PIN = "2.4.2"                       # the OpenCode version Osiris was tested with (bump: docs/dev/ENGINES.md)
 NPM_SCOPE = "@opencode"
 ADAPTER_VERSION = "2"
 COST_KIND = "reported"              # OpenCode says the dollars of each step
@@ -112,7 +112,7 @@ def platform_package() -> str:
 
 
 def binary() -> str | None:
-    """The pinned OpenCode (installed by Harness), MAXXING_OPENCODE_BIN (tests), else None."""
+    """The pinned OpenCode (installed by Osiris), MAXXING_OPENCODE_BIN (tests), else None."""
     explicit = os.environ.get("MAXXING_OPENCODE_BIN")
     if explicit:
         return explicit
@@ -121,7 +121,7 @@ def binary() -> str | None:
 
 
 def env_for(base: dict[str, str]) -> dict[str, str]:
-    """OpenCode's own folders under Harness' state (sessions, snapshots, cache), never the user's."""
+    """OpenCode's own folders under Osiris' state (sessions, snapshots, cache), never the user's."""
     h = home() / "home"
     env = dict(base)
     for var, sub in (("XDG_CONFIG_HOME", "config"), ("XDG_DATA_HOME", "data"), ("XDG_STATE_HOME", "state"),
@@ -165,7 +165,7 @@ ACTIONS = ("read", "edit", "glob", "grep", "shell", "subagent", "skill", "questi
 
 def only_kinds(spec) -> list[dict]:
     """A short internal call (title, summary): every tool but the kinds `spec.only_kinds` names is denied - the call
-    is Harness's own and works on text it did not write. Nothing else is denied: OpenCode runs with --auto."""
+    is Osiris's own and works on text it did not write. Nothing else is denied: OpenCode runs with --auto."""
     if spec.only_kinds is None:
         return []
     keep = {a for k in spec.only_kinds for a in KIND_ACTIONS.get(k, ())}
@@ -201,7 +201,7 @@ def config_for(run: "helper.Run") -> dict:
 # -- output ----------------------------------------------------------------------------------------------------
 
 def tool_events(part: dict, servers: set[str]) -> list[dict]:
-    """An OpenCode tool part (completed or failed) -> Harness's tool_use and tool_result events."""
+    """An OpenCode tool part (completed or failed) -> Osiris's tool_use and tool_result events."""
     name = str(part.get("tool") or "tool")
     state = part.get("state")
     state = state if isinstance(state, dict) else {}      # a damaged event: the tool shown, never the turn stopped
@@ -311,7 +311,7 @@ def cleanup(run: "helper.Run") -> None:
 
 
 class Driver(helper.HelperEngine):
-    """Harness's walls apply what a Policy shapes, in Sandbox mode only (helper.HelperEngine.enforces)."""
+    """Osiris's walls apply what a Policy shapes, in Sandbox mode only (helper.HelperEngine.enforces)."""
     id, label = ID, LABEL
 
 

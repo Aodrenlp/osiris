@@ -37,7 +37,7 @@ export function useCostIsBilled(): boolean {
 }
 
 /** What every result line of a thread reads (the fields shown, how the cost is counted, the engine of lines that do
- *  not name theirs: the session's last, else Harness's): read once by the column, not by each answer. */
+ *  not name theirs: the session's last, else Osiris's): read once by the column, not by each answer. */
 export type ResultFacts = { hidden: readonly ResultField[]; billed: boolean; engine: string }
 export const ResultFactsContext = React.createContext<ResultFacts | null>(null)
 
@@ -52,7 +52,7 @@ export function ResultFactsProvider({ engine, children }: { engine?: string | nu
 
 /** `kind`: what the engine said of this cost (`cost_kind` of the result): Claude Code's own figures keep their
  *  texts (billed with an API key, an estimate on a subscription); an engine that reports dollars: billed by its
- *  provider; one whose tokens Harness prices: an estimate at list prices. */
+ *  provider; one whose tokens Osiris prices: an estimate at list prices. */
 export function costTip(t: ReturnType<typeof useT>, billed: boolean, turns?: number, kind?: 'reported' | 'estimated' | 'none', own = true, mixed = false): string {
   if (mixed && turns != null) return t('sessions.result.costTotalAny', { count: turns }) // several engines: no single way of counting
   if (!own || kind === 'estimated') {

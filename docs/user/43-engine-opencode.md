@@ -3,7 +3,7 @@ section: Using Osiris
 ---
 # Engine: OpenCode
 
-The open source coding agent, **beta**: any model of a provider you have a key for. Harness runs OpenCode as it is and
+The open source coding agent, **beta**: any model of a provider you have a key for. Osiris runs OpenCode as it is and
 does not rewrite its settings; what differs from Claude Code is listed in the box **What changes with OpenCode**
 (Settings -> Engine -> OpenCode). See [Engines](engines) for what is common to every engine.
 
@@ -14,8 +14,8 @@ included), **Anthropic API**, **OpenAI API**, **Mistral API**, **xAI API**, **Al
 API**, **DeepSeek API**, **Groq**, **Cerebras**, **Together AI**, **Fireworks AI**, **Deep Infra**, **NVIDIA API**, **Z.AI
 API**, **MiniMax API**, OpenCode's own **OpenCode Zen** (paid as you go) and **OpenCode Go** (by the month), one key of
 your OpenCode account for both (opencode.ai/auth), and the keys of the monthly plans **Kimi Code plan**, **Alibaba
-Coding Plan**, **Z.AI Coding Plan**, **MiniMax Token Plan**. **Install** in its panel downloads the version Harness was tested with;
-its data stays in Harness's own folder.
+Coding Plan**, **Z.AI Coding Plan**, **MiniMax Token Plan**. **Install** in its panel downloads the version Osiris was tested with;
+its data stays in Osiris's own folder.
 
 ## Models
 
@@ -24,15 +24,15 @@ of the providers whose key is selected (free models first). No effort levels.
 
 ## What works
 
-Conversation, tools, files and the Changes view, memory, skills, MCP servers, Harness Browser, Devices, steer, agents,
+Conversation, tools, files and the Changes view, memory, skills, MCP servers, Osiris Browser, Devices, steer, agents,
 the Sandbox mode of a topic, sandboxed agents, the small calls.
 
-## How Harness adapts it
+## How Osiris adapts it
 
 - **Memory**: the folder's CLAUDE.md, its imports and the levels above are given as its instructions.
-- **Rules**: OpenCode has no rules Harness relies on, so they hold **inside the Sandbox only** (see
+- **Rules**: OpenCode has no rules Osiris relies on, so they hold **inside the Sandbox only** (see
   [Engines](engines)). Outside it, a session runs with full access, the deny rules and "Protect the secrets" do not
-  apply, and a note says so once per session. In the Sandbox, Harness's sandbox goes around the whole of OpenCode,
+  apply, and a note says so once per session. In the Sandbox, Osiris's sandbox goes around the whole of OpenCode,
   with the walls Claude Code would get (the folders it may write, secrets and home folder hidden, the allowed sites
   plus its providers' APIs). Its `maxxing` commands run outside the sandbox, as with Claude Code: an agent you talk
   with changes its own schedule, a session adds a task or a notification. The Sandbox needs bubblewrap and `socat` on
@@ -44,10 +44,10 @@ the Sandbox mode of a topic, sandboxed agents, the small calls.
   provider apart from the turn's cost. To schedule work that shows in Crons with a budget and guards, use
   `maxxing cron` or an agent's schedules.
 - **MCP servers in the Sandbox**: the local ones run outside its walls, as Claude Code runs them (so `npx` servers
-  and the Harness Browser's "take over" work); remote ones are let through its allowed sites, except an address of
+  and the Osiris Browser's "take over" work); remote ones are let through its allowed sites, except an address of
   the server itself (`localhost`, `127.0.0.1`): run such a server as a local one.
 - **Skills**: the list of your skills is in its instructions.
-- **MCP servers**: those of Settings -> MCP and Harness's own; a sign-in done in Claude Code is reused.
+- **MCP servers**: those of Settings -> MCP and Osiris's own; a sign-in done in Claude Code is reused.
 - **Cost**: in dollars, as the provider reports it.
 
 ## Limits

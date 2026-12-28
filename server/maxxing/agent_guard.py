@@ -923,11 +923,11 @@ OWNER_SUBS = {      # command -> (sub-commands of the owner only in any agent tu
     "webhooks": (WEBHOOKS_OWNER_ONLY, "webhooks and events run commands and calls with the owner's rights, without "
                                       "an agent's budget or guards. Say what should be done in your answer."),
     "messaging": (frozenset({"link", "on", "off", "restart"}), "the messaging apps are the owner's: a link code lets "
-                                                               "someone talk to Harness. Say what should change in "
+                                                               "someone talk to Osiris. Say what should change in "
                                                                "your answer."),
     "backup": (frozenset({"restore", "release"}), "restoring the memory or turning on what a restore kept off is the "
                                                   "owner's call. Say what should be done in your answer."),
-    "engines": (frozenset({"use", "install", "provider", "model", "favorite"}), "the engine of the whole of Harness, "
+    "engines": (frozenset({"use", "install", "provider", "model", "favorite"}), "the engine of the whole of Osiris, "
                 "its models and its keys are the owner's. Say what should change in your answer."),
 }
 
@@ -978,7 +978,7 @@ def _check_cli(argv: list[str]) -> str | None:
     if not path:
         if os.environ.get(RELAY_ENV) == "1" and not topic_cli(argv) \
                 and not (turn["path"] and argv[:1] in (["agents"], ["feed"])):
-            # run from inside the walls of a topic's sandbox by an engine Harness walls itself (sandbox.CliRelay),
+            # run from inside the walls of a topic's sandbox by an engine Osiris walls itself (sandbox.CliRelay),
             # where nothing asks the owner: what Claude Code passes there without asking (TOPIC_CLI; an agent's run
             # also hands work over and posts to the feed, FREE_CLI, limited above), nothing else
             ok = ", ".join(f"maxxing {c}" for c in TOPIC_CLI)

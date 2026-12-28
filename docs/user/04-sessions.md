@@ -95,7 +95,7 @@ new topic's folder with that topic's context. Possible once Claude has finished 
 messages wait). Its Telegram thread is renamed. Files it created stay where they are.
 
 The project and the topic of a session show as two badges under its title. Hover one to see what it is (its
-description, what a project or a topic means for Harness, its folder); click them to move the session to
+description, what a project or a topic means for Osiris, its folder); click them to move the session to
 another topic.
 
 ## The order of the sessions in a topic
@@ -215,7 +215,7 @@ on its first message. A title you typed, a Telegram thread you named, or a renam
 - **Queue**: you can send while Claude is still working. Messages wait in a card above the
   composer, with their full text, and are sent one after the other; its **×** clears them. The card shows every
   waiting message, also after a reload or on another device; one that came from Telegram, a scheduled job or
-  Harness itself says so in front of its text.
+  Osiris itself says so in front of its text.
 - **Stop** interrupts the running turn.
 
 **Steer while Claude works.** A message sent during a turn waits in the queue above the composer.
@@ -279,7 +279,7 @@ into another app, the content arrives as plain text (a file as its path).
   links to other websites open in a new tab.
 - **Messages you did not type** are folded into a small card instead of a bubble, so only your own words look like
   yours: who sent it (**Message from <session>** or from Jarvis, **Message from the agent <name>**, **Scheduled job
-  · <name>**, **Group <name>**, **Event**, **E-mail**, **Started by <name>**, **Command line**, **Harness**; the
+  · <name>**, **Group <name>**, **Event**, **E-mail**, **Started by <name>**, **Command line**, **Osiris**; the
   reports that come back to Jarvis are **Report #N · <session>** with *answered*, *asks you* or *failed*) and its
   first line. Click it to read the message (what is meant for you, without the instructions for Claude around it);
   the arrow opens the session, the agent or the group that sent it. What you type to an agent, on Telegram or by
@@ -356,15 +356,15 @@ An engine can also ask in plain conversation. Reply to those messages in the com
 ## Claude artifacts
 
 Claude Code can publish a page it wrote as an **artifact** on claude.ai (its `Artifact` tool): a link you open
-anywhere, share, and comment on; Claude reads the comments back. In Harness the page shows in the thread under the
+anywhere, share, and comment on; Claude reads the comments back. In Osiris the page shows in the thread under the
 tool's card (see [What you see](#what-you-see)), with a **claude.ai** button to its published page.
 
 Anthropic turns the tool on per account, and Claude Code offers it only when it is signed in to **claude.ai** itself:
 1. Sign Claude in with the CLI on the server: in a terminal (Code mode, Ctrl+J), run `claude auth login`, open the
    link, paste the code. A long-lived token (`claude setup-token`) or an API key does not give artifacts: remove the
-   one stored in **Settings -> Engine -> Claude Code** (Harness then uses the CLI sign-in, see
+   one stored in **Settings -> Engine -> Claude Code** (Osiris then uses the CLI sign-in, see
    [Claude authentication](11-settings-and-keys.md#claude-authentication)).
-2. Let Claude Code load its options: Harness starts it without them to start faster. Set `"claude_quiet_start": false`
+2. Let Claude Code load its options: Osiris starts it without them to start faster. Set `"claude_quiet_start": false`
    in `config.json`.
 3. Start a new session and ask Claude to "publish this page as an artifact".
 
@@ -417,7 +417,7 @@ the switch, the bar and the shortcut below only appear then (turning it off ther
 
 Each session can use its own model (menu in the session header). Empty = the default model from
 Settings -> Engine -> Claude Code. With more than one engine ready, the same menu also lists the **engines**: a
-session can run on another engine than the rest of Harness, and change it like its model (see
+session can run on another engine than the rest of Osiris, and change it like its model (see
 [Engines](engines#another-engine-for-one-session)). The label always shows the model that really answered the last turn; if it
 differs from your choice, a marker tells you. Each model has its own prompt cache: on a session past 50k tokens of
 context, switching asks first, because the new model reads the whole conversation once without cache (Compact first
@@ -448,7 +448,7 @@ When a conversation gets long, the context fills up and answers get slower and m
 | **Hand off** | Creates a **new session** seeded with a summary of this one; the old one is archived. Good when the work changes direction. You can write in the new session right away: your message waits for the summary, then runs with it. |
 
 **Automatic compaction** (Settings -> Engine, 300k tokens by default): when a turn ends with more context than the
-threshold, Harness compacts the session by itself before your next message - a note in the conversation says so.
+threshold, Osiris compacts the session by itself before your next message - a note in the conversation says so.
 Long sessions then stop re-sending their whole history on every call, which roughly halves the tokens they use.
 Pick a higher threshold (or Off) for a session that needs every detail of a very long exchange. A single long turn
 (many tool calls in a row) is compacted along the way too, near the same threshold, instead of growing up to the
@@ -456,7 +456,7 @@ model's limit. `maxxing sessions token-report` shows, on your own sessions, what
 
 **Compact when you come back** (Settings -> Engine, 200k tokens by default): Claude keeps the start of a conversation
 in a cache for a few minutes (up to an hour). When you write to a session that has been quiet for longer and holds at least that
-much context, the cache is gone and the whole history would be re-sent at full price - so Harness summarizes the
+much context, the cache is gone and the whole history would be re-sent at full price - so Osiris summarizes the
 session first (a note says "Back after 2 h: ...") and your message runs in a fresh thread seeded with the summary.
 You wait for one summary turn before the reply; every turn after it is much smaller. Messages from scheduled jobs
 never trigger it, nor does a session whose context is mostly what every new thread loads anyway (CLAUDE.md,
@@ -465,10 +465,10 @@ summary cancels only the summary, your message stays: it runs right after, in th
 runs, your message stays shown in the thread, also after a reload, in another window or on another device.
 
 **Smart resume** (Settings -> Engine, 100k tokens by default): when you come back to a session whose cache expired
-with at least that much context - or after 5 minutes or more with twice as much - Harness first has Claude summarize
+with at least that much context - or after 5 minutes or more with twice as much - Osiris first has Claude summarize
 the session **for the message you just sent**. The summary keeps exact what your message needs (the files, commands,
 values, errors, the plan in progress or the question Claude asked), then your message runs in a fresh, much smaller
-thread, with the note "Back after 2 h: Harness summarized the session ... for your message". Measured on real
+thread, with the note "Back after 2 h: Osiris summarized the session ... for your message". Measured on real
 returns: 38 to 67 % fewer tokens from 100k, and details kept better than with the plain summary. Below the threshold
 the full thread goes on. Off = the "Compact when you come back" rule alone.
 
@@ -528,7 +528,7 @@ The **…** of a session (or a right-click on its header, a long press on a phon
   Settings -> Features -> **Badges** -> Sessions hides the counter of the sidebar and of the Sessions tab.
 - **On your phone, even with the app closed**: Settings -> **Alerts** -> **Mobile notifications** -> turn on
   *Notify on this device* (the browser asks for permission once). Every turn of yours that ends then rings on that
-  device - "Harness has finished", the session title and the start of the answer - and a tap opens the session; the one
+  device - "Osiris has finished", the session title and the start of the answer - and a tap opens the session; the one
   you are looking at stays quiet. **Send a test** checks it; the list below shows the registered devices and removes
   them. It needs the app served over HTTPS (as for installing it); on iPhone and iPad add it to the Home Screen first.
   Nothing goes through Google or Apple but an empty "wake up" - the text comes from your own server.

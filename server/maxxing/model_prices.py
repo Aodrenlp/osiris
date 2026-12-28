@@ -28,7 +28,7 @@ SOURCE_DATE = "2026-12-21"
 
 def applies(engine: str) -> bool:
     """Only an engine whose results carry the tokens of that turn alone (not a context size) is priced here: it says
-    so itself (`LIST_PRICES = True` in its module), Harness never guesses it from its name."""
+    so itself (`LIST_PRICES = True` in its module), Osiris never guesses it from its name."""
     try:
         from . import engines
         return bool(getattr(engines.module(engine), "LIST_PRICES", False))

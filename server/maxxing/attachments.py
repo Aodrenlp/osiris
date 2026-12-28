@@ -10,7 +10,7 @@ Always on (hygiene):
   dropped and the existing path is returned (`after_upload`, called by the upload routes);
 - files never sent: the web app deletes a file removed from the box, a cleared draft's and the draft's of a deleted
   session (`discard`: only an upload recorded by `after_upload`, shared by no other upload, named by no message).
-  A page closed abruptly cannot tell the server: the sweep of each pass moves to the Harness trash an upload older
+  A page closed abruptly cannot tell the server: the sweep of each pass moves to the Osiris trash an upload older
   than UNSENT_H hours that no message names (session logs and queues, sessions in the trash, agents' threads, groups'
   conversations) and that no draft of a browser named in the last HELD_DAYS days (`held`, the web app reports the
   files of its drafts: they live in the browser's localStorage).
@@ -24,7 +24,7 @@ Setting `attachments_cleanup` (off by default), at each pass:
   path every message, every transcript of Claude and every thumbnail knows stays valid: nothing is renamed;
 - videos, archives and any other file over `attachments_big_mb` MB older than `attachments_big_days` days: deleted;
 - an archived session: its attachments that no other live session (not archived), agent thread, group or draft
-  names go to the Harness trash, one item per session (`_archived`); unarchiving it, or restoring it from the trash,
+  names go to the Osiris trash, one item per session (`_archived`); unarchiving it, or restoring it from the trash,
   brings them back (`restore_for`). Moving a session to the trash does the same (`session_trashed`).
 The first pass after the setting is switched on moves to the trash what it would delete, and the originals of the
 pictures it re-encodes (restorable for trash.KEEP_DAYS days; Settings -> Trash, "Attachments ..." items).
@@ -445,7 +445,7 @@ class _Ctx:
         return False
 
 
-# ---- the Harness trash -------------------------------------------------------------------------
+# ---- the Osiris trash -------------------------------------------------------------------------
 def _to_trash(paths: Iterable[str], title: str, sid: str | None = None, where: str = "",
               copy: bool = False) -> tuple[str | None, set[str]]:
     """Move (`copy`: copy) these files into one trash item (their tree under the workspace kept) -> (item id, paths

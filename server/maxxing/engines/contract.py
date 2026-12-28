@@ -1,17 +1,17 @@
-"""The engine contract: everything Harness and an engine driver say to each other (docs/dev/ENGINES.md).
+"""The engine contract: everything Osiris and an engine driver say to each other (docs/dev/ENGINES.md).
 
 Outside `maxxing/engines/`, no file knows the format of an engine. The runner gives a driver a `TurnSpec` (what the
 turn is) holding a `Policy` (what the turn may do), gets a `LaunchPlan` (the process to start), writes commands to
-that process (`Engine.encode_*`) and reads Harness events from it (`Stream.feed`). The events are what the journal
+that process (`Engine.encode_*`) and reads Osiris events from it (`Stream.feed`). The events are what the journal
 of a session stores (`<state>/sessions/<id>.log`, lines with `"v": 2`), what the API serves and what the UI draws.
 
     events      EVENT_TYPES, TOOL_KINDS, `ev()`, `check()`           what an engine says
-    TurnSpec    one turn, without a single flag of any CLI             what Harness asks
+    TurnSpec    one turn, without a single flag of any CLI             what Osiris asks
     Policy      folders, network, tools, MCP servers, approvals        what the turn may do
-    commands    message / interrupt / answer                           what Harness says while the turn runs
+    commands    message / interrupt / answer                           what Osiris says while the turn runs
     Engine      the driver interface (launch, stream, threads, account)
 
-Optional functions of an engine MODULE (read by other parts of Harness when present; docs/dev/ENGINES.md):
+Optional functions of an engine MODULE (read by other parts of Osiris when present; docs/dev/ENGINES.md):
     account_capture() -> dict | None    several subscription accounts (engines/accounts.py): the live credential,
     account_apply(cred) -> None         make one the live credential, whether two credentials are the same person
     account_same(a, b) -> bool          (optional), sign out when the last account is removed (optional)
@@ -40,7 +40,7 @@ VERSION = 2                    # of the event vocabulary; a journal line written
 #                                                            server = the MCP server (kind mcp); paths = files written
 #   tool_result  {tool_use_id, text, is_error}
 #   task         {id, state?, kind?, background?, description?, ...}   background work, merged on id
-#   note         {text, level}                               something Harness or the engine tells the reader
+#   note         {text, level}                               something Osiris or the engine tells the reader
 #   result       {ok, stop_reason, cost_usd, cost_kind, usage, model, duration_ms, context_tokens?, context_window?,
 #                 thread_cost_total?, final_text?, errors?, auto?, expires_at?, windows?}        the turn ends
 # Stored, not served (figures). A call's `usage` comes BEFORE the content of that call (assistant / thinking / tool_use
@@ -109,7 +109,7 @@ def result(ok: bool, *, stop_reason: str = "", cost_usd: float | None = None, th
            cost_kind: str = "reported", usage: dict | None = None, model: str = "", duration_ms: Any = 0,
            context_window: int | None = None, final_text: str = "", errors: Iterable[str] = (), **more: Any) -> dict:
     """The end of a turn. Give `cost_usd` (this turn's) or `thread_cost_total` (the thread's running total, when that
-    is what the engine reports: Harness takes the difference), or neither with cost_kind "none"."""
+    is what the engine reports: Osiris takes the difference), or neither with cost_kind "none"."""
     out = ev("result", ok=bool(ok), stop_reason=stop_reason or ("done" if ok else "error"), cost_kind=cost_kind,
              usage=usage or globals()["usage"](), model=str(model or ""), duration_ms=_int(duration_ms))
     if cost_usd is not None:
@@ -271,7 +271,7 @@ def loads(line: str) -> dict | None:
 
 
 def newer(ev: Any) -> bool:
-    """A journal line written by a later version of Harness (its `v` is above ours): never read as something else."""
+    """A journal line written by a later version of Osiris (its `v` is above ours): never read as something else."""
     v = ev.get("v") if isinstance(ev, dict) else None
     return isinstance(v, int) and not isinstance(v, bool) and v > VERSION
 
@@ -283,7 +283,7 @@ class SpecError(ValueError):
 
 def _known(cls, d: dict, what: str) -> None:
     """A field this version does not know is a restriction (or a setting) that would be dropped: refused, never
-    ignored - a helper is always the same version as the Harness that starts it (the protocol is checked first)."""
+    ignored - a helper is always the same version as the Osiris that starts it (the protocol is checked first)."""
     unknown = sorted(k for k in d if k not in cls.__dataclass_fields__)
     if unknown:
         raise SpecError(f"the start command has {what} field{'s' if len(unknown) > 1 else ''} this helper does not "
@@ -292,9 +292,9 @@ def _known(cls, d: dict, what: str) -> None:
 
 @dataclass
 class Policy:
-    """What a turn may do, in Harness's words. Made by Harness (agent_guard.py: the topic's sandbox, an agent's
+    """What a turn may do, in Osiris's words. Made by Osiris (agent_guard.py: the topic's sandbox, an agent's
     settings, "Protect the secrets"); each driver says how it enforces every field (`Engine.enforces`): by the
-    engine's own means ("native") or inside Harness's walls ("walls", engines/sandbox.py).
+    engine's own means ("native") or inside Osiris's walls ("walls", engines/sandbox.py).
 
     Paths are absolute; a path ending in `/**` covers a folder, `*` matches inside a name. Tool rules: engines/rules.py."""
     deny: list[str] = field(default_factory=list)        # tool rules never allowed, whatever the permission mode
@@ -337,8 +337,8 @@ class Policy:
 # ---- turn spec ---------------------------------------------------------------------------------------------------
 @dataclass
 class TurnSpec:
-    """One turn, as Harness asks for it. No field holds a flag of any CLI: the driver translates (`Engine.launch`)."""
-    session: str                         # Harness's session id
+    """One turn, as Osiris asks for it. No field holds a flag of any CLI: the driver translates (`Engine.launch`)."""
+    session: str                         # Osiris's session id
     cwd: str
     path: str = ""                       # the session's folder in the workspace (projects/<p>/topics/<t>[/agents/<a>])
     thread: str = ""                     # the engine's thread in this session
@@ -346,7 +346,7 @@ class TurnSpec:
     model: str = ""                      # "" = the engine's default; `provider/model` when through a provider
     effort: str = ""                     # one of the engine's CAPS["effort"], "" = its default
     mode: str = "bypass"                 # bypass | acceptEdits | default | plan
-    system: str = ""                     # instructions added to the engine's own (Harness notes, upper memory)
+    system: str = ""                     # instructions added to the engine's own (Osiris notes, upper memory)
     subagents: dict = field(default_factory=dict)        # {name: {description, prompt, tools?, model?}}
     mcp_configs: list[str] = field(default_factory=list)  # files (0600) of the turn's MCP servers, each
     #                                      {"mcpServers": {name: {command, args?, env?} | {type, url, headers?}}}:
@@ -356,7 +356,7 @@ class TurnSpec:
     approval_tool: str = ""              # the MCP tool (`mcp__server__tool`) the engine calls before a tool that is
     #                                      not pre-allowed ("" = the turn does not ask)
     tools_free: list[str] = field(default_factory=list)  # tool rules that never ask in this turn (an agent's list,
-    #                                      Harness's own MCP servers); the policy's `allow` rules come on top
+    #                                      Osiris's own MCP servers); the policy's `allow` rules come on top
     tools_off: list[str] = field(default_factory=list)   # tool rules the model is not given at all (an agent's list)
     budget_usd: float | None = None      # the turn stops past it (stop_reason "budget")
     add_dirs: list[str] = field(default_factory=list)    # folders besides cwd the file tools may work in
@@ -366,10 +366,10 @@ class TurnSpec:
     ephemeral: bool = False              # a short internal call (Engine.quick): no saved thread, nothing remembered
     instructions: str = ""               # ephemeral: replaces the engine's own instructions (`system` adds to them)
     only_kinds: list[str] | None = None  # ephemeral: the only kinds of tools the model is given ([] = none)
-    fork: str = ""                       # ephemeral: Harness's thread whose copy the call reads (Engine.fork_ask,
+    fork: str = ""                       # ephemeral: Osiris's thread whose copy the call reads (Engine.fork_ask,
     #                                      CAPS aside); the thread itself is never written
     policy: Policy = field(default_factory=Policy)
-    env: dict = field(default_factory=dict)              # what Harness adds to the turn's environment (MAXXING_*,
+    env: dict = field(default_factory=dict)              # what Osiris adds to the turn's environment (MAXXING_*,
     #                                      the session's own variables); the driver adds the engine's and the keys
     keys: list[str] | None = None        # the only vault keys the turn sees (an agent's); None = the topic's
     agent: bool = False                  # an agent's turn (its model may only use a key chosen for its provider)
@@ -386,7 +386,7 @@ class TurnSpec:
 
 
 def mcp_servers(spec: TurnSpec) -> dict:
-    """{name: server} of every MCP server Harness gives the turn (`spec.mcp_configs`), a later file winning."""
+    """{name: server} of every MCP server Osiris gives the turn (`spec.mcp_configs`), a later file winning."""
     out: dict = {}
     for f in spec.mcp_configs:
         try:
@@ -409,7 +409,7 @@ class LaunchPlan:
     first: str = ""
 
 
-# ---- commands (Harness -> the engine's process, one JSON line each) ---------------------------------------------
+# ---- commands (Osiris -> the engine's process, one JSON line each) ---------------------------------------------
 # The native form, read by the helper programs (engines/helper.py). A driver that translates in the runner's process
 # (Claude Code) writes its CLI's own lines instead: both go through Engine.encode_*.
 def cmd_start(spec: TurnSpec) -> str:
@@ -442,7 +442,7 @@ class ConversationError(Exception):
 class Conversation:
     """A process of an engine kept to answer short messages in a row, without tools and without a saved thread
     (the voice mode: Engine.converse). The default one drives any engine through its own driver (launch, the
-    driver's commands, its stream of Harness events): a reply is yielded when its text is known - whole for an
+    driver's commands, its stream of Osiris events): a reply is yielded when its text is known - whole for an
     engine that does not stream its words; a driver whose CLI does gives its own subclass."""
 
     TURN_TIMEOUT_S = 60
@@ -536,9 +536,9 @@ class Conversation:
 
 # ---- the driver --------------------------------------------------------------------------------------------------
 class Stream:
-    """What one engine process says, as Harness events. One per process; `feed` gets each line of its stdout.
+    """What one engine process says, as Osiris events. One per process; `feed` gets each line of its stdout.
 
-    The default reads the native form (a helper program already prints Harness events); a translating driver
+    The default reads the native form (a helper program already prints Osiris events); a translating driver
     overrides `feed`."""
 
     def feed(self, line: str) -> list[dict]:
@@ -552,7 +552,7 @@ class Stream:
 
 
 class Engine:
-    """A driver: one subclass per engine, found by `engines.registry()` in its module (`Driver`). Everything Harness needs from an engine
+    """A driver: one subclass per engine, found by `engines.registry()` in its module (`Driver`). Everything Osiris needs from an engine
     goes through here; the defaults suit a helper-based engine (engines/helper.py)."""
 
     id = ""
@@ -574,7 +574,7 @@ class Engine:
         return cmd_message(text)
 
     def encode_interrupt(self) -> str | None:
-        """The line that stops the running step and keeps the process (None: Harness kills the turn instead)."""
+        """The line that stops the running step and keeps the process (None: Osiris kills the turn instead)."""
         return cmd_interrupt()
 
     def encode_answer(self, ask: dict, allow: bool, message: str = "") -> str:
@@ -640,10 +640,10 @@ class Engine:
 
     def enforces(self, walled: bool = True) -> dict[str, str]:
         """How each rule of a Policy is applied: {key of ENFORCE_KEYS: value of ENFORCE_VALUES} (docs/dev/ENGINES.md,
-        Policy): the engine's own means (`native`), Harness's walls (`walls`, engines/sandbox.py), the helper program
+        Policy): the engine's own means (`native`), Osiris's walls (`walls`, engines/sandbox.py), the helper program
         (`helper`) or nobody (`none`). Checked by the contract tests: a rule nobody enforces must be refused by
         `engines.unsupported` (`guard`) or be one that grants nothing (`allow` of an engine that never asks).
-        `walled`: the turn runs in Harness's Sandbox mode; False = outside it, where an engine whose CAPS `rules` is
+        `walled`: the turn runs in Osiris's Sandbox mode; False = outside it, where an engine whose CAPS `rules` is
         `sandbox` applies no rule at all (its `deny` is `none`)."""
         return {}
 
@@ -659,7 +659,7 @@ class Engine:
         return kind == "reported"
 
     def mcp_tools(self, server: str) -> str:
-        """How the model of this engine sees the tools of an MCP server, for the notes Harness adds to a turn's
+        """How the model of this engine sees the tools of an MCP server, for the notes Osiris adds to a turn's
         instructions ("the tools of the MCP server `x`"; Claude Code: `mcp__x__*`)."""
         return f"the tools of the MCP server `{server}`"
 
@@ -676,8 +676,8 @@ class Engine:
         return str(uuid.uuid4())
 
     def start_failure(self, rc: int, stderr: str, errors: list[str]) -> str:
-        """Why a process ended before its first event: "thread_lost" (the thread to go on with is gone: Harness
-        starts a new one and gives it the history), "thread_exists" (the new thread is already there: Harness goes
+        """Why a process ended before its first event: "thread_lost" (the thread to go on with is gone: Osiris
+        starts a new one and gives it the history), "thread_exists" (the new thread is already there: Osiris goes
         on in it), "" (anything else)."""
         return ""
 
@@ -685,13 +685,13 @@ class Engine:
         """Before going on in a thread: free what a killed process left on it."""
 
     def hold(self, note=None) -> int | None:
-        """Called before a process of the engine starts: a file descriptor Harness keeps until the process ends
+        """Called before a process of the engine starts: a file descriptor Osiris keeps until the process ends
         (a shared lock against an update of the CLI running meanwhile), None when there is nothing to hold.
         `note(text, level)` tells the session why it waits."""
         return None
 
     def loads_upper_memory(self, cwd: str) -> bool:
-        """Does the engine read the memory.md imported by the CLAUDE.md files above `cwd` by itself? False: Harness
+        """Does the engine read the memory.md imported by the CLAUDE.md files above `cwd` by itself? False: Osiris
         puts their text in the turn's instructions (spawn.upper_memory)."""
         return False
 
@@ -700,7 +700,7 @@ class Engine:
 
     def copy_thread(self, thread: str, src_cwd: str, dst_cwd: str) -> bool:
         """An agent's run continued as a session of the topic: False when the thread cannot follow (a fresh one
-        starts, seeded by Harness's history)."""
+        starts, seeded by Osiris's history)."""
         return False
 
     # -- account --

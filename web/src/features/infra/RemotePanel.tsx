@@ -1,6 +1,6 @@
 // A topic's ⋯ menu -> "Run on a server": its sessions run on a server of Infra, over SSH, in a folder of that server
 // (server maxxing/remote_run.py). Off by default; Claude Code only; Full access or Accept edits only (the sandbox and
-// the approvals live on the Harness server).
+// the approvals live on the Osiris server).
 import * as React from 'react'
 import { Link } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'

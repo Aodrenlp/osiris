@@ -4,7 +4,7 @@
   zones, DNS records, Workers (+ custom domains, routes, workers.dev subdomain), Pages, R2 (+ public domains), D1,
   Registrar domains.
 - Hostinger (HOSTINGER_API_TOKEN): domains portfolio, VPS, DNS zones. One write, only on a click (Connect):
-  hostinger_add_ssh_key() puts the Harness public key in a VPS' root authorized_keys.
+  hostinger_add_ssh_key() puts the Osiris public key in a VPS' root authorized_keys.
 - RDAP (no key): expiry date of a domain whose registrar is not connected.
 
 Every section is fetched on its own: a token without one permission gives {"error": "missing_permission"} for that

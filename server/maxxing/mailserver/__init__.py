@@ -1,6 +1,6 @@
 """The mail server of this installation: mailboxes on the user's own domain, hosted here.
 
-Postfix (25 in, 587 for mail apps), Dovecot (IMAP 993) and OpenDKIM come from the distribution's packages; Harness
+Postfix (25 in, 587 for mail apps), Dovecot (IMAP 993) and OpenDKIM come from the distribution's packages; Osiris
 writes their configuration and their maps (`store`), runs them as system services (`system`) and checks DNS and
 sending on demand (`checks`). A mailbox created here is added to the E-mail page at once. Nothing is checked by
 itself: the page asks. See docs/dev/API.md#mail-server.
@@ -69,7 +69,7 @@ def status() -> dict:
         return {"installed": False, "unsupported": system.unsupported(), "reason": system.unsupported_reason(),
                 "public": bool(checks.public_ipv4()), "unfinished": store.installed()}
     host = store.host()
-    # Harness or Dovecot changed: the files are written again by refresh() (the daily timer, the CLI, the page's
+    # Osiris or Dovecot changed: the files are written again by refresh() (the daily timer, the CLI, the page's
     # button), never here: the page asks every 30 s, from several tabs
     stale = store.setting("rendered") != system.signature()
     cert = system.link_cert(host)
@@ -122,7 +122,7 @@ def install(domain: str, host: str | None = None, replace: bool = False) -> dict
                               "installing Postfix would remove it. Uninstall it first if it is not used.", 409)
     if foreign and not replace:
         raise MailServerError("other_mail_server", f"this machine already has a mail program ({', '.join(foreign)}): "
-                              "Harness does not replace it by itself. `maxxing mailserver install DOMAIN --replace` "
+                              "Osiris does not replace it by itself. `maxxing mailserver install DOMAIN --replace` "
                               "takes it over (its configuration is kept aside).", 409)
     if not foreign and not system.dry() and not system._ours().exists():
         busy = [p for p in system.PORTS if system.port_busy(p)]
@@ -184,7 +184,7 @@ def _await_certificate(host: str, tries: int) -> bool:
 
 def refresh() -> dict:
     """Run every day (and by `maxxing mailserver refresh`): point to the certificate Caddy holds now, and write the
-    configuration again when Dovecot or Harness changed since. {certificate, rewritten}."""
+    configuration again when Dovecot or Osiris changed since. {certificate, rewritten}."""
     _need()
     with store.lock():                                    # one at a time: the page, the CLI and the timer
         host = store.host()
@@ -377,7 +377,7 @@ def set_password(address: str, password: str | None = None) -> dict:
 
 
 def mailbox_password(address: str) -> str | None:
-    """The password Harness keeps for a mailbox (key of the E-mail page), for the owner's eyes."""
+    """The password Osiris keeps for a mailbox (key of the E-mail page), for the owner's eyes."""
     from .. import mail, vault
     acc = _account_of((address or "").strip().lower())
     return vault.get(mail.password_key(acc["id"])) if acc else None

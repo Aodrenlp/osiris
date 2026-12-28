@@ -103,7 +103,7 @@ class CleanupBody(BaseModel):
 
 @router.get("/system/cleanup")
 async def cleanup_scan(force: bool = False):
-    """Disk space Harness can free by itself (Settings -> System -> Disk space): measured, nothing deleted."""
+    """Disk space Osiris can free by itself (Settings -> System -> Disk space): measured, nothing deleted."""
     from .. import cleanup
     return {"parts": await asyncio.to_thread(cleanup.scan, force), "disk": health.disk()}
 
@@ -296,7 +296,7 @@ async def version(refresh: bool = False):
 
 def _spawn_update(smart: bool = True) -> None:
     """Start `maxxing update` apart from the server (it restarts it). `smart`: the Update button also opens the
-    Harness session that applies the upgrade notes; the automatic update does not (nobody is there: `--auto`, the
+    Osiris session that applies the upgrade notes; the automatic update does not (nobody is there: `--auto`, the
     notes are announced in the notifications)."""
     from ..cmd_core import update_lock
     from ..crons import maxxing_bin
@@ -346,7 +346,7 @@ async def update():
     return {"ok": True}
 
 
-# ---- smart update: preflight before, Harness during, verification after ----------------------------
+# ---- smart update: preflight before, Osiris during, verification after ----------------------------
 @router.get("/system/update/preflight")
 async def update_preflight(refresh: bool = False):
     """What the next update does to this server (simulated on a throw-away copy). Cached until the code, the
@@ -367,7 +367,7 @@ async def update_preflight(refresh: bool = False):
 
 @router.post("/system/update/assist")
 async def update_assist():
-    """Open the Harness session that adapts this server's changes, then updates -> {session}."""
+    """Open the Osiris session that adapts this server's changes, then updates -> {session}."""
     _not_managed()
     from .. import smartupdate
     from ..sessions.service import SessionError
@@ -392,7 +392,7 @@ async def update_verify():
 
 @router.post("/system/update/fix")
 async def update_fix():
-    """Open a Harness session that fixes what the last verification found broken -> {session}."""
+    """Open an Osiris session that fixes what the last verification found broken -> {session}."""
     _not_managed()
     from .. import smartupdate
     from ..sessions import service

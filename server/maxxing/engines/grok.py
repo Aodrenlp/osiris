@@ -1,16 +1,16 @@
-"""Grok Build helper: runs a Harness turn with xAI's Grok Build CLI.
+"""Grok Build helper: runs an Osiris turn with xAI's Grok Build CLI.
 
-    python -m maxxing.engines grok           (Harness's helper protocol: engines/helper.py)
+    python -m maxxing.engines grok           (Osiris's helper protocol: engines/helper.py)
 
 Grok Build is driven over the Agent Client Protocol (`grok agent stdio`, engines/acp.py). One run per message; the
 message, the MCP servers and their secrets go on its stdin.
 
-Its own: each Harness thread gets a Grok home of its own (<state>/engines/grok/homes/<thread>: GROK_HOME), which holds
+Its own: each Osiris thread gets a Grok home of its own (<state>/engines/grok/homes/<thread>: GROK_HOME), which holds
 its sessions and the one file it always reads its instructions from (AGENTS.md: the folder's CLAUDE.md, its imports,
 the turn's instructions, the skills). The folder is left untrusted (its default): Grok Build then drops the folder's
 own CLAUDE.md, AGENTS.md and skills, so nothing is read twice. The model is given by environment (XAI_API_KEY and the
 base URLs of the provider: nothing is written to a config file, the key included). It has no mode that asks nothing:
-the flag `--always-approve` (before `stdio`) does it, and what a turn may do is Harness's walls in Sandbox mode (CAPS
+the flag `--always-approve` (before `stdio`) does it, and what a turn may do is Osiris's walls in Sandbox mode (CAPS
 `rules: "sandbox"`). Switched off, because a run lasts one message and the version is pinned: its self-update, its
 telemetry, its subagents, workflows, goals and memory, and what it would read of other agents' folders (~/.claude...).
 
@@ -43,7 +43,7 @@ CAPS: dict = {
 }
 BIN_ENV, BIN_PATH = "MAXXING_GROK_BIN", "bin/grok"
 FORWARDED_ENV = (BIN_ENV, "FAKE_GROK_DIR")   # what the runner unit receives (the binary, the test double)
-PIN = "1.0.97"                               # the Grok Build version Harness was tested with
+PIN = "1.0.97"                               # the Grok Build version Osiris was tested with
 PACKAGE = "@xai-official/grok"
 NODE_MIN = (20, 0, 0)                        # what its npm package asks of Node.js (the program itself needs none)
 ADAPTER_VERSION = "1"
@@ -53,7 +53,7 @@ VENDOR_MODELS = "openrouter/x-ai/"           # its vendor's models in the catalo
 WINDOW = 256_000
 API_DOMAINS = ["openrouter.ai", "api.x.ai"]
 NOTE = ["Its cost is an estimate at list prices, from the tokens it reports.",
-        "Its sub-agents, workflows and memory are off, its own scheduled tasks stop with the message (use Harness's "
+        "Its sub-agents, workflows and memory are off, its own scheduled tasks stop with the message (use Osiris's "
         "scheduled jobs), and each new session sends about 15,000 tokens of its own instructions.",
         "It takes about 200 MB of disk once installed."]
 
@@ -68,7 +68,7 @@ SWITCHES = {
        for w in ("SKILLS", "RULES", "AGENTS", "MCPS", "HOOKS", "SESSIONS")},
 }
 
-# Grok's tool (its model-facing name, `_meta["x.ai/tool"].name`) -> (kind, {its input field: Harness's})
+# Grok's tool (its model-facing name, `_meta["x.ai/tool"].name`) -> (kind, {its input field: Osiris's})
 TOOLS: dict[str, tuple[str, dict[str, str]]] = {
     "run_terminal_command": ("shell", {}),
     "get_command_or_subagent_output": ("shell", {}), "kill_command_or_subagent": ("shell", {}),
@@ -273,7 +273,7 @@ class Turn(acp.Turn):
 
 
 class Driver(helper.HelperEngine):
-    """Harness's walls apply what a Policy shapes, in Sandbox mode only (helper.HelperEngine.enforces)."""
+    """Osiris's walls apply what a Policy shapes, in Sandbox mode only (helper.HelperEngine.enforces)."""
     id, label = ID, LABEL
 
     def estimate_cost(self, model: str, usage: dict) -> float:

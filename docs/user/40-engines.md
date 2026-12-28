@@ -4,23 +4,23 @@ section: Using Osiris
 # Engines
 
 An engine is the coding agent that does the work: it reads your files, runs commands and answers. **One engine runs
-the whole of Harness**: every session (archived ones too), agent, Jarvis, scheduled job and Telegram message, plus the
-small calls Harness makes for you (session titles, summaries, commit messages). Nothing changes until you switch: a new
+the whole of Osiris**: every session (archived ones too), agent, Jarvis, scheduled job and Telegram message, plus the
+small calls Osiris makes for you (session titles, summaries, commit messages). Nothing changes until you switch: a new
 installation runs on Claude Code (or the engine chosen at installation), and looking at the other engines in Settings
 never moves anything. **A session can run on another engine than the rest**: you choose it in the session, where you
 choose its model (see [Another engine for one session](#another-engine-for-one-session)).
 
 ## The principle
 
-**Harness sits on top of an existing engine. It does not force an engine to behave like Claude Code.** Each engine
+**Osiris sits on top of an existing engine. It does not force an engine to behave like Claude Code.** Each engine
 keeps its own features and settings (Codex keeps its memory, OpenCode its scheduler). What differs is **declared**:
 
-- **Claude Code** is the reference and the default (status **Ready**): everything Harness offers works with it.
+- **Claude Code** is the reference and the default (status **Ready**): everything Osiris offers works with it.
 - **Codex** (OpenAI), **OpenCode** (open source), **Kimi Code** (Moonshot AI), **DeepSeek Harness** (DeepSeek),
   **Qwen Code** (Alibaba), **GitHub Copilot CLI**, **Mistral Vibe**, **Grok Build** (xAI), **Antigravity** (Google)
-  and **Maxxing Code** (open source, by Harness's maintainers) are **Beta**: they work, but some things differ, and Settings -> Engine says which ones in a box, **What changes
+  and **Maxxing Code** (open source, by Osiris's maintainers) are **Beta**: they work, but some things differ, and Settings -> Engine says which ones in a box, **What changes
   with Codex** (or another engine), generated from the table of capabilities below, so it cannot drift from what
-  Harness really does.
+  Osiris really does.
 - What an engine cannot do is greyed with the reason, or refused with the reason, never run on another engine behind
   your back and never ignored in silence.
 
@@ -43,7 +43,7 @@ Code runs on your Claude subscription, and also on OpenRouter models with an Ope
   for OpenCode and Maxxing Code); the plans that need a
   sign-in in a browser (SuperGrok, Google AI) are not supported yet; the table below does not list them, **Compare** in Settings -> Engine does,
   and each has its page.
-- **Maxxing Code**: you want an open source agent that reads Harness's folders as they are and applies your deny
+- **Maxxing Code**: you want an open source agent that reads Osiris's folders as they are and applies your deny
   rules itself, with any API key (OpenRouter's free models included, and many more providers). The closest to Claude
   Code: plan mode, the Ask me mode, approvals, questions, side questions, Add to task, pictures and sub-agents. Beta.
 - Want rules (forbidden files, an agent's forbidden tools) on Codex or OpenCode? Use the **Sandbox** mode (see Rules
@@ -61,7 +61,7 @@ applies to that engine; these are all the lines:
 
 - Outside Sandbox mode, the engine does not apply your deny rules or "Protect the secrets": a session can read every
   file the server can read, and an agent with forbidden tools or rules of its own is refused unless its Sandbox is on.
-  In Sandbox mode, Harness's own sandbox protects your files.
+  In Sandbox mode, Osiris's own sandbox protects your files.
 - No "Ask me" mode, no approvals and no plan mode.
 - No "Add to task" while it works, and no side question.
 - The agents of a topic are not offered to it.
@@ -70,17 +70,17 @@ applies to that engine; these are all the lines:
 - The cost is an estimate at list prices. A budget is refused when the model has no known price, or on a subscription.
 - The usage of your plan is not shown.
 - Everything else works the same (memory, skills, MCP servers, scheduled jobs, agents, Telegram). The engine keeps its
-  own features and settings: Harness does not switch them off.
+  own features and settings: Osiris does not switch them off.
 
 Words used here. **Sandbox**: a permission mode (for a topic, a job or an agent) in which commands run inside walls:
 only some folders writable, secrets hidden, only some sites reachable. **MCP servers**: tools added to the AI
-(Settings -> MCP), such as the Harness Browser. **Steer**: interrupt the running step and redirect it with a new
+(Settings -> MCP), such as the Osiris Browser. **Steer**: interrupt the running step and redirect it with a new
 message. **Compaction**: summarising a long conversation so it fits the model's memory (Settings -> Memory). **Add to
 task**: a message the running turn reads at its next step instead of waiting for its end.
 
 ## What each engine does
 
-The same table as Settings -> Engine, from the capabilities Harness declares for each engine today.
+The same table as Settings -> Engine, from the capabilities Osiris declares for each engine today.
 
 | | Claude Code | OpenCode (beta) | Codex (beta) |
 |---|---|---|---|
@@ -105,24 +105,24 @@ The same table as Settings -> Engine, from the capabilities Harness declares for
 | Permission modes | full access, accept file edits, strict (refuse), plan, sandbox, ask me | full access, sandbox | full access, sandbox |
 | Plan mode | yes | no | no |
 | Asks before risky actions | yes | no | no |
-| Sandbox | its own | Harness's sandbox | Harness's sandbox |
+| Sandbox | its own | Osiris's sandbox | Osiris's sandbox |
 | Deny rules and secret protection | built in (every mode) | only in Sandbox mode | only in Sandbox mode |
 | **Your workspace** | | | |
-| Memory (CLAUDE.md, memory.md) | built in | given by Harness | given by Harness |
+| Memory (CLAUDE.md, memory.md) | built in | given by Osiris | given by Osiris |
 | Skills | yes | yes | yes |
 | MCP servers (browser, devices...) | yes | yes | yes |
 | Agents | yes | yes | yes |
 | Calls the topic's agents | yes | no | no |
 
-When an engine cannot do something Harness asks for, it says so: the action is greyed or refused with the reason, or,
-for pictures, the Harness Browser and devices, MCP servers and your topic's agents, the session shows a note and the
+When an engine cannot do something Osiris asks for, it says so: the action is greyed or refused with the reason, or,
+for pictures, the Osiris Browser and devices, MCP servers and your topic's agents, the session shows a note and the
 turn still runs without them.
 
 Each engine has its own page: [Claude Code](engine-claude-code), [Codex](engine-codex), [OpenCode](engine-opencode), [Kimi Code](engine-kimi), [DeepSeek Harness](engine-deepseek-harness), [Qwen Code](engine-qwen), [GitHub Copilot CLI](engine-copilot), [Mistral Vibe](engine-vibe), [Grok Build](engine-grok), [Antigravity](engine-antigravity), [Maxxing Code](engine-maxxing-code). Several subscription accounts of one engine: [Accounts](engine-accounts).
 
 ## Rules and the Sandbox
 
-Harness's rules are: the **deny rules** (the files and commands never allowed, such as "Protect the secrets"), an
+Osiris's rules are: the **deny rules** (the files and commands never allowed, such as "Protect the secrets"), an
 agent's forbidden tools and **own rules**, and the **Sandbox** mode. Who applies them depends on the engine:
 
 | | Claude Code | Codex and OpenCode |
@@ -130,13 +130,13 @@ agent's forbidden tools and **own rules**, and the **Sandbox** mode. Who applies
 | Deny rules and "Protect the secrets" | applied in every mode | **only in Sandbox mode**; outside it a plain session runs with no rule, and a note says so once per session |
 | An agent with forbidden tools or rules of its own | applied in every mode | **refused** outside its Sandbox, with the reason |
 | An agent's own rules (checked before each tool call) | applied | refused, in any mode |
-| In Sandbox mode | Claude Code's own sandbox | Harness's sandbox around the whole engine: folders it may write, secrets and home folder hidden, only the allowed sites (plus its model provider); forbidden writing, web or MCP servers become walls |
+| In Sandbox mode | Claude Code's own sandbox | Osiris's sandbox around the whole engine: folders it may write, secrets and home folder hidden, only the allowed sites (plus its model provider); forbidden writing, web or MCP servers become walls |
 | A finer forbidden tool (one command) | applied | refused with the reason |
 
 So on Codex and OpenCode, **turn on Sandbox** (for a topic, a job or an agent) when you want rules to hold. Inside
 the sandbox nothing is retried outside: a command that needs more fails and says so. The engine also cannot reach the
 server's own services, cannot see the other programs running on the server, and cannot change what would run later
-outside it (system settings, scheduled jobs, start-up files, Harness itself, the engine's own settings and start
+outside it (system settings, scheduled jobs, start-up files, Osiris itself, the engine's own settings and start
 files such as Codex's `AGENTS.md`, `.env` or hooks), even where it may write. It only gets
 the key you chose for it in Settings -> Providers, never your Claude sign-in nor the keys of other providers. The
 sandbox needs `bubblewrap` and `socat` on the server (`maxxing agents sandbox-setup`); outside it, nothing more is
@@ -158,14 +158,14 @@ Shared by every engine:
 
 ## Settings -> Engine
 
-- The **Active engine** card says which engine runs Harness and its default model.
+- The **Active engine** card says which engine runs Osiris and its default model.
 - The **tabs** (Claude Code, OpenCode, Codex) show each engine's panel. Looking at a tab changes nothing.
 - Each panel has the same blocks:
-  - **Engine for all of Harness**: the button **Switch all of Harness to …** moves the whole of Harness to
+  - **Engine for all of Osiris**: the button **Switch all of Osiris to …** moves the whole of Osiris to
     this engine (see Switching engine below). It is available once the engine is ready; otherwise the row says what
     is missing (not installed, not signed in, no key selected for its model's provider).
-  - **Program**: **Install** downloads the version Harness was tested with (OpenCode, Codex; Claude Code updates
-    itself). Each engine keeps its data apart from yours, under Harness's own folder.
+  - **Program**: **Install** downloads the version Osiris was tested with (OpenCode, Codex; Claude Code updates
+    itself). Each engine keeps its data apart from yours, under Osiris's own folder.
   - **Paid through**: the providers this engine can use, and whether each one is connected (see Providers below).
   - **Sign-in**: Claude Code's subscription token or API key; Codex's **Sign in with ChatGPT** (open the link shown,
     sign in, type the code: nothing to install on your computer).
@@ -173,7 +173,7 @@ Shared by every engine:
     picked in the list of every model the engine can run. The chat's model menu shows the engine's own models then
     your favourites, so you never scroll through hundreds of models.
 - On a Beta engine's tab, the box **What changes with ...** comes first. The last tab, **Compare**, holds the table above:
-  what each engine does with Harness today.
+  what each engine does with Osiris today.
 
 ### If the engine stops
 
@@ -212,16 +212,16 @@ and select your OpenRouter key.
 
 ## Switching engine
 
-**Switch all of Harness to …** first shows what the new engine would refuse, and why: the sessions in plan
+**Switch all of Osiris to …** first shows what the new engine would refuse, and why: the sessions in plan
 mode, the agents it does not run (or whose sandbox, approvals, forbidden tools or own rules it cannot give), the permission
-modes in use that it cannot do, and side questions. For a Beta engine it also shows the **What changes** box. If Harness cannot check, the window says **Impact unknown**. Nothing is refused
+modes in use that it cannot do, and side questions. For a Beta engine it also shows the **What changes** box. If Osiris cannot check, the window says **Impact unknown**. Nothing is refused
 silently: what is listed stops with a message until you change it or come back to an engine that can. Once you
 confirm:
 
 - every session that has not chosen its own engine (see below), every agent, job and Telegram message continues on
   the new engine **at its next message**; nothing running is cut;
 - the new engine **catches up**: it is given what was said and done in the conversation since it last took part
-  (Harness keeps the history; a very long one is shortened in the middle). The session shows a line saying so;
+  (Osiris keeps the history; a very long one is shortened in the middle). The session shows a line saying so;
 - the history stays displayed, and switching back goes on with the previous engine's own thread, which also catches
   up on what it missed.
 
@@ -237,10 +237,10 @@ The engine of Settings -> Engine is the default of everything. A session can use
 
 - open the **model menu** of the session (in the message box) or of a new session. When more than one engine is ready
   (installed, and signed in or with its key selected), the menu lists them above the models; the one marked
-  **default** is the engine of the whole of Harness;
+  **default** is the engine of the whole of Osiris;
 - pick an engine: the menu then lists **its** models, and the session's **next message** runs on it. The model goes
   back to that engine's default when the one you had is not one of its models;
-- the new engine **catches up** as after a switch of the whole of Harness: it is given what was said since it last
+- the new engine **catches up** as after a switch of the whole of Osiris: it is given what was said since it last
   took part, and the session shows a line saying so. Past 50k tokens of context the menu asks first, because that first
   message costs more (the new engine reads the conversation as plain text, without cache). Coming back to the previous
   engine goes on with its own thread;
@@ -250,8 +250,8 @@ The engine of Settings -> Engine is the default of everything. A session can use
 What the session's engine cannot do is greyed or refused with the reason, as above: plan mode, **Question**, **Add
 to task**, and the rules of its topic outside the Sandbox mode (see Rules and the Sandbox). An engine that is not ready
 is not listed: finish it in Settings -> Engine. Agents, scheduled jobs, Jarvis and the small calls (titles, summaries)
-stay on the engine of the whole of Harness. A message sent from Telegram to that session runs on its engine, and a
-model picked from Telegram is taken from that engine's list. **Switch all of Harness to …** does not move it.
+stay on the engine of the whole of Osiris. A message sent from Telegram to that session runs on its engine, and a
+model picked from Telegram is taken from that engine's list. **Switch all of Osiris to …** does not move it.
 
 ## An engine of your own
 
@@ -277,7 +277,7 @@ sign-in, or the key of its provider.
 ```
 maxxing engines list                                 the matrix, the active engine, what is missing
 maxxing engines install codex                        (or opencode)
-maxxing engines use codex                            switch the whole of Harness (refused if not ready)
+maxxing engines use codex                            switch the whole of Osiris (refused if not ready)
 maxxing engines model codex <model>                  an engine's default model (--small: its small model)
 maxxing engines favorite opencode openrouter/z-ai/glm-4.6 [--remove]
 maxxing engines provider openrouter OPENROUTER_API_KEY   the vault key a provider uses

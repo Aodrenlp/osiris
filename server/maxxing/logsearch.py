@@ -1,4 +1,4 @@
-"""Search in the journal of the Harness units (Settings -> System -> Logs, `maxxing logs`).
+"""Search in the journal of the Osiris units (Settings -> System -> Logs, `maxxing logs`).
 
 The server and every turn / job unit log to the systemd journal. `search()` reads it with `journalctl -o json` and
 filters in Python: a period, a minimum level, a text, the units of one session. Nothing is indexed or stored: the

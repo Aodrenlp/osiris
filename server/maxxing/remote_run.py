@@ -1,4 +1,4 @@
-"""Run a topic's sessions on another server, over SSH (a server of Infra): the files stay there, Harness follows.
+"""Run a topic's sessions on another server, over SSH (a server of Infra): the files stay there, Osiris follows.
 
 Off by default: a topic runs on another server only once its owner set it (`remote` in the topic's .maxxing.json:
 {"server": <Infra server name>, "dir": <absolute folder there>, "credentials": false}; Infra -> a topic's ⋯ menu,
@@ -11,9 +11,9 @@ turn needs from the first lines of its stdin (never on a command line: `ps` on t
 `dir` and execs the engine there; the rest of stdin and stdout is the engine's own stream, so the session works as
 it does here (answers, tools, interrupt, steer). An engine runs there when its module declares how (`REMOTE`: the
 program, the environment it may get, a signed-in test): only Claude Code today, a single program to install there;
-the others run through Harness's own helper, which the other server lacks.
+the others run through Osiris's own helper, which the other server lacks.
 
-What does not go there: Harness's MCP servers (browser, devices, approvals) and its sandbox - they live on this
+What does not go there: Osiris's MCP servers (browser, devices, approvals) and its sandbox - they live on this
 server -, so a topic in sandbox / ask / default mode, or a turn with rules to enforce, is refused with the reason,
 never run with less protection than asked. The topic's CLAUDE.md and memory are given with the turn (that folder
 has none). The Claude sign-in of this server is sent only when `credentials` is true (off: the server uses its own
@@ -142,7 +142,7 @@ def context(cwd: str, root: str) -> str:
         except OSError:
             continue
         if text:
-            parts.append(f"Contents of {f} (this topic, kept on the Harness server):\n\n{text}")
+            parts.append(f"Contents of {f} (this topic, kept on the Osiris server):\n\n{text}")
     own = "\n\n".join(parts)
     if len(own) > CONTEXT_MAX:
         own = own[:CONTEXT_MAX] + "\n[... cut]"
@@ -188,7 +188,7 @@ def wrap(plan, tgt: dict, engine: str):
     argv = list(plan.argv)
     state = str(config.state_dir())
     if any(a.startswith(state) for a in argv[1:]):
-        raise RemoteError("This turn needs a file of the Harness server (settings too large for one argument).")
+        raise RemoteError("This turn needs a file of the Osiris server (settings too large for one argument).")
     argv[0] = str(sp["program"])
     mark = "MX_ENV_END_" + _secrets.token_hex(8)
     cmd = ssh_command(tgt["server"], "sh -c " + shlex.quote(script(tgt["dir"], argv, mark, sp)))

@@ -44,7 +44,7 @@ Verify with `maxxing doctor --live` (makes one real one-line call).
 
 ## 5. Preferences
 - Time zone (dates, daily figures, job schedules): Settings -> General, or
-  `maxxing init --timezone Europe/Paris`. Harness switches the system zone to it and restarts cron; with
+  `maxxing init --timezone Europe/Paris`. Osiris switches the system zone to it and restarts cron; with
   `system_clock = keep` (a shared server) or when the system zone cannot be switched, the server clock stays and the
   crontab lines check each schedule in the workspace zone (doctor checks `timezone` and `crontab`). Schedules are
   always written in the workspace zone, never converted. Language: `--language en|fr`.

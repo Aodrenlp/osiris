@@ -1,8 +1,8 @@
 """The Hub: several accounts on one server (Settings -> Features -> Accounts, config `accounts_feature`, off by
 default; `maxxing hub`, the Accounts page, skill `maxxing-accounts`).
 
-Each account is a **system container** (Incus) with a full Harness of its own inside: its workspace, its keys, its
-Claude sign-in, its jobs, its messaging. The Harness of the host stays the administrator's own and gets this module:
+Each account is a **system container** (Incus) with a full Osiris of its own inside: its workspace, its keys, its
+Claude sign-in, its jobs, its messaging. The Osiris of the host stays the administrator's own and gets this module:
 
     <state>/hub/org.json        the organization: name, domain, default limits, feature rules, organization keys,
                                 Claude connection given to accounts, brand
@@ -15,7 +15,7 @@ Claude sign-in, its jobs, its messaging. The Harness of the host stays the admin
                                 with `shift`), read and written by all of them
 
 An account `alice` of the domain `example.com`:
-    container `hm-alice` -> its Harness on 127.0.0.1:8787 inside -> Incus proxy device -> 127.0.0.1:<port> of the host
+    container `hm-alice` -> its Osiris on 127.0.0.1:8787 inside -> Incus proxy device -> 127.0.0.1:<port> of the host
     -> a Caddy site of the host `alice.example.com` (HTTPS).
 The account runs the **same code as the host** (pushed from the host's install folder and installed with
 `SOURCE_DIR`), and is told the organization's rules with `maxxing managed apply` (maxxing/managed.py).
@@ -58,7 +58,7 @@ LIMIT_RANGE = {"cpu": (1, 256), "memory_gb": (1, 2048), "disk_gb": (5, 16384)}
 SNAPSHOT = "before-update"
 MARK = "user.harness-account"            # set on a container at its launch: the account's `tag` (whose container it is)
 INSTALL_TIMEOUT = 45 * 60
-SERVICE = "claude-maxxing"               # the Harness service inside an account's container (install.sh)
+SERVICE = "claude-maxxing"               # the Osiris service inside an account's container (install.sh)
 SHARE_DEVICE = "shared"
 SHARE_INNER = "/root/maxxing/shared"     # inside an account: its workspace (where the Hub installs it) + shared
 SHARE_WARN = 20 * 2**30                  # the shared folder counts in no account's disk limit: said from this size
@@ -531,7 +531,7 @@ def _code_archive(dest: Path) -> None:
     r = subprocess.run(["tar", "-cf", str(dest), "-C", str(code), "--exclude=./.git", "--exclude=./server/.venv",
                         "--exclude=./web/node_modules", "--exclude=__pycache__", "."], capture_output=True, timeout=600)
     if r.returncode != 0:
-        raise HubError("cannot pack the code of this Harness: " + r.stderr.decode("utf-8", "replace")[-200:], "pack_failed", 500)
+        raise HubError("cannot pack the code of this Osiris: " + r.stderr.decode("utf-8", "replace")[-200:], "pack_failed", 500)
 
 
 def _push_code(name: str, log) -> None:
@@ -599,7 +599,7 @@ def _owned(a: dict, name: str) -> bool:
 
 
 def provision(aid: str) -> dict:
-    """Builds (or finishes building) an account: container, Harness inside, rules, address. Every step can be run
+    """Builds (or finishes building) an account: container, Osiris inside, rules, address. Every step can be run
     again; the status says where it stopped."""
     a = account(aid)
     if a["status"] not in ("creating", "error"):
@@ -781,7 +781,7 @@ def log_tail(aid: str, lines: int = 60) -> str:
 
 # ---- updates ------------------------------------------------------------------------------------------------
 def update_account(aid: str) -> dict:
-    """The account gets the host's current code. A snapshot is taken before; a failed installation, or a Harness
+    """The account gets the host's current code. A snapshot is taken before; a failed installation, or an Osiris
     that does not answer after it, puts the snapshot back."""
     a = account(aid)
     if a["status"] != "running":
@@ -790,7 +790,7 @@ def update_account(aid: str) -> dict:
     with _busy(aid), open(log_path(aid), "ab") as log:
         log.write(f"\n[hub] {workspace_time.fmt(time.time(), '%Y-%m-%d %H:%M:%S')} update to {__version__}\n".encode())
         log.flush()
-        # the account's Harness is stopped first: nothing new is written in it during the update, so putting the
+        # the account's Osiris is stopped first: nothing new is written in it during the update, so putting the
         # snapshot back after a failure loses nothing (install.sh starts it again; so does the restore)
         incus.exec_(name, ["systemctl", "stop", SERVICE], timeout=120, stdout=log)
         try:
@@ -804,7 +804,7 @@ def update_account(aid: str) -> dict:
             _push_code(name, log)
             _install(name, log)
             if incus.exec_(name, ["maxxing", "managed", "status"], timeout=60, env={"HOME": "/root"})[0] != 0:
-                raise HubError("Harness does not answer after the update", "unhealthy", 500)
+                raise HubError("Osiris does not answer after the update", "unhealthy", 500)
             _apply_doc(name, document(account(aid)))
         except Exception as e:      # noqa: BLE001 - whatever stopped it, the snapshot goes back
             log.write(f"[hub] update failed: {e} - putting the snapshot back\n".encode())
@@ -908,8 +908,8 @@ def _resolve(name: str) -> list[str]:
 
 def dns(resolve=None) -> dict:
     """Does the wildcard record of the accounts' domain reach this server? Any name under the domain must give one
-    of the addresses of this Harness's own name. {domain, record, ok, found, expected}; `ok` is None when it cannot
-    be told (no domain yet, or this Harness has no public name that resolves)."""
+    of the addresses of this Osiris's own name. {domain, record, ok, found, expected}; `ok` is None when it cannot
+    be told (no domain yet, or this Osiris has no public name that resolves)."""
     from urllib.parse import urlsplit
     resolve = resolve or _resolve
     domain = org()["domain"]

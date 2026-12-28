@@ -843,7 +843,7 @@ choose_claude_dir() {
 # choose_source - where the code comes from: an existing install keeps its source; a new one uses a local copy
 # (SOURCE_DIR / the folder of this script), otherwise the public git repository (no token: updates come from git).
 # An install still on signed archives (before 2.0.0a87) keeps them until it moves to git by itself.
-# The engine every session, agent and job runs on (one for the whole of Harness, Settings -> Engine changes it later).
+# The engine every session, agent and job runs on (one for the whole of Osiris, Settings -> Engine changes it later).
 # A re-run keeps the one set. Claude Code is the reference engine: with another engine, a failed install of it is a warning.
 choose_engine() {
   local cur

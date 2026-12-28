@@ -106,7 +106,7 @@ function whenFree(fn: () => void) {
   stopIdle = onIdle(soon)
 }
 
-/** A new build is ready while the app is open (Harness was updated): switch to it by itself as soon as nobody
+/** A new build is ready while the app is open (Osiris was updated): switch to it by itself as soon as nobody
  *  is typing. Until then the sidebar shows "New version - reload". */
 function announceUpdate(w: ServiceWorker) {
   usePWA.setState({ waiting: w })

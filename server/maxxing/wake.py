@@ -1,14 +1,14 @@
 """Wake word: saying a phrase of the owner's choice starts the voice mode of the open session, hands free.
 
 Off by default (Settings -> Voice -> Voice mode: `voice_call.wake`, with `voice_call.wake_phrase`). While it is on
-and a Harness tab is visible, the page listens to the microphone and sends each short burst of speech (at most
+and an Osiris tab is visible, the page listens to the microphone and sends each short burst of speech (at most
 MAX_SECONDS, cut by its own level meter: silence is never sent) to POST /api/voice/wake. The server transcribes it
 with its LOCAL Whisper only (voice.py `local`, never a speech API: nothing heard leaves the server, and nothing is
 kept: the audio is deleted at once, the transcript is not logged) and says whether it starts with the phrase. The
 words said after the phrase come back (`rest`): the call starts with them.
 
-Any phrase in any language Whisper knows ("Hey Harness", "OK maison"): no trained model, no extra download. A match
-is forgiving (Whisper writes "Hey, Harness!" or "hey harnes"): accents, case and punctuation are ignored and each
+Any phrase in any language Whisper knows ("Hey Osiris", "OK maison"): no trained model, no extra download. A match
+is forgiving (Whisper writes "Hey, Osiris!" or "hey harnes"): accents, case and punctuation are ignored and each
 word may be a little off (difflib ratio WORD_RATIO).
 """
 from __future__ import annotations
@@ -23,7 +23,7 @@ MAX_BYTES = 512 * 1024
 PHRASE_MAX = 40              # characters of the phrase
 WORDS = (1, 5)               # words of the phrase
 WORD_RATIO = 0.75            # how close each heard word must be to the phrase's
-LEAD_WORDS = 2               # words heard before the phrase that are still accepted ("euh, hey Harness")
+LEAD_WORDS = 2               # words heard before the phrase that are still accepted ("euh, hey Osiris")
 
 
 class WakeError(ValueError):

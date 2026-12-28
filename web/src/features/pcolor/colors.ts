@@ -1,5 +1,5 @@
 // Project colors: a color is "hue/chroma" in OKLCH (the server's rule); its lightness comes from the theme (pcolor.css).
-// The palette = the 6 accents of Settings -> Appearance, the cyan of the Harness gradient, indigo, teal, pink, lime and a
+// The palette = the 6 accents of Settings -> Appearance, the cyan of the Osiris gradient, indigo, teal, pink, lime and a
 // grey; any other one from the custom sliders.
 export const PALETTE: { id: string; color: string }[] = [
   { id: 'blue', color: '256/0.2' },

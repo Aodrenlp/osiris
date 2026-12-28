@@ -21,7 +21,7 @@ ARGS = ("--usageStatistics=false", "--performanceCrux=false", "--screenshotMaxWi
         "--categoryPerformance=false", "--categoryEmulation=false", "--categoryMemory=false",
         "--categoryNetwork=false", "--no-page-id-routing")    # pageId optional: the page in front
 # never --allow-unrestricted-paths: it turns off every path check of chrome-devtools-mcp (which runs as this server's
-# user) for all its tools. upload_file is done by Harness (pool._upload), so the child never gets a file path.
+# user) for all its tools. upload_file is done by Osiris (pool._upload), so the child never gets a file path.
 BLOCKED_TOOLS = frozenset({"screencast_start", "screencast_stop", "lighthouse_audit",
                            "get_network_request", "list_network_requests"})
 SERVER_FILE_ARGS = ("filePath", "sourcePath", "filePaths", "outputDirPath")

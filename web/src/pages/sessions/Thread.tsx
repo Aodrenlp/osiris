@@ -466,7 +466,7 @@ export function RunningRow({ session, log, tasks = true }: { session: Session; l
   for (let i = log.items.length - 1; i >= 0; i--) {
     const it = log.items[i]
     if (it.kind === 'user' || it.kind === 'result') break
-    // Claude Code compacting its context in the middle of a turn, or Harness's own summary turn (Settings -> Memory)
+    // Claude Code compacting its context in the middle of a turn, or Osiris's own summary turn (Settings -> Memory)
     if ((it.kind === 'note' && it.ev.compacting) || it.kind === 'request') {
       // a checkpoint's own turns say so: nothing is compacted yet
       activity = it.kind === 'request' && it.ev.kind?.startsWith('checkpoint') ? 'Checkpoint…' : t('sessions.compacting')

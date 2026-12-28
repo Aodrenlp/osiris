@@ -1,6 +1,6 @@
 // The Usage tab of the Local models page: what each local model did over the last days, and who asked for it (an API
-// key of the gateway or Harness itself: dictation, reading aloud). Counted by the server (local_models_usage.py) only
-// while the page is on, for the calls that go through Harness.
+// key of the gateway or Osiris itself: dictation, reading aloud). Counted by the server (local_models_usage.py) only
+// while the page is on, for the calls that go through Osiris.
 import * as React from 'react'
 import { BarChart3, KeyRound, Sparkles } from 'lucide-react'
 import { useLang, useT } from '@/i18n'

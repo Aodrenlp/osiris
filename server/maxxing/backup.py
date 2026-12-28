@@ -1386,7 +1386,7 @@ def _job_key(j: dict) -> tuple:
 
 
 def _is_own_job(command: str) -> bool:
-    """Harness' own memory backup job: this server's `maxxing` binary, no other folder."""
+    """Osiris' own memory backup job: this server's `maxxing` binary, no other folder."""
     from . import crons
     return command in {f"{b} backup run" for b in ("maxxing", "/usr/local/bin/maxxing", crons.maxxing_bin())}
 

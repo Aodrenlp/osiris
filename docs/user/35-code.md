@@ -24,7 +24,7 @@ viewer opens on the **Changes** of that turn.
 - **Ask Claude**: click a line number (Shift+click for several), then **Ask Claude**: the lines, with the file and
   their numbers, go into your next message as a quote.
 
-How it knows: before and after each turn Harness takes a silent snapshot of each repository the session works in
+How it knows: before and after each turn Osiris takes a silent snapshot of each repository the session works in
 (a hidden git ref, `refs/maxxing/…`, never pushed). Your files, your index and your branch are never touched by it.
 Ignored files (`.gitignore`) are not part of it, nor untracked files over 50 MB. Snapshots are cleaned up after 30 days. A repository Claude touches
 for the first time during a turn has no "before" snapshot: that turn is compared with the last commit (the view says
@@ -64,7 +64,7 @@ Claude never commits or pushes through these buttons: they only run when you cli
 
 Give a repository its **verification command**: the one line that says whether the code is good (its tests, its
 lint: `npm test`, `uv run pytest`, `make check`...). In the Changes view, under the buttons of the repository, click
-**Set a verification command**: Harness proposes the commands the repository declares itself (`package.json`,
+**Set a verification command**: Osiris proposes the commands the repository declares itself (`package.json`,
 `pyproject.toml`, `Makefile`, `Cargo.toml`, `go.mod`) and you keep or type one. Nothing is guessed nor run before
 that. The command belongs to the repository: its separate copies share it.
 
@@ -92,7 +92,7 @@ to merge**:
   when the review starts; **Verify** runs it again. A repository without a command has nothing to run.
 - **Review**: another Claude model than the one that wrote the code read the changes and said *accepted* - Sonnet
   for code written by Opus or Fable, Opus otherwise. The review is a session of its own, in plan mode (it changes no
-  file), on its own copy; **Read it** opens it. It starts by itself when Harness opens the pull request; **Ask for
+  file), on its own copy; **Read it** opens it. It starts by itself when Osiris opens the pull request; **Ask for
   the review** starts it for any other pull request or copy.
 
 When the review asks for changes, they go to the session that wrote the code, which fixes and commits; the new
@@ -105,18 +105,18 @@ the copy would first merge the base into it, a commit nobody checked, so the mer
 into the copy (or ask Claude to) and that commit is verified and reviewed in turn.
 
 Until the three are green the button reads **Merge anyway**: it asks for a confirmation and merges, your call. The
-gate holds the merges done from Harness; a merge done on GitHub itself is ruled by the repository's settings there.
+gate holds the merges done from Osiris; a merge done on GitHub itself is ruled by the repository's settings there.
 A review is a turn of Claude like any other and counts in your usage. The models are both Claude models for now.
 
-**Then merge by itself** (under the hold option, off by default) lets Harness merge as your click would once the
+**Then merge by itself** (under the hold option, off by default) lets Osiris merge as your click would once the
 three are green on the last commit: a pull request on GitHub (squash), a copy here. It is tried once per commit; a
 refusal (a conflict, GitHub) goes to the notifications. With chained tasks, this is what lets a chain run from the
 first click to the last merge: with it, the copy of a task's session is also reviewed without a click once its
-session committed its work (a pull request is reviewed when Harness opens it).
+session committed its work (a pull request is reviewed when Osiris opens it).
 
-## Pull requests in Harness
+## Pull requests in Osiris
 
-With a GitHub token (**Settings → Keys**), a pull request opens **in Harness**, in the same panel as the changes:
+With a GitHub token (**Settings → Keys**), a pull request opens **in Osiris**, in the same panel as the changes:
 from the Git page (a repository, or a clone of a GitHub repository: **Open / To review / Closed**, the ones from
 outside the repository are marked), or from the pull request badge of the Changes view.
 
@@ -196,7 +196,7 @@ command on the server). Then:
 - Select text, then **Send the selection to Claude**: it goes into your next message as a quote.
 - A page reload finds the terminals again with what they printed. They close when you close them, after 30 minutes
   without activity, when the sign-in they belong to ends (sign-out, password change, **Disconnect** in Settings ->
-  Security) or when the Harness service restarts. 4 at most at a time.
+  Security) or when the Osiris service restarts. 4 at most at a time.
 - On a phone the drawer takes most of the screen, with a row of keys a phone keyboard lacks (Esc, Tab, Ctrl+C,
   arrows).
 - Agents never get a terminal.

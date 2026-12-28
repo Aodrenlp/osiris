@@ -40,7 +40,7 @@ def is_reserved(name: str) -> bool:
 
 
 def internal(name: str) -> bool:
-    """A key Harness keeps for itself (a mailbox's password, a browser connection's): nothing exposes it on its own."""
+    """A key Osiris keeps for itself (a mailbox's password, a browser connection's): nothing exposes it on its own."""
     return bool(re.fullmatch(r"MAIL_[A-Z0-9_]+_PASSWORD|BROWSER_EXIT_[A-Z0-9_]+", name))
 
 

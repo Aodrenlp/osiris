@@ -1,9 +1,9 @@
-// The live view of one navigator of the Harness Browser (WS /api/browser/live?profile=&nav=: a window of tabs in a
+// The live view of one navigator of the Osiris Browser (WS /api/browser/live?profile=&nav=: a window of tabs in a
 // profile's Chromium, the person's, an agent's or a session's), drawn as a browser window: its tabs (a dot on the
 // ones Claude opened), a toolbar with the address, the page as pictures (JPEG frames) and a status
 // bar (memory, Stop). The person drives the tab shown as soon as they click or type; on a tab Claude is using right
 // now, a first click takes over (Claude's commands on that tab then wait). What Claude asked shows as an info bar with
-// "Hand back to Harness". Coordinates are sent as 0..1 of the picture: the server maps them to the page's size.
+// "Hand back to Osiris". Coordinates are sent as 0..1 of the picture: the server maps them to the page's size.
 // Pace: each picture is confirmed ({"t":"got"}) as soon as it arrives; the server keeps a few on their way, so a far
 // connection still gets several per round trip, and a slow one fewer, never late ones. Here only the newest picture
 // waiting for the <img> is drawn (one decoded at a time). The wheel is summed and sent at most once per picture; the picture moves
@@ -333,7 +333,7 @@ export function LiveView({ profile, nav, session, who, start, onMinimize, classN
   const mem = b?.mem || 0
   const pace = showPace ? readPace() : null
   // the picture follows the wheel at once (clamped to a third of its height), until the real one comes
-  // Listened to natively (React's wheel is passive): the wheel scrolls the page in the browser, never Harness around it.
+  // Listened to natively (React's wheel is passive): the wheel scrolls the page in the browser, never Osiris around it.
   const wheelRef = React.useRef((_e: WheelEvent) => {})
   wheelRef.current = (e: WheelEvent) => {
     const img = imgEl.current
@@ -725,7 +725,7 @@ function TabButton({ tab, onShow, onClose }: { tab: BrowserTab; onShow: () => vo
   // the tab shown stays in sight (a new one is added at the end of a long row)
   const front = tab.front
   React.useEffect(() => {
-    // only the row of tabs moves (scrollIntoView would scroll every box around it, Harness too)
+    // only the row of tabs moves (scrollIntoView would scroll every box around it, Osiris too)
     const row = el.current?.parentElement
     if (!el.current || !row || !front) return
     const me = el.current.getBoundingClientRect()

@@ -283,7 +283,7 @@ def thread_estimated(m: dict, csid: str | None) -> float:
 
 
 def day_of(when: float) -> str:
-    """YYYY-MM-DD of `when` in the Harness time zone (Settings -> timezone, the crons' too): the keys of `days`."""
+    """YYYY-MM-DD of `when` in the Osiris time zone (Settings -> timezone, the crons' too): the keys of `days`."""
     from .. import workspace_time
     return workspace_time.day_key(when)
 
@@ -411,7 +411,7 @@ def new_meta(path: str, title: str, *, model: str = "", source: str = "web", not
             "finished_at": None, "seen_at": None, "env": dict(env or {}), "timeout_s": timeout_s,
             "plan_mode": bool(plan_mode), "plan_ready": False,
             "permission_mode": permission_mode or "",
-            **({"engine_choice": engine} if engine else {})}   # its own engine (the chat's picker); none: Harness's
+            **({"engine_choice": engine} if engine else {})}   # its own engine (the chat's picker); none: Osiris's
 
 
 # Session ids, kept in memory: the folder is listed again only when its mtime changed (a file added, removed or

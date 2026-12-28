@@ -1,19 +1,19 @@
-"""Engines: the coding agent CLI that runs Harness's turns (Claude Code by default).
+"""Engines: the coding agent CLI that runs Osiris's turns (Claude Code by default).
 
-ONE active engine for the whole of Harness (`config.engine`, Settings -> Engine): every session - archived ones too -,
+ONE active engine for the whole of Osiris (`config.engine`, Settings -> Engine): every session - archived ones too -,
 agent, Jarvis, cron and Telegram message runs on it; switching it moves them all at their next message. There is no
 per-session engine and no hidden fallback: what the active engine cannot do (CAPS) is greyed in the UI and refused by
 the server with the reason, never run on another engine behind the user's back.
 
 How an engine plugs in (docs/dev/ENGINES.md): outside this package no file knows the format of an engine. The runner
 gives a driver (`Engine`, engines/contract.py) a TurnSpec, starts the process the driver launches, writes the driver's
-commands to it and reads Harness events from its output (the driver's `Stream`). Claude Code's driver translates its
+commands to it and reads Osiris events from its output (the driver's `Stream`). Claude Code's driver translates its
 CLI's own protocol in the runner's process; an engine whose CLI must be driven by a program of ours has a HELPER
-(engines/helper.py: `python -m maxxing.engines.<id>`), which speaks Harness's own protocol and whose driver is a
-`HelperEngine`. The rest of Harness (journal, costs, the UI, Telegram) reads Harness events only.
+(engines/helper.py: `python -m maxxing.engines.<id>`), which speaks Osiris's own protocol and whose driver is a
+`HelperEngine`. The rest of Osiris (journal, costs, the UI, Telegram) reads Osiris events only.
 
 Each engine keeps its own thread in a session (a Claude Code thread id means nothing to OpenCode); the engine that
-takes a session over reads what it missed from Harness's own history (runner `_catch_up`).
+takes a session over reads what it missed from Osiris's own history (runner `_catch_up`).
 
 Stdlib only: imported by the turn runner.
 """
@@ -27,15 +27,15 @@ from pathlib import Path
 
 DEFAULT = "claude-code"
 
-# Capabilities - what Harness supports TODAY with each engine (not everything the CLI could do one day). Claude Code
+# Capabilities - what Osiris supports TODAY with each engine (not everything the CLI could do one day). Claude Code
 # has its row like the others and goes through the same code (active, command, caps), with a driver of its own. An
 # engine `planned` is not selectable: its values are the TARGET of its driver (shown greyed in Settings -> Engine),
 # checked again when the driver is written.
 # Where each key is enforced: docs/dev/ENGINES.md section 3 (a key nobody reads is a promise: keep that table true).
 #   status        ready | beta (works, young: Settings -> Engine says what changes with it) | planned (in the matrix,
 #                 not usable yet). `preview` in a dropped module is read as `beta`
-#   rules         native (the engine applies Harness's deny rules, "Protect the secrets", an agent's forbidden tools and
-#                 own rules itself, in every mode) | sandbox (only inside Harness's Sandbox mode, by the walls: outside
+#   rules         native (the engine applies Osiris's deny rules, "Protect the secrets", an agent's forbidden tools and
+#                 own rules itself, in every mode) | sandbox (only inside Osiris's Sandbox mode, by the walls: outside
 #                 it a session runs with no rule applied and an agent that has rules of its own is refused)
 #   auth          how the engine signs in: subscription / api_key
 #   resume        a session goes on in the same thread from one message to the next
@@ -43,13 +43,13 @@ DEFAULT = "claude-code"
 #   inject        a message can be read by the running turn at its next step (Add to plan)
 #   aside         side question on a fork of the thread
 #   plan_mode     read-only turn that ends with a plan to approve
-#   approvals     Harness asks the user before risky tools (mode Ask, agents' approvals)
+#   approvals     Osiris asks the user before risky tools (mode Ask, agents' approvals)
 #   modes         permission modes of Settings -> Sessions that work (bypass, acceptEdits, default, plan, sandbox, ask)
-#   sandbox       walls around the turn: native (the engine's own, fed by Harness) | harness (Harness puts the
+#   sandbox       walls around the turn: native (the engine's own, fed by Osiris) | harness (Osiris puts the
 #                 whole engine in bubblewrap: engines/sandbox.py - the default of a new engine) | none
 #   memory        CLAUDE.md + memory.md: native (read by the engine) | injected (given by its helper)
 #   skills        the workspace skills (SKILL.md) are offered to the model
-#   mcp           MCP servers of Harness (browser, devices, approvals, Settings -> MCP)
+#   mcp           MCP servers of Osiris (browser, devices, approvals, Settings -> MCP)
 #   cost          reported (dollars per turn) | estimated (its tokens at the list prices of OpenRouter's
 #                 catalogue) | tokens (tokens only) | none
 #   quotas        the plan's 5-hour / weekly usage
@@ -57,7 +57,7 @@ DEFAULT = "claude-code"
 #   models        default (the engine's list) | provider (`provider/model`, any model of a provider)
 #   images        pictures attached to a message are seen by the model
 #   thinking      the model's reasoning is shown
-#   agents        Harness agents (Agents page) may run on it
+#   agents        Osiris agents (Agents page) may run on it
 #   subagents     the agents of a topic marked "callable from its sessions" are offered to the model
 #   ask_user      the model can ask the user a question with choices in the middle of a turn
 #   voice         the voice mode can talk through it (a kept process answering short messages in a row)
@@ -81,7 +81,7 @@ CAP_ENFORCED = {
     "plan_mode": "unsupported", "approvals": "unsupported", "modes": "unsupported", "sandbox": "unsupported",
     "agents": "unsupported", "cost": "unsupported (a budget needs a cost)", "oneshot": "quick",
     "models": "model_fits", "via": "model_fits", "effort": "api/engines (the levels offered)",
-    "images": "limits (a note: pictures are given as files)", "mcp": "limits (the Harness Browser, devices)",
+    "images": "limits (a note: pictures are given as files)", "mcp": "limits (the Osiris Browser, devices)",
     "subagents": "limits (the topic's agents are not offered)", "voice": "voicecall (refused with the reason)",
 }
 CAP_SHOWN = ("label", "vendor", "auth", "resume", "memory", "skills", "quotas", "thinking", "ask_user")
@@ -130,7 +130,7 @@ def _check(mod, name: str) -> str:
     if not (isinstance(drv, type) and issubclass(drv, contract.Engine)):
         return "`Driver` is not a contract.Engine"
     if getattr(mod, "PROTOCOL", contract.VERSION) != contract.VERSION:
-        return f"written for protocol {getattr(mod, 'PROTOCOL', None)}, this Harness speaks {contract.VERSION}"
+        return f"written for protocol {getattr(mod, 'PROTOCOL', None)}, this Osiris speaks {contract.VERSION}"
     return ""
 
 
@@ -173,7 +173,7 @@ def registry() -> dict[str, dict]:
 
 def secret_paths(home: Path) -> list[Path]:
     """What every engine keeps outside the state folder and no sandboxed agent may read: its sign-in, its
-    transcripts (each module's `secret_paths(home)`; the state folder, where Harness gives an engine a home of its
+    transcripts (each module's `secret_paths(home)`; the state folder, where Osiris gives an engine a home of its
     own, is already closed as a whole)."""
     out: list[Path] = []
     for eid in registry():
@@ -220,7 +220,7 @@ def caps(engine: str) -> dict:
 
 
 def active(cfg: dict) -> str:
-    """The engine of the whole of Harness (Settings -> Engine). Not usable (an id this version does not know, a
+    """The engine of the whole of Osiris (Settings -> Engine). Not usable (an id this version does not know, a
     planned engine): Claude Code - never another engine than the one shown as active."""
     e = str(cfg.get("engine") or DEFAULT)
     return e if usable(e) else DEFAULT
@@ -228,7 +228,7 @@ def active(cfg: dict) -> str:
 
 def of_session(meta: dict, cfg: dict) -> str:
     """The engine the next turns of a session run on: its own choice (meta `engine_choice`, the chat's picker) while
-    this version can run it, else the engine of the whole of Harness (Settings -> Engine)."""
+    this version can run it, else the engine of the whole of Osiris (Settings -> Engine)."""
     e = str((meta or {}).get("engine_choice") or "")
     return e if e and usable(e) else active(cfg)
 
@@ -240,7 +240,7 @@ def state(engine: str, *parts: str) -> Path:
 
 def command(engine: str) -> list[str]:
     """The program of an engine: Claude Code's executable, or the helper of another engine (`python -m
-    maxxing.engines.<id>`, which speaks Harness's helper protocol; MAXXING_ENGINE_<ID>_CMD replaces it in tests)."""
+    maxxing.engines.<id>`, which speaks Osiris's helper protocol; MAXXING_ENGINE_<ID>_CMD replaces it in tests)."""
     if engine == DEFAULT:
         from maxxing.engines import claude_code
         return [claude_code.claude_bin()]
@@ -379,14 +379,14 @@ def unsupported(engine: str, *, plan: bool = False, mode: str = "", agent: bool 
     another engine (the user changes the setting, or switches engine).
     `tools`: (the tool rules forbidden to the agent, the policy's deny rules): engines/rules.py. `guard`: the agent
     has rules of its own to check before each tool call (Policy.guard). `own_deny`: the part of the policy's deny
-    rules that is the agent's own (the rest are Harness's: "Protect the secrets", the settings files). `model`: the
+    rules that is the agent's own (the rest are Osiris's: "Protect the secrets", the settings files). `model`: the
     model of the turn (a budget needs its price)."""
     c = caps(engine)
     from maxxing.engines import rules as R
     bad = [str(r) for r in [*tools[0], *tools[1]] if not R.parse(str(r))[0]]
     if bad:                                    # a typo in a rule is never "no rule": said, on every engine
         return "the rule " + ", ".join(f"`{b[:80]}`" for b in bad[:3]) + \
-            " (not a rule Harness can read: `kind`, `kind(pattern)` or a tool's name - docs: Engines, Tool rules)"
+            " (not a rule Osiris can read: `kind`, `kind(pattern)` or a tool's name - docs: Engines, Tool rules)"
     if budget and c["cost"] == "none":         # `budget`: the turn has a spending limit to respect
         return "a budget (this engine reports no cost: the spending of the turn cannot be known)"
     if budget and not driver(engine).can_price(model):
@@ -400,11 +400,11 @@ def unsupported(engine: str, *, plan: bool = False, mode: str = "", agent: bool 
         return "asking before risky actions (mode Ask, an agent's approvals)"
     if sandbox and c["sandbox"] == "none":
         return "the sandbox"
-    unwalled = c["rules"] == "sandbox" and not sandbox      # its rules hold inside Harness's Sandbox only
+    unwalled = c["rules"] == "sandbox" and not sandbox      # its rules hold inside Osiris's Sandbox only
     if unwalled:
         if agent and (tools[0] or own_deny or guard):
             return ("an agent's own restrictions (forbidden tools, files it may not touch, rules checked before each "
-                    "tool call) outside the Sandbox: this engine applies rules only inside Harness's Sandbox - turn on "
+                    "tool call) outside the Sandbox: this engine applies rules only inside Osiris's Sandbox - turn on "
                     "the Sandbox for this agent, or use an engine that applies rules")
     else:
         if tools[0] or tools[1]:              # each driver says what its rules or the walls cannot apply
@@ -424,7 +424,7 @@ def limits(engine: str, *, images: bool = False, subagents: bool = False, mcp: b
            rules: bool = False) -> list[str]:
     """What a turn asks that `engine` does less well than the user may think, said in the session (a note) instead
     of dropped in silence: the turn still runs. `images`: pictures are attached; `subagents`: the topic has agents
-    callable from its sessions; `mcp`: Harness has MCP tools for this turn (the browser, devices, Settings -> MCP);
+    callable from its sessions; `mcp`: Osiris has MCP tools for this turn (the browser, devices, Settings -> MCP);
     `rules`: the turn runs outside the Sandbox with deny rules or "Protect the secrets" set."""
     c, label, out = caps(engine), caps(engine)["label"], []
     if images and not c["images"]:
@@ -432,7 +432,7 @@ def limits(engine: str, *, images: bool = False, subagents: bool = False, mcp: b
     if subagents and not c["subagents"]:
         out.append(f"{label} cannot call this topic's agents from a session: they are not offered to it.")
     if mcp and not c["mcp"]:
-        out.append(f"{label} takes no MCP server: the Harness Browser, the devices and the servers of Settings -> "
+        out.append(f"{label} takes no MCP server: the Osiris Browser, the devices and the servers of Settings -> "
                    "MCP are not available in this turn.")
     if rules and c["rules"] == "sandbox":
         out.append(f"{label} does not apply the deny rules or Protect the secrets outside Sandbox mode.")
@@ -478,11 +478,11 @@ def install(engine: str) -> tuple[bool, str]:
 
 
 class McpUnavailable(RuntimeError):
-    """No engine of this installation keeps Harness's list of MCP servers."""
+    """No engine of this installation keeps Osiris's list of MCP servers."""
 
 
 def mcp_store():
-    """The MCP store: the module that keeps Harness's list of MCP servers and signs in to them (the interface:
+    """The MCP store: the module that keeps Osiris's list of MCP servers and signs in to them (the interface:
     docs/dev/ENGINES.md, "The MCP store"), given by the first engine whose module has `mcp_store()`. Raises
     McpUnavailable with the reason when no engine keeps one."""
     for eid in registry():
@@ -494,7 +494,7 @@ def mcp_store():
 
 
 def legacy():
-    """The reader of the journals written before Harness stored its own events (they hold the raw output of the
+    """The reader of the journals written before Osiris stored its own events (they hold the raw output of the
     only engine there was): `legacy_events(line)`, `translate(line, seen)`, `legacy_skip(text)`,
     `legacy_windows(bytes)`, `tool_summary(name, input)`."""
     return module(DEFAULT)
@@ -528,7 +528,7 @@ def quick(prompt: str, *, system: str = "", model: str = "", small: bool = True,
     a Claude alias given to another engine becomes that engine's small / default model (resolve_model).
     `tools`: the kinds of tools it may use (contract.TOOL_KINDS) - () none (default), ("read", "search") only
     those, None the engine's usual set. `system` replaces the engine's instructions, `append_system` adds to them.
-    `guarded`: under Harness's base policy (the secrets stay unread).
+    `guarded`: under Osiris's base policy (the secrets stay unread).
     -> {ok, text, cost, duration_ms, error, engine, model} (+ `timeout` / `spawn_failed`: True)."""
     from maxxing import config, providers
     cfg = config.load_config()

@@ -1,5 +1,5 @@
-"""Managed mode: this Harness is one account of an organization's Hub (maxxing/hub, Settings -> Features -> Accounts
-on the host). It runs in its own system container and is a full Harness; the Hub only decides a few things from the
+"""Managed mode: this Osiris is one account of an organization's Hub (maxxing/hub, Settings -> Features -> Accounts
+on the host). It runs in its own system container and is a full Osiris; the Hub only decides a few things from the
 outside, written here by `maxxing managed apply` (the Hub runs it inside the container, the document on stdin):
 
     <state>/managed.json   {v, org, account, display, hub_url, enter_key, features: {key: {value, locked}},
@@ -9,7 +9,7 @@ outside, written here by `maxxing managed apply` (the Hub runs it inside the con
 - **keys**: organization keys, put in the vault by the Hub, read-only here (`org_key()`);
 - **claude**: the organization's Claude connection (an API key, or the administrator's own token) when the
   administrator gave it to this account; taken back, the account's own sign-in is asked for again;
-- **brand**: the organization's product name and logo (files in <state>/brand/), shown instead of the Harness ones;
+- **brand**: the organization's product name and logo (files in <state>/brand/), shown instead of the Osiris ones;
 - **share**: the folder shared with the other accounts and the administrator (the path it has here, or None): the
   Hub plugs it in from outside; here it is only known (`share_path()`: said to the sessions, hidden from sandboxed
   agents, left out of the backup);
@@ -133,8 +133,8 @@ def public() -> dict | None:
 
 
 def brand() -> dict | None:
-    """The product name and logo shown instead of the Harness ones (also on the sign-in page): the organization's,
-    on an account and on the Hub's own Harness; None without one."""
+    """The product name and logo shown instead of the Osiris ones (also on the sign-in page): the organization's,
+    on an account and on the Hub's own Osiris; None without one."""
     doc = load()
     if doc:
         b = doc.get("brand") if isinstance(doc.get("brand"), dict) else {}

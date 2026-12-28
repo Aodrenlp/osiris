@@ -83,11 +83,11 @@ From there the task follows its session by itself:
 - it moves to **In progress** when the session starts;
 - its card shows the branch, then the pull request and its checks (passed, failed, still running) once the
   session opened one (Changes -> Pull request);
-- when the pull request is merged - in Harness or on GitHub - the task moves to **Done** and the copy is
+- when the pull request is merged - in Osiris or on GitHub - the task moves to **Done** and the copy is
   removed. A copy that holds work not saved is kept: the session says so.
 - merging the copy from the session (without a pull request) delivers the task the same way.
 
-GitHub is read every 3 minutes, and at once when Harness opens or merges the pull request. A task whose
+GitHub is read every 3 minutes, and at once when Osiris opens or merges the pull request. A task whose
 topic has no repository is still linked to its session (**Open its session**), without the rest.
 
 ## Tasks that wait for others
@@ -121,7 +121,7 @@ waits), **Discard** drops it. Nothing is created before you accept.
 
 - `status`: `todo`, `doing`, `done`; `priority`: 0–3; `due`: `YYYY-MM-DD` or `null`.
 - A started task also has `session` (the id of its session) and `work` (branch, pull request, checks),
-  written by Harness: leave them as they are.
+  written by Osiris: leave them as they are.
 - A project with `workspace` follows that workspace project; `hidden: true` leaves it out of the projects
   column.
 - Unknown fields are preserved, so you can add your own.

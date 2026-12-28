@@ -1,6 +1,6 @@
-// Exits of the Harness Browser (Browser page -> an exit): where a profile's pages go out. Adding one = 4 choices
-// explained (a phone: iPhone or Android, a rented proxy, a box / router with WireGuard, one of my devices running Harness
-// Link); each has its own page: a wizard for the phone (each step ticks itself when Harness sees it done), a form for the
+// Exits of the Osiris Browser (Browser page -> an exit): where a profile's pages go out. Adding one = 4 choices
+// explained (a phone: iPhone or Android, a rented proxy, a box / router with WireGuard, one of my devices running Osiris
+// Link); each has its own page: a wizard for the phone (each step ticks itself when Osiris sees it done), a form for the
 // proxy and the box, a list of the devices.
 // "Test" says what the sites see: the address, its country and operator, its kind (internet provider, mobile network or
 // datacenter - a rented proxy that is in fact a datacenter is said plainly), the delay and the speed.
@@ -306,7 +306,7 @@ function WireGuardForm({ exit }: { exit: BrowserExit }) {
   )
 }
 
-/** The phone (or a box, an Apple TV) over Tailscale: four steps, each ticked when Harness sees it done. */
+/** The phone (or a box, an Apple TV) over Tailscale: four steps, each ticked when Osiris sees it done. */
 function TailscaleWizard({ exit }: { exit: BrowserExit }) {
   const t = useT()
   const { data: st } = useBrowserStatus()

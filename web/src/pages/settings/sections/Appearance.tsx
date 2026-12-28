@@ -226,7 +226,7 @@ export function ThemePicker() {
   )
 }
 
-/** Opens a new session draft in the Harness topic with `prompt` written (the user reads it and sends). */
+/** Opens a new session draft in the Osiris topic with `prompt` written (the user reads it and sends). */
 export function useAskHarness() {
   const navigate = useNavigate()
   const topic = useHarnessTopic()

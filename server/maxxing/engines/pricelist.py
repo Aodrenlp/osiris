@@ -5,7 +5,7 @@ tokens gets an estimate from it (`cost: "estimated"`). Kept a day in <state>/eng
 fetched: no price, the cost is then "none" for that turn (helper.Turn.cost_kind).
 
 A vendor's own API (Mistral, xAI, DeepSeek...: providers.KEY_PROVIDERS with `catalog: "models.dev"`) has its models
-and their prices in the public models.dev catalogue: `direct()` keeps the part Harness uses, a day, in
+and their prices in the public models.dev catalogue: `direct()` keeps the part Osiris uses, a day, in
 <state>/engines/direct.json. Stdlib only.
 """
 from __future__ import annotations
@@ -231,14 +231,14 @@ def direct() -> dict[str, dict[str, dict]]:
 
 
 def name(model: str) -> str:
-    """The id a provider knows a Harness model by (`openrouter/x-ai/grok-4.3` -> `x-ai/grok-4.3`, `xai/grok-4.3` ->
+    """The id a provider knows an Osiris model by (`openrouter/x-ai/grok-4.3` -> `x-ai/grok-4.3`, `xai/grok-4.3` ->
     `grok-4.3`); an id without a known provider is kept."""
     pid, _, rest = model.partition("/")
     return rest if rest and (pid == "openrouter" or pid in _direct_ids()) else model
 
 
 def price_of(model: str) -> dict:
-    """{prompt, completion, cache_read, cache_write} of a Harness model (`provider/model`), {} when unknown: a vendor's own API
+    """{prompt, completion, cache_read, cache_write} of an Osiris model (`provider/model`), {} when unknown: a vendor's own API
     at its own prices, anything else at the catalogue's."""
     pid, _, rest = model.partition("/")
     if rest and pid in _direct_ids():
@@ -247,5 +247,5 @@ def price_of(model: str) -> dict:
 
 
 def cost_of(model: str, usage: dict) -> float:
-    """`cost` for a Harness model (`provider/model`); 0.0 = unknown model or a damaged price row."""
+    """`cost` for an Osiris model (`provider/model`); 0.0 = unknown model or a damaged price row."""
     return _priced(price_of(model), usage)

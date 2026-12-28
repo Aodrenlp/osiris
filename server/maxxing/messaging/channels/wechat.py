@@ -7,7 +7,7 @@ openclaw-weixin, MIT, docs/protocol.md) and from the Hermes Agent plugin github.
   GET ilink/bot/get_qrcode_status?qrcode=… -> wait | scaned | scaned_but_redirect (poll redirect_host) |
   *need_verifycode (the phone shows digits: sent back as &verify_code=) | verify_code_blocked | expired (new QR code,
   3 at most) | binded_redirect (already bound) | confirmed {bot_token, ilink_bot_id, baseurl, ilink_user_id}.
-  ilink_user_id is the WeChat user who scanned: Harness makes them the owner at once (no link code needed).
+  ilink_user_id is the WeChat user who scanned: Osiris makes them the owner at once (no link code needed).
 - receive: long POST ilink/bot/getupdates {get_updates_buf} -> {msgs, get_updates_buf (the cursor, kept in the state
   file), longpolling_timeout_ms}; ret/errcode -14 = the session expired (scan again).
 - send: POST ilink/bot/sendmessage {msg: {to_user_id, client_id, message_type 2, message_state 2, context_token,

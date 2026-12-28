@@ -56,7 +56,7 @@ def apparmor_profile(chrome: Path | None) -> str:
     """The profile: the unit's mount point and the real path of every Chromium revision in the same folder."""
     base = str(chrome.parent.parent.parent).lstrip("/") if chrome else "var/lib/claude-maxxing/tools/browsers"
     where = "/{opt/mxchrome,%s/chromium-*/chrome-linux*}/chrome" % base   # chrome-linux64, chrome-linux-arm64...
-    return f"""# Osiris: lets the Chromium of the Harness Browser create user namespaces (its sandbox) on Ubuntu 24.04+
+    return f"""# Osiris: lets the Chromium of the Osiris Browser create user namespaces (its sandbox) on Ubuntu 24.04+
 abi <abi/4.0>,
 include <tunables/global>
 profile {APPARMOR_NAME} {where} flags=(unconfined) {{
@@ -304,7 +304,7 @@ def locale() -> tuple[str, str]:
 
 
 def timezone() -> str:
-    """The Harness time zone (Settings): pages see the user's time, not the server's (a phone exit far from the
+    """The Osiris time zone (Settings): pages see the user's time, not the server's (a phone exit far from the
     server with the server's clock looks like a robot)."""
     tz = str(config.load_config().get("timezone") or "UTC")
     try:
@@ -406,7 +406,7 @@ async def start(slug: str, profile: Path, run: Path, policy: dict, downloads: Pa
              "PrivateTmp=yes", "PrivateIPC=yes", "NoNewPrivileges=yes", f"MemoryMax={MEMORY_MAX}", "TasksMax=512",
              "CPUWeight=30", "IOWeight=30", "ProtectKernelTunables=yes", "ProtectKernelModules=yes", "ProtectControlGroups=yes",
              "RestrictSUIDSGID=yes", "LockPersonality=yes", "UMask=0077",
-             # Harness asks Chromium to quit first (unit.close); a stop that still finds it signals Chromium alone
+             # Osiris asks Chromium to quit first (unit.close); a stop that still finds it signals Chromium alone
              # (the main process: host.sh execs it), the rest of the unit (Xvfb, x11vnc, socat) once it is gone
              "KillMode=mixed", "TimeoutStopSec=15",
              f"BindReadOnlyPaths={chrome.parent}:/opt/mxchrome", f"BindPaths={profile}:/mxprofile",
@@ -419,7 +419,7 @@ async def start(slug: str, profile: Path, run: Path, policy: dict, downloads: Pa
         props.append(f"BindPaths={downloads}:/mxdownloads")
     # in the turns' slice (CPU priorities on): its weight then counts against turns, never against the web server
     cmd = ["systemd-run", "--quiet", "--collect", "--unit", unit_name(slug), *cpu.turn_slice_args(), "--description",
-           f"Osiris: Harness Browser ({slug})"]
+           f"Osiris: Osiris Browser ({slug})"]
     for p in props:
         cmd += ["-p", p]
     cmd += ["/bin/sh", "/mxhost.sh", *args]

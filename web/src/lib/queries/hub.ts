@@ -4,7 +4,7 @@ import type { HubAccount, HubAccountBody, HubAccountEdit, HubDns, HubEvent, HubO
 import { useMut } from './util'
 import { qk } from './keys'
 
-// Accounts (api/hub.py): one container and one Harness per account, decided from this server.
+// Accounts (api/hub.py): one container and one Osiris per account, decided from this server.
 const keys = { all: ['hub'] as const, account: (id: string) => ['hub', 'account', id] as const, journal: ['hub', 'journal'] as const, dns: (domain: string) => ['hub', 'dns', domain] as const }
 type Synced = { org: HubOrg; sync: Record<string, string> }
 

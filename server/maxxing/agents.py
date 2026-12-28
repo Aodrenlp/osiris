@@ -878,7 +878,7 @@ MANAGER_NOTE = ("You run as an Osiris agent, in a conversation with your owner: 
                 "triggers with `maxxing agents` on yourself (`show`, `set`, `cron`, `webhook`, `watch`, `after`, `later`, "
                 "`on`, `off`; never edit agent.json by hand; run each `maxxing` command alone on its line, without "
                 "pipe, `;` or `&&`). A safety setting (sandbox, domains, keys, permission mode, approvals, trusting "
-                "outside events, writable folders, rules, tool lists, mailboxes, the Harness Browser (`set "
+                "outside events, writable folders, rules, tool lists, mailboxes, the Osiris Browser (`set "
                 "browser.enabled=true`: on, with its project's profile; `browser.profile=<id>` another profile, "
                 "`browser.profile=` its project's again), the person's devices (`set devices='[\"dev_…\"]'`, ids from "
                 "`maxxing devices list`), budget, runs per hour, timeout) that only makes you safer (your sandbox on, "
@@ -1156,7 +1156,7 @@ def _safer(cur: dict, target: dict, k: str, path: str = "") -> bool:
         return set(n) >= set(c)
     if k == "rules":
         return all(r in n for r in c)
-    if k == "browser":                                  # the Harness Browser (its sign-ins): off is safer, on is asked
+    if k == "browser":                                  # the Osiris Browser (its sign-ins): off is safer, on is asked
         return not n.get("enabled") and bool(c.get("enabled"))
     return False                                        # mail, subagent: always asked
 
@@ -2742,7 +2742,7 @@ def frame(prompt: str, event: str, source: str) -> str:
 
 
 def _local(when: float) -> str:
-    """"YYYY-MM-DD HH:MM" in the Harness time zone (like the cron runs' titles)."""
+    """"YYYY-MM-DD HH:MM" in the Osiris time zone (like the cron runs' titles)."""
     from datetime import datetime
     from . import crons
     return datetime.fromtimestamp(when, crons.tz()).strftime("%Y-%m-%d %H:%M")
@@ -3317,7 +3317,7 @@ def check_alerts() -> int:
 
 
 # ---- turn end (server): the result goes to the agent's thread (+ Telegram) ----------------------------
-HARNESS_TURNS = ("compact", "handoff", "seed")   # turns Harness queues itself (sessions/runner.py): not the agent's
+HARNESS_TURNS = ("compact", "handoff", "seed")   # turns Osiris queues itself (sessions/runner.py): not the agent's
 
 
 def _which_turn(session: dict) -> tuple[float | None, bool]:
@@ -3595,7 +3595,7 @@ def _asked_by(path: str, session: dict) -> list[dict]:
 
 
 # ---- "agent" triggers: an agent starts on the result of another agent's automatic run -------------------
-# The owner's conversation, a group's turns and Harness's own turns (summaries) never start the next agent; a run
+# The owner's conversation, a group's turns and Osiris's own turns (summaries) never start the next agent; a run
 # handed on is one more hop (MAX_DEPTH: A -> B -> A stops there). The result is outside text for the next agent
 # (framed, MAXXING_AGENT_OUTSIDE): it may repeat what the first one read.
 CHAIN_TRIGGER = "after:"        # fire(trigger="after:<trigger id>"), source = the other agent's name

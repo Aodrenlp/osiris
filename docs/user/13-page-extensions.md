@@ -228,20 +228,20 @@ red asks you to tick that you read them. We review and scan each listing as well
 things: you are responsible for what you install, and Osiris is not liable for what a listing does.
 
 > **Not made by the Osiris maintainers: install them at your own risk.** We check that a listing looks right
-> before it appears, not the code. An extension's `api.py` runs inside the Harness server, with the server's rights
+> before it appears, not the code. An extension's `api.py` runs inside the Osiris server, with the server's rights
 > (root on a standard install): it can read your files, your keys and your sessions. Listings with an `api.py` say
 > **Runs code on the server**. Read the code first, and install only what comes from someone you trust.
 
 ### What a package does, before it is installed
 
-Before anything is copied, Harness reads the package (a folder or a zip: an extension, a skill or a theme) **without
+Before anything is copied, Osiris reads the package (a folder or a zip: an extension, a skill or a theme) **without
 running it** and lists what it found, each with its file and line:
 
 ```
 maxxing community check /root/work/downloads/dokploy
 ```
 
-- **code that runs on the server**: the `api.py` (inside the Harness server), scripts (`.py`, `.sh`, JavaScript for
+- **code that runs on the server**: the `api.py` (inside the Osiris server), scripts (`.py`, `.sh`, JavaScript for
   node), hooks in a skill's `SKILL.md`;
 - **network**: the hosts named in the code and the calls (`requests`, `urllib`, `fetch`, `curl`, sockets);
 - **keys and secrets**: the keys it asks the vault for (`ctx["secret"]("NAME")`), the environment variables it reads,

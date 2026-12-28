@@ -283,7 +283,7 @@ def plan_check(windows: dict, now: float | None = None) -> None:
 
 
 def _resets(reset: float | None) -> str:
-    """" It resets at Mon 14:00." in the Harness time zone; "" without a reset time."""
+    """" It resets at Mon 14:00." in the Osiris time zone; "" without a reset time."""
     if not reset:
         return ""
     try:

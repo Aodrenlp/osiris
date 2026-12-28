@@ -1,4 +1,4 @@
-// Overview tab of the Infra page: how the page works (hideable), the counts, what to look at, and every source Harness
+// Overview tab of the Infra page: how the page works (hideable), the counts, what to look at, and every source Osiris
 // reads with what to do when one is missing (a key, a right, a server to connect).
 import * as React from 'react'
 import { Link } from 'react-router'

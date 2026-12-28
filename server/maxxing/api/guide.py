@@ -20,7 +20,7 @@ class CardsIn(BaseModel):
 
 @router.get("")
 async def get_guide(context: bool = False):
-    """context=1: also what Harness sees (the first dialog); without: the progress alone (polled while cards are written)."""
+    """context=1: also what Osiris sees (the first dialog); without: the progress alone (polled while cards are written)."""
     if not context:
         return await asyncio.to_thread(guide.state)
     st, ctx = await asyncio.gather(asyncio.to_thread(guide.state), asyncio.to_thread(guide.context))

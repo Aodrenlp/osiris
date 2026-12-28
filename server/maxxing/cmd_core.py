@@ -201,7 +201,7 @@ def _fm_skill_dir() -> Path | None:
     return d if (d / "SKILL.md").is_file() else None
 
 
-# Remotion is the default video tool: the skill of the Frame Maxxing clone says "any video", Harness narrows it
+# Remotion is the default video tool: the skill of the Frame Maxxing clone says "any video", Osiris narrows it
 FM_DESCRIPTION = ("description: Make a video with Frame Maxxing (`fm`): one HTML page rendered to MP4 with music, "
                   "sound effects, voice and captions, or an edit of footage (`fm cut`). Use ONLY when the user asks "
                   "for Frame Maxxing / fm or works in an existing Frame Maxxing project (index.html made by `fm new`); "
@@ -674,7 +674,7 @@ def do_init(a: argparse.Namespace) -> dict:
     if not older and "permission_mode" not in raw:
         if _sandbox_ready():
             # a new install: sessions work inside their topic folder (mode sandbox), the `system` project keeps full
-            # access (it repairs and changes Harness itself); an older install keeps the mode it had
+            # access (it repairs and changes Osiris itself); an older install keeps the mode it had
             raw["permission_mode"] = "sandbox"
             raw["sandbox_default"] = True
         else:
@@ -911,7 +911,7 @@ def check_uv() -> Check:
 
 def check_skill_listing(cfg: dict) -> Check | None:
     """Every skill's name + description is in every prompt, within Claude Code's budget (1% of the context window, raised
-    to 3% for Harness's turns, engines/claude_code.py skill_listing_fraction): what the newest sessions really got, else the size."""
+    to 3% for Osiris's turns, engines/claude_code.py skill_listing_fraction): what the newest sessions really got, else the size."""
     from . import depcheck
     roots = [Path(str(cfg.get("workspace") or "/root/maxxing")) / ".claude" / "skills", skills_target()]
     st = depcheck.skill_listing(roots)
@@ -1079,8 +1079,8 @@ def check_infra_paths() -> Check | None:
         return None
     taken = [x["name"] for x in sites if x["name"] in caddy.reserved()]
     if not taken:
-        return _c("infra_paths", OK, f"{len(sites)} site(s) under the Harness address", str(caddy.paths_dir()))
-    return _c("infra_paths", WARN, "a site hides a page of Harness",
+        return _c("infra_paths", OK, f"{len(sites)} site(s) under the Osiris address", str(caddy.paths_dir()))
+    return _c("infra_paths", WARN, "a site hides a page of Osiris",
               ", ".join(f"/{n}/" for n in taken) + " is now used by the app",
               "; ".join(f"move it: maxxing infra site remove {n} && maxxing infra site add <new name> ..." for n in taken))
 
@@ -1481,19 +1481,19 @@ def check_devices() -> Check | None:
 
 
 def check_browser() -> Check | None:
-    """Only when the Harness Browser is on (Settings -> Features): what Chromium needs on this server."""
+    """Only when the Osiris Browser is on (Settings -> Features): what Chromium needs on this server."""
     from . import browser
     if not browser.feature_on():
         return None
     from .browser import unit
     st = unit.available(fresh=True)
     if st["ok"] and unit._direct():
-        return _c("browser", WARN, "Harness Browser runs without its sandbox and Chromium policy (installed without root)",
+        return _c("browser", WARN, "Osiris Browser runs without its sandbox and Chromium policy (installed without root)",
                   "file:, chrome: and devtools: pages are refused by the relay only; Chromium can read this user's files",
                   "install Osiris as root for the sandboxed browser")
     if st["ok"]:
-        return _c("browser", OK, "Harness Browser ready", "")
-    return _c("browser", FAIL, f"Harness Browser not set up: {', '.join(st['missing'])} - its tools fail", "",
+        return _c("browser", OK, "Osiris Browser ready", "")
+    return _c("browser", FAIL, f"Osiris Browser not set up: {', '.join(st['missing'])} - its tools fail", "",
               "maxxing browser setup   (as root)")
 
 
@@ -2220,7 +2220,7 @@ def cmd_update(a) -> int:
         return cmd_update_check(a)
     from . import managed
     if managed.active():
-        print("This Harness is an account of an organization: its Hub updates it (maxxing hub update, on the host).",
+        print("This Osiris is an account of an organization: its Hub updates it (maxxing hub update, on the host).",
               file=sys.stderr)
         return 1
     if a.preflight:
@@ -2658,10 +2658,10 @@ def _mark_updated(new_version: str, a) -> None:
 
 def cmd_update_with_harness(a) -> int:
     """One command for a server the plain update cannot move (its customizations conflict with the new version):
-    simple -> the usual update; otherwise the "Update with Harness" session is opened, unattended (it adapts the
+    simple -> the usual update; otherwise the "Update with Osiris" session is opened, unattended (it adapts the
     changes, then updates, or says in the notifications what blocks)."""
     from . import auto_update, smartupdate
-    print(f"Osiris {__version__} - update with Harness")
+    print(f"Osiris {__version__} - update with Osiris")
     rep = smartupdate.preflight(a.branch)
     if not rep.get("ok"):
         line(FAIL, "cannot check", rep.get("error", ""))
@@ -2675,7 +2675,7 @@ def cmd_update_with_harness(a) -> int:
         return cmd_update(a)
     s = smartupdate.start_assist(rep, unattended=True)
     n = sum(1 for c in rep.get("customs") or [] if c.get("status") == "conflict")
-    line(OK, f"{rep['current']} -> {rep['latest']}: a Harness session adapts this server's changes"
+    line(OK, f"{rep['current']} -> {rep['latest']}: an Osiris session adapts this server's changes"
          + (f" ({n} customization(s) in conflict)" if n else "") + ", then updates",
          f"session {s.get('id')} in {smartupdate.update_topic_path()} (/sessions/{s.get('id')})")
     return 0
@@ -2721,12 +2721,12 @@ def cmd_update_preflight(a) -> int:
     for e in rep.get("extensions", []):
         line(FAIL, f"extension {e['id']}: {e['reason']}")
     for n in rep.get("notes", []):
-        line(INFO, f"upgrade note {n['version']}: Harness applies it after the update")
+        line(INFO, f"upgrade note {n['version']}: Osiris applies it after the update")
     if rep["verdict"] == "simple":
         line(OK, "verdict: simple - `maxxing update` (or the Update button) does it all")
     elif rep["verdict"] == "adapt":
         line(WARN, "verdict: some changes need adapting first",
-             f"Settings -> Updates -> Update with Harness, or the topic {update_topic()}: say \"update\"")
+             f"Settings -> Updates -> Update with Osiris, or the topic {update_topic()}: say \"update\"")
     return 0
 
 
@@ -2824,7 +2824,7 @@ def _cfg_update(p: argparse.ArgumentParser) -> None:
     p.add_argument("--verify", action="store_true",
                    help="check that every extension loads and every customization check passes")
     p.add_argument("--with-harness", action="store_true",
-                   help="update even when customizations conflict: a Harness session adapts them, then updates "
+                   help="update even when customizations conflict: an Osiris session adapts them, then updates "
                         "(nothing to adapt: the usual update)")
     p.add_argument("--smart", action="store_true",
                    help="update started from the UI: afterwards the server applies the upgrade notes in a session")

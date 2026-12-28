@@ -8,7 +8,7 @@ same tokens would have on a subscription) against one amount in dollars:
   an agent, "Run now" - unless the option `daily_budget_hard` is on (Settings -> Usage): then the owner's messages
   (web, Telegram, `maxxing sessions send`), a new session's first message, "Run now" and a message to an agent are
   refused with the way to lift the block (`hard_block`). An agent keeps its own daily budget (agents.py) besides this one.
-The day is the one of the Harness time zone (store.day_of), as for the agents' budgets and the Usage page.
+The day is the one of the Osiris time zone (store.day_of), as for the agents' budgets and the Usage page.
 """
 from __future__ import annotations
 

@@ -17,7 +17,7 @@ export type CutActions = {
   model?: React.ReactNode
   /** Why the session stopped, as the server keeps it (sign-in lost, out of memory…). */
   error?: string | null
-  /** The name of the session's engine (its own, else Harness's). */
+  /** The name of the session's engine (its own, else Osiris's). */
   engine?: string
 }
 export const CutContext = React.createContext<CutActions>({})

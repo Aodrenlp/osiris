@@ -162,7 +162,7 @@ def always_rule(d: dict) -> str:
     if kind in _ASK_EACH_TIME:
         return ""
     if kind == "other":
-        return tool                                  # a tool Harness has no kind for: its own name
+        return tool                                  # a tool Osiris has no kind for: its own name
     return tool_rules.rule(kind)
 
 

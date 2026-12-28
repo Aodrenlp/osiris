@@ -1,35 +1,35 @@
-"""Maxxing Code helper: runs a Harness turn with Maxxing Code, the open source coding agent of Harness's maintainers.
+"""Maxxing Code helper: runs an Osiris turn with Maxxing Code, the open source coding agent of Osiris's maintainers.
 
-    python -m maxxing.engines maxxing-code      (Harness's helper protocol: engines/helper.py)
+    python -m maxxing.engines maxxing-code      (Osiris's helper protocol: engines/helper.py)
 
 Maxxing Code is driven over the Agent Client Protocol (`maxxing-code acp`, engines/acp.py). One run per message; the
 message, the MCP servers and their secrets go on its stdin. The model, the permission mode and the effort are chosen
 when the session opens (`_meta["maxxing-code"]` of session/new and session/load): nothing on a command line.
 
-At the level of Claude Code in Harness (CAPS), through ACP:
+At the level of Claude Code in Osiris (CAPS), through ACP:
   - pictures attached to the message go as image blocks (acp.Turn.pictures);
   - a message written during the turn is a prompt it reads before its next model call (inject);
-  - Harness's modes are its own (default, accept-edits, plan, bypass; bypass inside Harness's walls); what it asks
-    before a tool goes to Harness's approvals (mode Ask, an agent's approvals: acp.Turn._ask), and is refused when
+  - Osiris's modes are its own (default, accept-edits, plan, bypass; bypass inside Osiris's walls); what it asks
+    before a tool goes to Osiris's approvals (mode Ask, an agent's approvals: acp.Turn._ask), and is refused when
     nobody can answer;
   - its interactive questions map the selected index back to the original answer option ID;
   - in plan mode its "Ready to code?" (kind switch_mode) ends the turn with the plan as the answer: the user
-    validates it in Harness, the next message runs in the session's mode;
+    validates it in Osiris, the next message runs in the session's mode;
   - the topic's agents (TurnSpec.subagents) are its sub-agent types (<home>/agents/<name>.md, `agent_files`);
   - a side question (TurnSpec.fork) runs in a home of its own holding a copy of the thread's sessions, where the
     session is forked (session/fork) and asked in plan mode; that home is removed after: the thread is never written.
 
-Its own: each Harness thread gets a Maxxing Code home of its own (<state>/engines/maxxing-code/homes/<thread>:
-MAXXING_CODE_HOME), never the user's ~/.maxxing-code. It holds the thread's sessions and two files Harness writes
+Its own: each Osiris thread gets a Maxxing Code home of its own (<state>/engines/maxxing-code/homes/<thread>:
+MAXXING_CODE_HOME), never the user's ~/.maxxing-code. It holds the thread's sessions and two files Osiris writes
 before each message:
-  - settings.json: the turn's deny rules (Harness's policy and an agent's forbidden tools, in the rule syntax Maxxing
+  - settings.json: the turn's deny rules (Osiris's policy and an agent's forbidden tools, in the rule syntax Maxxing
     Code shares with Claude Code; it applies them in every mode, bypass included: CAPS `rules: "native"`), its allow
     rules (the turn's pre-allowed tools, a topic's "Always allow"; none in plan mode), and the
     session's folder in `trustedFolders`, so the folder's own tools (`.maxxing/tools/`) are loaded - except when a
     rule forbids the shell (a folder's tool runs a command that no shell rule would see);
   - MAXXING.md: what it would not read by itself (the turn's own instructions, the MCP servers to reconnect). It reads
     the folder's CLAUDE.md, the files it imports, every level above and `.claude/skills` natively (`memory: native`);
-    Harness's own skills folder is linked into its home when it is not ~/.claude.
+    Osiris's own skills folder is linked into its home when it is not ~/.claude.
 
 It reports the tokens and the dollars of each model call (`_meta["maxxing-code"]` of usage_update) and the total of
 the turn (the prompt's reply): COST_KIND "reported". Installed by its own script (a single binary in ~/.local/bin),
@@ -52,7 +52,7 @@ from maxxing.engines import rules as R
 
 ID, LABEL = "maxxing-code", "Maxxing Code"
 PROTOCOL = 2
-# key providers it accepts (providers.KEY_PROVIDERS): every API key it can use and Harness lists
+# key providers it accepts (providers.KEY_PROVIDERS): every API key it can use and Osiris lists
 PROVIDERS = ("openrouter", "anthropic", "openai", "gemini", "mistral", "xai", "alibaba", "moonshotai", "deepseek",
              "kimi-code-plan-global", "alibaba-coding-plan", "groq", "cerebras", "togetherai", "fireworks-ai",
              "deepinfra", "nvidia", "zai", "zai-coding-plan", "minimax", "minimax-coding-plan", "opencode", "opencode-go")
@@ -66,7 +66,7 @@ CAPS: dict = {
 }
 BIN_ENV = "MAXXING_CODE_BIN"
 FORWARDED_ENV = (BIN_ENV, "FAKE_MXCODE_DIR")  # what the runner unit receives (the binary, the test double)
-PIN = "0.6.0"                                # the Maxxing Code version Harness was tested with (the oldest it takes)
+PIN = "0.6.0"                                # the Maxxing Code version Osiris was tested with (the oldest it takes)
 FORKS = True                                 # a side question runs on a copy of the thread (session/fork)
 FORK_SINCE = "0.6.0"                         # the first version with session/fork
 INSTALL_URL = "https://maxxing-code.com/install"
@@ -74,18 +74,18 @@ ADAPTER_VERSION = "1"
 COST_KIND = "reported"
 DEFAULT_MODEL = "openrouter/nvidia/nemotron-3.5-lightning:free"
 WINDOW = 128_000                             # when it does not say (it does: usage_update `size`)
-# Harness's provider id -> Maxxing Code's (the models.dev ids), where they differ
+# Osiris's provider id -> Maxxing Code's (the models.dev ids), where they differ
 PROVIDER_IDS = {"gemini": "google"}
 API_DOMAINS = ["openrouter.ai", "api.anthropic.com", "api.openai.com", "generativelanguage.googleapis.com",
                "api.mistral.ai", "api.x.ai", "dashscope-intl.aliyuncs.com", "coding-intl.dashscope.aliyuncs.com",
                "api.moonshot.ai", "api.deepseek.com", "api.kimi.ai", "api.groq.com", "api.cerebras.ai",
                "api.together.xyz", "api.fireworks.ai", "api.deepinfra.com", "integrate.api.nvidia.com", "api.z.ai",
                "api.minimax.io", "opencode.ai", "models.dev"]
-NOTE = ["Harness's deny rules are written to its settings and applied by it in every mode; an agent's own rules "
+NOTE = ["Osiris's deny rules are written to its settings and applied by it in every mode; an agent's own rules "
         "(checked before each tool call) are refused.",
-        "It is updated by `maxxing-code update` on the server, not by Harness."]
+        "It is updated by `maxxing-code update` on the server, not by Osiris."]
 
-# Maxxing Code's tool -> (kind, {its input field: Harness's}); its fields already have Harness's names
+# Maxxing Code's tool -> (kind, {its input field: Osiris's}); its fields already have Osiris's names
 TOOLS: dict[str, tuple[str, dict[str, str]]] = {
     "bash": ("shell", {}),
     "read": ("read", {}),
@@ -99,13 +99,13 @@ TOOLS: dict[str, tuple[str, dict[str, str]]] = {
     "exit_plan": ("plan", {}),
     "ask_user": ("ask_user", {}),
 }
-# Harness's permission modes (TurnSpec.mode) -> its own
+# Osiris's permission modes (TurnSpec.mode) -> its own
 MODES = {"bypass": "bypass", "acceptEdits": "accept-edits", "default": "default", "plan": "plan"}
 EFFORTS = {"low": "low", "medium": "medium", "high": "high", "xhigh": "high", "max": "max"}
-# Harness's tool kinds -> its tool names (a sub-agent's tool list: `tools` of agents/<name>.md)
+# Osiris's tool kinds -> its tool names (a sub-agent's tool list: `tools` of agents/<name>.md)
 KIND_TOOLS = {"shell": ["bash"], "read": ["read"], "write": ["write"], "edit": ["edit"], "search": ["grep", "glob"],
               "fetch": ["web_fetch"], "web_search": ["web_search"], "todo": ["todo"], "skill": ["skill"]}
-# Harness's rule kinds -> the rule names Maxxing Code applies (its permission families: docs/permissions.md)
+# Osiris's rule kinds -> the rule names Maxxing Code applies (its permission families: docs/permissions.md)
 RULE_NAMES = {"shell": "Bash", "read": "Read", "write": "Edit", "edit": "Edit", "fetch": "WebFetch",
               "web_search": "WebSearch", "subagent": "Task"}
 # a native rule (Claude Code's words) it reads as written: the names it knows, aliases included
@@ -183,13 +183,13 @@ def models(max_age_s: float = 3600) -> list[str]:
 
 
 def cli_model(model: str) -> str:
-    """Harness's `provider/model` as Maxxing Code names it (`gemini/x` -> `google/x`)."""
+    """Osiris's `provider/model` as Maxxing Code names it (`gemini/x` -> `google/x`)."""
     pid, _, rest = model.partition("/")
     return f"{PROVIDER_IDS.get(pid, pid)}/{rest}" if rest else model
 
 
 def native_rules(rule: str) -> list[str] | None:
-    """A Harness tool rule in Maxxing Code's words; None when it has no rule for it (the turn is refused)."""
+    """An Osiris tool rule in Maxxing Code's words; None when it has no rule for it (the turn is refused)."""
     kind, arg, native = R.parse(rule)
     if not kind:
         return None
@@ -219,7 +219,7 @@ def _natives(rules: list) -> list[str]:
 
 
 def settings_of(spec) -> dict:
-    """The settings.json Harness writes into the thread's home before a message: the deny rules, and what passes
+    """The settings.json Osiris writes into the thread's home before a message: the deny rules, and what passes
     without asking (the turn's pre-allowed tools, a topic's "Always allow"; a rule it cannot write still asks). A
     plan-mode turn gets no allow rule: they come before its mode, which refuses every change."""
     out: dict = {"permissions": {"deny": _natives([*spec.tools_off, *spec.policy.deny])}}
@@ -285,7 +285,7 @@ def setup(run: "helper.Run") -> dict[str, str]:
         helper.servers_of(run)
         own.append(mcp_bridge.note(run.stale, LABEL))
     (h / "MAXXING.md").write_text("\n\n".join(x.strip() for x in own if x and x.strip()))
-    try:                                     # Harness's skills, when its Claude folder is not the one it reads
+    try:                                     # Osiris's skills, when its Claude folder is not the one it reads
         skills = config.claude_dir() / "skills"
         link = h / "skills"
         if skills.is_dir() and skills.resolve() != (Path.home() / ".claude" / "skills").resolve() \
@@ -349,8 +349,8 @@ class Turn(acp.Turn):
             self._call("session", "session/new", {"cwd": cwd, **p})
 
     def mode(self) -> str:
-        """Its permission mode: the turn's (Harness's `ask` is `default` with the approvals: acp.Turn._ask), bypass
-        inside Harness's walls (they stand in for its questions, as for every engine), `default` for a short call
+        """Its permission mode: the turn's (Osiris's `ask` is `default` with the approvals: acp.Turn._ask), bypass
+        inside Osiris's walls (they stand in for its questions, as for every engine), `default` for a short call
         (refused all it asks: acp.Turn.allows)."""
         if not self.allows():
             return "default"
@@ -410,7 +410,7 @@ class Turn(acp.Turn):
 
 
 class Driver(helper.HelperEngine):
-    """Its own rules apply Harness's deny and allow rules in every mode; Harness's walls enclose it in Sandbox
+    """Its own rules apply Osiris's deny and allow rules in every mode; Osiris's walls enclose it in Sandbox
     mode."""
     id, label = ID, LABEL
 

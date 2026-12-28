@@ -30,7 +30,7 @@ ALERTS_KEEP = 500
 NOTIFY_DEFAULTS = {"alerts": True, "crons": False, "system": True, "agents": False}
 DEFAULTS: dict[str, Any] = {
     "enabled": False,
-    "owners": [],              # platform user ids allowed to talk to Harness (strings)
+    "owners": [],              # platform user ids allowed to talk to Osiris (strings)
     "home": "",                # the conversation that gets alerts and reports (set when the owner links)
     "home_name": "",
     "mode": "simple",          # simple (one conversation, a reply = that session) | threads (a place per open

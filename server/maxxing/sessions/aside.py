@@ -44,7 +44,7 @@ def ask(sid: str, question: str) -> dict:
         raise SessionError(413, "too_long", f"Side question too long ({len(question)} characters, at most "
                                             f"{QUESTION_MAX}): shorten it.")
     from .. import engines
-    eng = engines.of_session(m, config.load_config())   # the engine of its next turns (its own, else Harness's)
+    eng = engines.of_session(m, config.load_config())   # the engine of its next turns (its own, else Osiris's)
     if not engines.caps(eng)["aside"]:
         raise SessionError(409, "engine_unsupported",
                            f"Side questions are not available with {engines.caps(eng)['label']}.")

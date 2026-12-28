@@ -295,7 +295,7 @@ def _send(msg: dict) -> None:
 
 TOOLS = [{
     "name": TOOL_NAME,
-    "description": "Internal to Harness: asks the user to allow a tool call. Never call it yourself.",
+    "description": "Internal to Osiris: asks the user to allow a tool call. Never call it yourself.",
     "inputSchema": {"type": "object", "properties": {
         "tool_name": {"type": "string"}, "input": {"type": "object"}, "tool_use_id": {"type": "string"}},
         "required": ["tool_name", "input"]},

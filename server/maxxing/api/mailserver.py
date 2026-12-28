@@ -68,7 +68,7 @@ async def post_install(body: InstallIn):
 
 @router.post("/refresh", dependencies=[Depends(_installed)])
 async def post_refresh():
-    """Write the configuration again (after an upgrade of Harness or Dovecot) and read the certificate again."""
+    """Write the configuration again (after an upgrade of Osiris or Dovecot) and read the certificate again."""
     await _run(mailserver.refresh)
     return await _run(mailserver.status)
 
@@ -114,7 +114,7 @@ async def post_password(address: str, body: PasswordIn):
 async def get_password(address: str):
     pw = await _run(mailserver.mailbox_password, address)
     if pw is None:
-        raise HTTPException(404, {"error": "not_found", "message": "Harness does not keep this mailbox's password"})
+        raise HTTPException(404, {"error": "not_found", "message": "Osiris does not keep this mailbox's password"})
     return {"password": pw}
 
 

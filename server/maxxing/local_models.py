@@ -1,6 +1,6 @@
 """Local models (the Local models page, config `local_models_feature`, off by default): every AI model that runs on
-this server, found by a scan, with one address and API keys to use them from anywhere this Harness answers: the
-models of the engines (Ollama, LocalAI, any OpenAI-compatible server) and the voice models of Harness itself
+this server, found by a scan, with one address and API keys to use them from anywhere this Osiris answers: the
+models of the engines (Ollama, LocalAI, any OpenAI-compatible server) and the voice models of Osiris itself
 (dictation: voice.py, reading aloud: tts.py), served the same way.
 
 - Scan: Ollama (`/api/tags`, `/api/ps`, OLLAMA_URL), the usual ports of OpenAI-compatible servers on 127.0.0.1
@@ -58,8 +58,8 @@ STT_WORDS = ("whisper", "parakeet", "canary", "voxtral", "moonshine", "sensevoic
 TTS_WORDS = ("piper", "kokoro", "tts", "bark", "chatterbox", "orpheus", "vibevoice")
 CODE_WORDS = ("coder", "code", "codestral", "devstral", "starcoder")
 LIST_TTL = 5.0
-HARNESS = "harness/"                 # the voice models of Harness itself (voice.py, tts.py), served by the gateway too
-# Names some clients send whatever the server: served by the voice of Harness when no engine has a model of that name
+HARNESS = "harness/"                 # the voice models of Osiris itself (voice.py, tts.py), served by the gateway too
+# Names some clients send whatever the server: served by the voice of Osiris when no engine has a model of that name
 AUDIO_ALIASES = {"whisper-1": "transcript", "gpt-4o-transcribe": "transcript", "gpt-4o-mini-transcribe": "transcript",
                  "tts-1": "tts", "tts-1-hd": "tts", "gpt-4o-mini-tts": "tts"}
 AUDIO_TYPES = {"mp3": "audio/mpeg", "opus": "audio/ogg", "aac": "audio/aac", "flac": "audio/flac", "wav": "audio/wav",
@@ -81,9 +81,9 @@ SUGGESTIONS = [
     {"name": "sd-1.5-ggml", "kind": "image", "gb": 1.6, "use": "light", "engine": "LocalAI"},
     {"name": "flux.2-klein-4b", "kind": "image", "gb": 5.3, "use": "quality", "engine": "LocalAI"},
     {"name": "Z-Image-Turbo", "kind": "image", "gb": 6.7, "use": "quality", "engine": "LocalAI"},
-    {"name": "harness/whisper-small", "kind": "transcript", "gb": 0.5, "use": "fast", "engine": "Harness"},
-    {"name": "harness/whisper-medium", "kind": "transcript", "gb": 1.5, "use": "accurate", "engine": "Harness"},
-    {"name": "harness/piper", "kind": "tts", "gb": 0.2, "use": "fast", "engine": "Harness"},
+    {"name": "harness/whisper-small", "kind": "transcript", "gb": 0.5, "use": "fast", "engine": "Osiris"},
+    {"name": "harness/whisper-medium", "kind": "transcript", "gb": 1.5, "use": "accurate", "engine": "Osiris"},
+    {"name": "harness/piper", "kind": "tts", "gb": 0.2, "use": "fast", "engine": "Osiris"},
     {"name": "kokoro", "kind": "tts", "gb": 0.4, "use": "quality", "engine": "LocalAI"},
 ]
 
@@ -562,7 +562,7 @@ async def _scan(gen: int) -> dict:
                         "count": len(found or []), "added": False, "device": srv["device"]})
     if own_voice:
         models += own_voice
-        servers.append({"source": "Harness", "base": "", "ok": True, "count": len(own_voice), "added": False})
+        servers.append({"source": "Osiris", "base": "", "ok": True, "count": len(own_voice), "added": False})
     data = {"ollama": info, "models": models, "servers": servers}
     if gen == _gen:
         _cache.update(at=time.monotonic(), data=data)
@@ -583,7 +583,7 @@ _rescanned = 0.0
 
 async def route(model: str) -> dict | None:
     """The model `model` (with its server's base URL), looked up again once when it is not known; the usual OpenAI
-    audio names (AUDIO_ALIASES) go to the voice of Harness when no engine has them."""
+    audio names (AUDIO_ALIASES) go to the voice of Osiris when no engine has them."""
     global _rescanned
     for fresh in (False, True):
         if fresh:
@@ -600,7 +600,7 @@ async def route(model: str) -> dict | None:
     return None
 
 
-# ---- the voice models of Harness (dictation: voice.py, reading aloud: tts.py), listed and served like the others ----
+# ---- the voice models of Osiris (dictation: voice.py, reading aloud: tts.py), listed and served like the others ----
 def harness_models() -> list[dict]:
     """The Whisper models downloaded for dictation (once faster-whisper is installed) and Piper (once a voice is)."""
     out: list[dict] = []
@@ -610,7 +610,7 @@ def harness_models() -> list[dict]:
             s = voice.settings()
             for name in voice.MODELS:
                 if voice.model_present(name):
-                    out.append(_model(f"{HARNESS}whisper-{name}", "Harness", "", "harness", "transcript",
+                    out.append(_model(f"{HARNESS}whisper-{name}", "Osiris", "", "harness", "transcript",
                                       size=voice.MODEL_SIZE_MB[name] * 1_000_000, family="whisper",
                                       loaded=voice._model_name == name and voice._model is not None,
                                       used=s.get("engine") == "local" and s.get("model") == name))
@@ -620,7 +620,7 @@ def harness_models() -> list[dict]:
         from . import tts
         voices = tts.installed_voices() if tts.piper_bin().is_file() else []
         if voices:
-            out.append(_model(f"{HARNESS}piper", "Harness", "", "harness", "tts", family="piper", used=True,
+            out.append(_model(f"{HARNESS}piper", "Osiris", "", "harness", "tts", family="piper", used=True,
                               voices=voices))
     except Exception:  # noqa: BLE001
         log.exception("tts voices")
@@ -628,7 +628,7 @@ def harness_models() -> list[dict]:
 
 
 def harness_transcribe(src: Path, model_id: str, language: str | None, fmt: str) -> tuple[str | dict, str]:
-    """Blocking: /v1/audio/transcriptions with a Whisper model of Harness -> (body, media type). Raises VoiceError."""
+    """Blocking: /v1/audio/transcriptions with a Whisper model of Osiris -> (body, media type). Raises VoiceError."""
     from . import voice
     out = voice.transcribe_file(src, language or None, engine="local", model=model_id.removeprefix(f"{HARNESS}whisper-"))
     if fmt == "text":

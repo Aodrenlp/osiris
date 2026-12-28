@@ -3,7 +3,7 @@ section: Using Osiris
 ---
 # Engine: Claude Code
 
-Anthropic's coding agent, the **default engine** and the reference: everything Harness offers works on it (status **Ready**; the other engines are beta). See
+Anthropic's coding agent, the **default engine** and the reference: everything Osiris offers works on it (status **Ready**; the other engines are beta). See
 [Engines](engines) for what is common to every engine.
 
 ## Sign-in and providers
@@ -25,15 +25,15 @@ default; "Same as the session" brings the old behaviour back. An agent can have 
 ## What works
 
 Everything: plan mode, the Ask me mode and approvals, Add to task during a turn, side questions, steer, the Changes view,
-agents and the topic's agents called from a session, questions to you in the middle of a turn, Harness Browser, Devices,
+agents and the topic's agents called from a session, questions to you in the middle of a turn, Osiris Browser, Devices,
 pictures attached to a message, the Claude subscription limits in the sidebar.
 
-## How Harness uses it
+## How Osiris uses it
 
-- **Sandbox**: Claude Code's own sandbox, fed by Harness with the walls of the topic or the agent (folders it may
+- **Sandbox**: Claude Code's own sandbox, fed by Osiris with the walls of the topic or the agent (folders it may
   write, secrets hidden, allowed sites). In a topic's Sandbox mode, a command that cannot run inside is asked to you
   before it runs outside.
-- **Rules**: Claude Code applies Harness's deny rules, "Protect the secrets", an agent's forbidden tools (from the broad
+- **Rules**: Claude Code applies Osiris's deny rules, "Protect the secrets", an agent's forbidden tools (from the broad
   to the fine: one command) and its own rules itself, **in every mode**; the other engines do it in Sandbox mode only
   (see [Engines](engines)).
 - **Memory, skills, MCP servers**: read natively (CLAUDE.md and memory.md, skills folders, Settings -> MCP).
@@ -41,7 +41,7 @@ pictures attached to a message, the Claude subscription limits in the sidebar.
 
 ## Limits
 
-None on Harness's side. The Claude subscription's own limits apply (shown in the sidebar); with an OpenRouter model, the
+None on Osiris's side. The Claude subscription's own limits apply (shown in the sidebar); with an OpenRouter model, the
 model's own abilities (some use tools poorly).
 
 ## From a terminal

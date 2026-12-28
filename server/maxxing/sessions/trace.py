@@ -10,7 +10,7 @@ Steps:
   the API reported them when the answer started. Claude Code does not log what each call wrote: output tokens and
   cost exist per turn only (the `result` line), never per step.
 - `tool`: one tool call, from its `tool_use` block to its `tool_result`: `duration_s` between the two, `error`.
-- `note`: a line Harness wrote in the turn (`mx_note`: a retry, a limit...).
+- `note`: a line Osiris wrote in the turn (`mx_note`: a retry, a limit...).
 Steps of a sub-agent have `sub: true`.
 
 A log compacted by `maxxing sessions compact-logs` keeps every line this reads (it clips tool outputs only).

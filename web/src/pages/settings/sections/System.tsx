@@ -239,7 +239,7 @@ function MetricsCard() {
   )
 }
 
-/** The address of this Harness and the root of the file viewer (was in Settings -> General before 2.0.0a132). */
+/** The address of this Osiris and the root of the file viewer (was in Settings -> General before 2.0.0a132). */
 function AddressCard() {
   const t = useT()
   const { data: s } = useSettings()
@@ -296,8 +296,8 @@ function CpuCard() {
   )
 }
 
-/** Disk space: what Harness frees by itself (measured in the dialog, maxxing/cleanup.py), and a session in the
- *  Harness topic where Claude finds, project by project, where the rest comes from (never deletes without an OK). */
+/** Disk space: what Osiris frees by itself (measured in the dialog, maxxing/cleanup.py), and a session in the
+ *  Osiris topic where Claude finds, project by project, where the rest comes from (never deletes without an OK). */
 function DiskCard() {
   const t = useT()
   const navigate = useNavigate()

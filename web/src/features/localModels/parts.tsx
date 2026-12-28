@@ -249,7 +249,7 @@ export function Models({ st, models, title, empty, codeFilter }: { st: LocalMode
   )
 }
 
-/** Where the models run: Harness itself (its voice models), the engines found here, the machines added by hand. */
+/** Where the models run: Osiris itself (its voice models), the engines found here, the machines added by hand. */
 export function Engines({ st }: { st: LocalModelsStatus }) {
   const t = useT()
   const save = useLocalBackends()
@@ -263,7 +263,7 @@ export function Engines({ st }: { st: LocalModelsStatus }) {
             {others.map((s) => (
               <div key={s.source + s.base} className="flex flex-wrap items-center gap-3 py-2 text-[13px]">
                 <span className="grid min-w-0 flex-1 gap-0.5">
-                  <span className={cn('[overflow-wrap:anywhere]', s.added ? 'font-mono' : 'font-medium')}>{s.added ? s.base : s.source === 'Harness' ? t('local.engines.harness') : s.source}</span>
+                  <span className={cn('[overflow-wrap:anywhere]', s.added ? 'font-mono' : 'font-medium')}>{s.added ? s.base : s.source === 'Osiris' ? t('local.engines.harness') : s.source}</span>
                   {!s.added && s.base && <span className="font-mono text-[12px] text-muted-foreground [overflow-wrap:anywhere]">{s.base}</span>}
                 </span>
                 {s.ok ? <Badge variant="success">{t('local.engines.models', { count: s.count })}</Badge> : <Badge variant="warning">{t('local.engines.down')}</Badge>}

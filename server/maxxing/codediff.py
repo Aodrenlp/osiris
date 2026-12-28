@@ -179,10 +179,10 @@ def checked_repo(path: str) -> Path:
     except (OSError, ValueError, RuntimeError):      # ~user that does not exist, a NUL byte, a symlink loop
         ok = False
     if not ok:
-        raise GitError(404, "repo_not_found", "this folder is not a repository Harness can open")
+        raise GitError(404, "repo_not_found", "this folder is not a repository Osiris can open")
     root = repo_of(p)
     if root is None or root.resolve() != p.resolve():
-        raise GitError(404, "repo_not_found", "this folder is not a repository Harness can open")
+        raise GitError(404, "repo_not_found", "this folder is not a repository Osiris can open")
     return root
 
 
@@ -322,9 +322,9 @@ def _photo(repo: Path, real_index: Path, head: str | None, ref: str | None, cach
         os.replace(idx, cache)
     finally:
         idx.unlink(missing_ok=True)
-    ident = {"GIT_AUTHOR_NAME": "Harness", "GIT_AUTHOR_EMAIL": "harness@localhost",
-             "GIT_COMMITTER_NAME": "Harness", "GIT_COMMITTER_EMAIL": "harness@localhost"}
-    sha = _git(repo, "commit-tree", tree, *(["-p", head] if head else []), "-m", "Harness photo", env=ident).strip()
+    ident = {"GIT_AUTHOR_NAME": "Osiris", "GIT_AUTHOR_EMAIL": "harness@localhost",
+             "GIT_COMMITTER_NAME": "Osiris", "GIT_COMMITTER_EMAIL": "harness@localhost"}
+    sha = _git(repo, "commit-tree", tree, *(["-p", head] if head else []), "-m", "Osiris photo", env=ident).strip()
     if ref:
         _git(repo, "update-ref", ref, sha)
     with _snaps_lock:

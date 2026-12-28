@@ -1,7 +1,7 @@
 ---
 section: Using Osiris
 ---
-# Harness Browser
+# Osiris Browser
 
 A Chromium on your server for you, your sessions and your agents: Claude drives it when a site has no API (open
 pages, click, fill forms, read what only shows with JavaScript or after a sign-in), and you use it yourself, for
@@ -15,12 +15,12 @@ tab takes memory on the server.
 
 It is off until you turn the feature on; then every session may use it, agents only once you say so:
 
-1. **Settings -> Features -> Harness Browser**. The first time, **Set up** installs what the server needs
+1. **Settings -> Features -> Osiris Browser**. The first time, **Set up** installs what the server needs
    (Chromium, its own system user, `socat`, the browser tools; a few minutes, once; or `maxxing browser setup` as
    root).
 2. Every project's sessions have it from then on (Claude only starts the browser when a page needs it). To change
    that:
-   - a project: its **...** menu in the sessions list -> **Browser...** -> **Can use the Harness Browser** (every
+   - a project: its **...** menu in the sessions list -> **Browser...** -> **Can use the Osiris Browser** (every
      topic of the project that does not choose for itself);
    - a topic: its **...** menu -> **Browser...** (every session of the topic; **Inherited** = what its project says);
    - an agent: its settings -> **Browser**. An agent is off until you turn it on for it: it never inherits the switch
@@ -191,7 +191,7 @@ engine of Chromium's own address bar, from the next start of the profile (**Stop
   and emojis included), so forms that watch the keys (suggestions, codes, chats, editors) see the text; a quick fill
   stays available for simple forms.
 - **A message from the page** (alert, confirm, "leave this page?"): it shows over the page with **OK** / **Cancel**.
-- The browser speaks the language of Harness and keeps its time zone (Settings -> General): sites answer in your
+- The browser speaks the language of Osiris and keeps its time zone (Settings -> General): sites answer in your
   language and see your time.
 
 In the live view (a server without the browser's screen, see [The browser's window](#the-browsers-window)), the **⋮**
@@ -207,7 +207,7 @@ closes the tabs of that session (your sign-ins stay), or only hides the line whi
 
 Each tab says who opened it (you, a session, the agent `writer`). When Claude is acting on the tab you are looking at, **click the page to take
 over**. While you have the tab, Claude's actions on it wait (at most a minute and a half, then it is told the tab is
-busy); its other tabs go on. You give the tab back with **Hand back to Harness**, or by going to another tab (after a
+busy); its other tabs go on. You give the tab back with **Hand back to Osiris**, or by going to another tab (after a
 minute without using it, it goes back by itself).
 
 The live view (a server without the browser's screen) follows your connection: a far one still gets a steady flow (a few pictures are on their way at
@@ -226,14 +226,14 @@ A captcha, a sign-in, a code sent to your phone: Claude does not try to get past
   on its tab.
 
 What Claude asks shows in the bar under the screen (in the live view of a server without the screen: in a bar under
-the address). Do the step in the page, then **Hand back to Harness**, with a word for Claude if you like. Claude is told which pages you went to in that tab and gets a picture of the page as you left
+the address). Do the step in the page, then **Hand back to Osiris**, with a word for Claude if you like. Claude is told which pages you went to in that tab and gets a picture of the page as you left
 it, then goes on. If you drive one of its tabs without being asked, it is told what you did at its next browser
 action. **Skip** tells it to do without that step. With no answer in time, it gives up that step for this run.
 
 ## The browser's window
 
-The Harness Browser is a real Chromium window (tabs, address bar, its own menus) on a virtual screen of this server,
-and you watch and take over with [noVNC](https://novnc.com), in the window of Harness (**Watch**, **Open my
+The Osiris Browser is a real Chromium window (tabs, address bar, its own menus) on a virtual screen of this server,
+and you watch and take over with [noVNC](https://novnc.com), in the window of Osiris (**Watch**, **Open my
 browser**) or in a tab of its own. There is nothing to choose: the same profiles, sign-ins and cookies, connections,
 tools for Claude, and the same limits - the screen runs inside the profile's own service, so within its memory cap; a
 profile still sleeps when unused, tabs too, and no more profiles run at once.
@@ -248,17 +248,17 @@ profile still sleeps when unused, tabs too, and no more profiles run at once.
   bands on its sides. **Full screen** (button of the window's bar)
   shows the window alone on your screen.
 - **The link in chats.** Claude knows the address of its screen and writes it in its messages when it needs you (a
-  sign-in, a code, a captcha it could not solve): `https://<your Harness>/api/browser/vnc/<profile>?nav=<browser>`.
-  It opens that session's browser in its Harness window, behind your Harness sign-in (not signed in: you sign in
+  sign-in, a code, a captcha it could not solve): `https://<your Osiris>/api/browser/vnc/<profile>?nav=<browser>`.
+  It opens that session's browser in its Osiris window, behind your Osiris sign-in (not signed in: you sign in
   first, then land on it). The copy button of the window gives the same link.
 - **Where you are**: the window is framed in the colour of its profile's project, and its bar shows the profile
   (the project's emoji, its name) and who uses this browser (the session or the agent): you always see whose sign-ins
   you are using.
-- **The bar under the screen** is always there, at the same height, with **Hand back to Harness** always at the same
+- **The bar under the screen** is always there, at the same height, with **Hand back to Osiris** always at the same
   place (the screen never moves for it). When Claude asks for you (`ask_human`), it shows its request (a tap opens a
   long one whole), a word for Claude and **Skip**; as soon as you click or type in the screen the tab is yours ("You
   have this tab") until you hand it back. A page that asks for a file shows there what to pick from your computer;
-  **Hand back to Harness** waits until the file is given or the request cancelled (a tap on the line still shows
+  **Hand back to Osiris** waits until the file is given or the request cancelled (a tap on the line still shows
   Claude's request). The last line gives the memory used and **Stop**: the window then stays stopped, with **Show this
   browser again**, instead of connecting again (which would start the browser).
 - **Copy and paste.** Ctrl+V (Cmd+V on a Mac) or the **Paste** button types your clipboard in the page, accents and

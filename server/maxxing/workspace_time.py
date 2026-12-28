@@ -1,7 +1,7 @@
 """The workspace's own clock: every date or time a person or the model reads, every day boundary.
 
 The workspace time zone (Settings -> General, `config.timezone`) may differ from the server's clock
-(`system_clock = keep`, a zone changed outside Harness, a server left in UTC). Anything shown to the
+(`system_clock = keep`, a zone changed outside Osiris, a server left in UTC). Anything shown to the
 owner, written in a file they or the model read (memory, notes, prompts, reports, file names), or used
 to decide a day (quotas, daily reports, retries) goes through here, never through `time.localtime`,
 `time.strftime`, `datetime.now()`, `date.today()` or a bare `fromtimestamp` / `astimezone()`.
@@ -120,6 +120,6 @@ def utc_now() -> datetime:
 
 def env() -> dict[str, str]:
     """`TZ` for a child process that works for the workspace (cron scripts, checks, agents' shells), so
-    `date` and naive clocks there give the workspace's time. Always the zone Harness itself uses: UTC when
+    `date` and naive clocks there give the workspace's time. Always the zone Osiris itself uses: UTC when
     the saved name is unknown, never the server's clock."""
     return {"TZ": zone().key}

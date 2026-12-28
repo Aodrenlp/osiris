@@ -1,4 +1,4 @@
-// The Harness Browser in a session: a line above the composer while this session uses it ("Claude is using the
+// The Osiris Browser in a session: a line above the composer while this session uses it ("Claude is using the
 // browser") or while it has tabs open in its profile (Watch; x closes those tabs - sign-ins stay - or, while Claude
 // is using them, hides the line); while Claude waits for the user in it
 // (its request, Open, Skip); and while its turn stopped because the profile's exit is down (Go on when it is back,

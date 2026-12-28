@@ -1,6 +1,6 @@
 // What the organization decides, on the Accounts page (AccountsPage.tsx): who decides each feature (Rules), the
 // name, the domain, the default limits, the keys and the Claude connection given to accounts (Organization), the
-// product name and logo shown instead of the Harness ones (Brand), and what the administrator did (Journal).
+// product name and logo shown instead of the Osiris ones (Brand), and what the administrator did (Journal).
 import * as React from 'react'
 import { History, ImagePlus, RefreshCw, Trash2 } from 'lucide-react'
 import { tDyn, useLang, useT } from '@/i18n'

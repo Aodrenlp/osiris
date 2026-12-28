@@ -1,4 +1,4 @@
-"""Harness's MCP store, kept by Claude Code: the MCP servers of Settings -> MCP (engines.mcp_store(); maxxing/mcp.py).
+"""Osiris's MCP store, kept by Claude Code: the MCP servers of Settings -> MCP (engines.mcp_store(); maxxing/mcp.py).
 
 The interface a store gives is in docs/dev/ENGINES.md ("The MCP store"); this one keeps the list where Claude Code
 reads it natively and signs in with Claude Code's own OAuth client. MCP servers of Claude Code, seen and managed from
@@ -71,7 +71,7 @@ class McpError(Exception):
 
 # ---- reading ---------------------------------------------------------------------------------
 def _cfg_path() -> Path:
-    """Same file as the turns: inside Harness' own Claude Code folder (CLAUDE_CONFIG_DIR) when set, else ~/.claude.json."""
+    """Same file as the turns: inside Osiris' own Claude Code folder (CLAUDE_CONFIG_DIR) when set, else ~/.claude.json."""
     from . import claude_code
     env = claude_code.claude_env()
     own = env.get("CLAUDE_CONFIG_DIR")

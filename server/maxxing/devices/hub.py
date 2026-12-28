@@ -144,7 +144,7 @@ class Hub:
                                                        "allow", "models", "modules")}
                           if c else None)}
 
-    # ---- functions (two keys: Harness and the device) ----
+    # ---- functions (two keys: Osiris and the device) ----
     def function(self, dev: dict, f: str) -> str:
         """"on", "harness_off", "device_off", "unsupported" (devices.function_state with the live hello)."""
         from . import function_state
@@ -171,7 +171,7 @@ class Hub:
         return dev
 
     async def _functions_moved(self, c: Conn) -> None:
-        """A function turned off (on the device or in Harness): its streams here end."""
+        """A function turned off (on the device or in Osiris): its streams here end."""
         from . import function_state, relay
         if not c.streams:
             return
@@ -185,7 +185,7 @@ class Hub:
                 await s.close()
 
     async def functions_changed(self, device_id: str) -> None:
-        """The device's functions changed in Harness."""
+        """The device's functions changed in Osiris."""
         c = self.conns.get(device_id)
         if c is not None:
             await self._functions_moved(c)
@@ -369,7 +369,7 @@ class Hub:
 
     async def offer_update(self, device_id: str, version: str) -> str:
         """The owner clicked Update: a computer in Control mode with its Terminal on installs `version` at once and
-        restarts on the same Harness (Harness Link 0.4.1+); elsewhere its window asks the person to type `update`.
+        restarts on the same Osiris (Harness Link 0.4.1+); elsewhere its window asks the person to type `update`.
         "installing", "sent" (the person types `update`), "offline" or "unsupported" (an app without the `update`
         capability: it is added again by hand)."""
         c = self.conns.get(device_id)
@@ -549,7 +549,7 @@ class Hub:
         if want != c.busy:
             c.busy = want
             frame = {"t": "state", "busy": want[0], "by": want[1] or None}
-            if want[1] == "claude" and _has_banner(c):  # the banner of the Mac takes the accent of Harness's look
+            if want[1] == "claude" and _has_banner(c):  # the banner of the Mac takes the accent of Osiris's look
                 frame["accent"] = _banner_accent()
             with contextlib.suppress(Exception):
                 await self.send(c, frame)
@@ -778,8 +778,8 @@ def _has_banner(c) -> bool:
 
 
 def _banner_accent() -> str:
-    """Accent of the look last chosen in Harness (Settings -> Appearance), for the banner of a device Claude drives;
-    the violet of the Harness logo when none was chosen."""
+    """Accent of the look last chosen in Osiris (Settings -> Appearance), for the banner of a device Claude drives;
+    the violet of the Osiris logo when none was chosen."""
     with contextlib.suppress(Exception):
         from ..api.settings import look
         return str((look() or {}).get("accent") or "violet")

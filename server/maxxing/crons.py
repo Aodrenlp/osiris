@@ -1288,7 +1288,7 @@ def guarded() -> bool:
 
 def fire_zone() -> ZoneInfo:
     """The zone the crontab lines really fire in: config.timezone, except when the system zone differs and the lines
-    are not guarded (system_clock "follow", but the system zone was changed or broken outside Harness - doctor says
+    are not guarded (system_clock "follow", but the system zone was changed or broken outside Osiris - doctor says
     so). cron then fires on the system clock: a missed slot is one of THAT clock. Computed in config.timezone, every
     job was "missed" at its displayed time, caught up, then started again by cron when the system clock got there."""
     if keep_system_clock() or (_crontab_file() is not None and not os.environ.get("MAXXING_SYSTEM_ZONE")):
@@ -1470,8 +1470,8 @@ def _tail(path: Path, n: int = OUTPUT_TAIL) -> str:
 
 
 def _job_env(job: dict) -> dict[str, str]:
-    """The environment of a Claude turn, so a script can call `claude -p`: PATH with `claude`, HOME, Harness'
-    own Claude Code folder (CLAUDE_CONFIG_DIR when set), the Claude credentials stored in Harness and the
+    """The environment of a Claude turn, so a script can call `claude -p`: PATH with `claude`, HOME, Osiris'
+    own Claude Code folder (CLAUDE_CONFIG_DIR when set), the Claude credentials stored in Osiris and the
     vault keys flagged `expose` (a key limited to topics: only when the job's `topic_path` is one of them) and TZ of
     the workspace zone."""
     topic = str(job.get("topic_path") or "")
@@ -1698,7 +1698,7 @@ def _claude_turn(job: dict, auto: bool = False) -> dict:
     error = str(res.get("error") or "")
     timed_out = res.get("state") == "running" or "Turn stopped (timeout)" in error
     if not ok and not text:
-        text = error or "the Harness turn failed or timed out"
+        text = error or "the Osiris turn failed or timed out"
     engine = ""
     with contextlib.suppress(Exception):                         # the engine of its last turn (a fallback's)
         from . import engines

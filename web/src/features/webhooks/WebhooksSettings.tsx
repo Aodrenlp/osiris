@@ -1,6 +1,6 @@
 // Settings -> Webhooks (trigger "in": another service calls a URL of the server) and Settings -> Events (trigger
-// "event": something happened in Harness). Automations WITHOUT AI, made by Harness from a session (`maxxing
-// webhooks`): these pages only show them, switch them, copy the URL, test, replay, and send the user to Harness.
+// "event": something happened in Osiris). Automations WITHOUT AI, made by Osiris from a session (`maxxing
+// webhooks`): these pages only show them, switch them, copy the URL, test, replay, and send the user to Osiris.
 // One chunk (and the i18n group `webhooks`) for both pages.
 import * as React from 'react'
 import { Link, useNavigate } from 'react-router'
@@ -91,11 +91,11 @@ export function EventsSection() {
   return <HooksPage kind="event" />
 }
 
-/* ------------------------------------------------------------------ sessions with Harness */
+/* ------------------------------------------------------------------ sessions with Osiris */
 
 const INBOX = 'projects/general/topics/inbox'
 
-/** The topic of the sessions these pages start: general/inbox, else another inbox, else the Harness topic. */
+/** The topic of the sessions these pages start: general/inbox, else another inbox, else the Osiris topic. */
 function useInboxTopic(): string {
   const { data: ws } = useWorkspace()
   const harness = useHarnessTopic()
@@ -137,7 +137,7 @@ const SOURCE_ICON: Record<string, LucideIcon> = { stripe: CreditCard, shopify: S
 const EVENT_ICON: Record<string, LucideIcon> = { feed: Bell, agent: Bot, cron: Clock }
 const iconOf = (h: Webhook): LucideIcon => (h.trigger.kind === 'in' ? SOURCE_ICON[h.trigger.source] || WebhookIcon : EVENT_ICON[h.trigger.on] || Zap)
 
-/** The hook's sentence: the one Harness wrote, else one made here from its trigger and action. */
+/** The hook's sentence: the one Osiris wrote, else one made here from its trigger and action. */
 function useSentence() {
   const t = useT()
   return (h: Webhook) => {
@@ -824,7 +824,7 @@ function SecretDialog({ hook, onClose }: { hook: Webhook; onClose: () => void })
 /* ------------------------------------------------------------------ the notification webhooks */
 
 // Webhooks of the notifications feed (feedhooks: Stripe, Shopify, GitHub, JSON -> one feed event each), made by
-// Harness or by an agent (trigger "webhook"). Same list as the others; an agent's one is managed in the agent.
+// Osiris or by an agent (trigger "webhook"). Same list as the others; an agent's one is managed in the agent.
 const FEED_KIND: Record<string, string> = { stripe: 'Stripe', shopify: 'Shopify', github: 'GitHub', generic: 'JSON' }
 const SIGNED = ['stripe', 'shopify', 'github']
 

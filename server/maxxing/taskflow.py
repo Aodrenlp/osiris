@@ -2,7 +2,7 @@
 
 A task started from the Tasks page keeps the id of its session (`session`). While that session has a separate copy
 (worktrees.py), `work` says where the code is: {branch, github, pr, checks, merged}. Read on GitHub by the round of
-the pull request watch (api/code.py, every prwatch.INTERVAL) and right after Harness opens the pull request or
+the pull request watch (api/code.py, every prwatch.INTERVAL) and right after Osiris opens the pull request or
 merges the copy; a task closed by hand without a pull request is no longer read. Once the pull request is merged
 (or the copy merged here), the task is done and the copy is removed - only when worktrees.remove loses nothing,
 else it stays for the user. One round at a time: a round asked while one runs is done right after it.
@@ -480,7 +480,7 @@ _asked_lock = threading.Lock()
 
 
 def soon(sid: str | None = None) -> None:
-    """Read the tasks again in the background, right after Harness opened or merged a pull request. A request made
+    """Read the tasks again in the background, right after Osiris opened or merged a pull request. A request made
     while a read runs is kept for the next one, never dropped."""
     with _asked_lock:
         _asked.add(sid)

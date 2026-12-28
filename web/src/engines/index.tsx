@@ -1,6 +1,6 @@
 // The engines in the interface. Everything specific to ONE engine lives in this folder (and features/claude, Claude
 // Code's own sign-in and settings cards); the rest of the interface reads what the server says of an engine (its row
-// of the matrix: label, capabilities, `login`, `needs`) and Harness events - never an engine's id.
+// of the matrix: label, capabilities, `login`, `needs`) and Osiris events - never an engine's id.
 // A new engine needs nothing here: it gets the generic panel of Settings -> Engine. Add an entry to ENGINE_UI only
 // to give it cards of its own.
 import * as React from 'react'
@@ -28,7 +28,7 @@ export const ENGINE_UI: Record<string, EngineUi> = {
   'claude-code': { account: ClaudeAccount, addAccount: ClaudeAddAccount, settings: ClaudeSettings, ownOnboarding: true },
 }
 
-/** The kind of a tool known only by its name: a step stored before Harness kept kinds (those names are Claude Code's). */
+/** The kind of a tool known only by its name: a step stored before Osiris kept kinds (those names are Claude Code's). */
 export const legacyKind = (name: string): ToolKind => claudeKind(name)
 
 /** The MCP server a tool call asks to sign in to, when the call is such a request (null else). */

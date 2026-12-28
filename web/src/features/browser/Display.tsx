@@ -1,4 +1,4 @@
-// The screen of the Harness Browser (browser.display(), no setting): Chromium with a real window on a virtual screen of
+// The screen of the Osiris Browser (browser.display(), no setting): Chromium with a real window on a virtual screen of
 // the server, watched and taken over with noVNC. `maxxing browser setup` installs it with the browser; a server that
 // lacks it (an install of before, a failed package) runs the browser headless with the live view, and this card offers
 // to install it. Nothing is shown once it is there.

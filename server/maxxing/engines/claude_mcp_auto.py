@@ -7,7 +7,7 @@ and time at each turn start (connections). With `mcp_auto` on, the runner gives 
   - the servers loaded for this session (`mcp_loaded` in its meta, written by `maxxing mcp load NAME`);
   - the servers named in the message (the whole name, or a word of it no other server has, 4+ letters);
   - every project / local-scope server of the topic's folder (scoped there on purpose);
-  - the servers a turn gets from Harness itself (maxxing-browser, harness-devices: their own --mcp-config file).
+  - the servers a turn gets from Osiris itself (maxxing-browser, harness-devices: their own --mcp-config file).
 
 With `--strict-mcp-config --mcp-config <state>/mcp-auto/sessions/<sid>.json` (0600, rewritten only when it changes;
 secrets stay in the file, never on the command line). Strict mode also drops the claude.ai connectors: when the turn
@@ -45,12 +45,12 @@ STOP_WORDS = {"mcp", "server", "servers", "api", "apps", "the", "and", "for", "w
 TEXT_MAX = 20000                                # characters of a message searched for server names
 LOADED_MAX = 50
 CONTINUE_MAX = 2                                # automatic continuations in a row (a server asked turn after turn)
-CONTINUE_TEXT = ("[Harness: the MCP server{s} {names} {verb} now loaded. Continue where you stopped.]")
+CONTINUE_TEXT = ("[Osiris: the MCP server{s} {names} {verb} now loaded. Continue where you stopped.]")
 HINT_MAX = 40                                   # servers named in the hint, then "and N more"
 HINT_NAME_MAX = 120                             # characters per server in the hint
-HINT = ("MCP servers NOT loaded in this turn (Harness loads only the ones this topic uses, to save tokens): {items}. "
+HINT = ("MCP servers NOT loaded in this turn (Osiris loads only the ones this topic uses, to save tokens): {items}. "
         "If you need one, run `maxxing mcp load \"<name>\"` (it is loaded from your next turn on) and end your turn "
-        "saying so; Harness continues automatically.")
+        "saying so; Osiris continues automatically.")
 
 
 def norm(name: str) -> str:
@@ -298,7 +298,7 @@ class Plan:
 
     @property
     def strict(self) -> bool:
-        """Only `files` (and Harness's own servers) are given to the turn."""
+        """Only `files` (and Osiris's own servers) are given to the turn."""
         return bool(self.files)
 
 

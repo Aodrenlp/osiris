@@ -256,7 +256,7 @@ class DiscordChannel(Channel):
                       help="Developer Portal -> your application -> Bot -> Reset Token. Turn on Message Content "
                            "Intent on the same page."),
                 Field("places", "Session places", required=False, kind="select", options=list(PLACES),
-                      help="Modes threads / mirror: channels = one private channel per session in a \"Harness "
+                      help="Modes threads / mirror: channels = one private channel per session in a \"Osiris "
                            "Maxxing\" category of your server; forum = one post per session in a private forum; "
                            "threads = one thread per session in a server channel."),
                 Field("server", "Server id", required=False, placeholder="123456789012345678",
@@ -975,9 +975,9 @@ class DiscordChannel(Channel):
             return cid or None
         if places == "forum":
             # a forum post is created with its first message: the title and the topic (the intro follows inside)
-            head = f"**{(title or 'Harness')[:200]}**" + (f"\n{about}" if about else "")
+            head = f"**{(title or 'Osiris')[:200]}**" + (f"\n{about}" if about else "")
             th = await self._call("create a forum post", "POST", f"/channels/{chat}/threads",
-                                  json={"name": (title or "Harness")[:100], "auto_archive_duration": 10080,
+                                  json={"name": (title or "Osiris")[:100], "auto_archive_duration": 10080,
                                         "message": {"content": head[:2000], "allowed_mentions": QUIET}})
             tid = str(th.get("id") or "")
             if tid:
@@ -991,7 +991,7 @@ class DiscordChannel(Channel):
         except ChannelError:
             return None
         th = await self._call("create a thread", "POST", f"/channels/{chat}/messages/{first.msg_id}/threads",
-                              json={"name": (title or "Harness")[:100], "auto_archive_duration": 10080})
+                              json={"name": (title or "Osiris")[:100], "auto_archive_duration": 10080})
         tid = str(th.get("id") or "")
         if tid:
             self._threads[tid], self._kinds[tid] = chat, 11
@@ -1082,7 +1082,7 @@ class DiscordChannel(Channel):
             cat = self._ctx.get("category") or str((store.load(CID).get("places") or {}).get("category") or "")
             kind = TEXT if cat and chat == cat else 11
         grouped = self._parents.get(thread, "") in self._group_ids()
-        name = channel_name(title, grouped) if kind == TEXT else (title or "Harness")[:100]
+        name = channel_name(title, grouped) if kind == TEXT else (title or "Osiris")[:100]
         try:
             await self._call("rename a session place", "PATCH", f"/channels/{thread}", json={"name": name},
                              max_wait=RENAME_WAIT)

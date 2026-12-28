@@ -1,4 +1,4 @@
-"""Harness Browser (maxxing/browser): status, settings, profiles, exits, who uses which profile, tabs, `ask_human`
+"""Osiris Browser (maxxing/browser): status, settings, profiles, exits, who uses which profile, tabs, `ask_human`
 answers, turns waiting for an exit, the live view, and the two loopback routes of a turn.
 
 Signed in:
@@ -903,8 +903,8 @@ async def vnc_link(request: Request, pid: str, nav: str = navs.ME) -> Response:
         return RedirectResponse("/login?next=" + quote(app, safe=""), status_code=302)
     if browser.profile(pid) is None or not navs.valid(nav):
         raise HTTPException(404, detail={"error": "no_profile", "message": "No such browser profile"})
-    # signed in: the same browser in its Harness window (the noVNC screen with Claude's request, "Hand back to
-    # Harness", copy / paste, files), not the bare noVNC page
+    # signed in: the same browser in its Osiris window (the noVNC screen with Claude's request, "Hand back to
+    # Osiris", copy / paste, files), not the bare noVNC page
     app = "/settings/browser?" + ("live=1" if nav == navs.ME else urlencode(
         {"session": nav[8:]} if nav.startswith("session:") else {"nav": nav}))
     return RedirectResponse(app, status_code=302, headers={"Cache-Control": "no-store"})
@@ -936,7 +936,7 @@ async def vnc_state(pid: str, nav: str = navs.ME) -> dict:
     c = b.control.get(nav) if b else None
     front = b.watcher.front(nav) if b and b.watcher and b.watcher.cdp else None
     if front and front not in b.watcher.sessions:
-        # the page on the screen is followed from now on: its file requests come to Harness (the bar "The page asks
+        # the page on the screen is followed from now on: its file requests come to Osiris (the bar "The page asks
         # for a file"), where the live view follows it with its pictures
         with contextlib.suppress(Exception):
             await b.watcher._session(front)

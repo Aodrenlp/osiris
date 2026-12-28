@@ -24,7 +24,7 @@ type SlashActions = {
   newChat?: boolean
   /** What "Default" runs when it is not the server's default model (an agent's conversation: the agent's model). */
   defaultModel?: string
-  /** The session's own engine ("" = Harness's): /model and /effort offer what it runs. */
+  /** The session's own engine ("" = Osiris's): /model and /effort offer what it runs. */
   engine?: string
   onRename?: (title: string) => void
   /** A new session only: a separate copy of the topic's repository (git worktree) on or off. */

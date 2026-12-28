@@ -1,7 +1,7 @@
 // An agent's settings (the sheet opened from its profile), in four sections (five with the browser) with a small nav on top:
 //   Essentials (on, silent, look, model, daily budget) · Protection (Free = like a session / Protected = its sandbox,
 //   with its sites and folders; approvals, keys) · E-mail (only once it has a mailbox or one is asked for,
-//   AgentMail.tsx) · Browser (only once the Harness Browser is on: may its turns use it, which profile; features/browser,
+//   AgentMail.tsx) · Browser (only once the Osiris Browser is on: may its turns use it, which profile; features/browser,
 //   its conversation gets it like its runs) · Advanced, folded
 //   (permission mode, outside events, subagent, tools, rules, the other limits, export), then the danger zone.
 //   `section` = the one shown first (?settings=mail|browser on the agent's page).
@@ -196,7 +196,7 @@ export function AgentSettings({ agent: a, section }: { agent: AgentDetail; secti
     browser: t('browser.title'),
     advanced: t('agents.settings.sec.advanced'),
   }
-  // the browser: only once the Harness Browser is on (Settings -> Features), or when the agent still has it on
+  // the browser: only once the Osiris Browser is on (Settings -> Features), or when the agent still has it on
   const { data: st } = useSettings()
   const showBrowser = !!st?.browser_feature || !!a.browser?.enabled
   const ids = React.useMemo(() => SECTIONS.filter((x) => (x !== 'mail' || showMail) && (x !== 'browser' || showBrowser)), [showMail, showBrowser])

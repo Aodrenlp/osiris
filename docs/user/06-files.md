@@ -189,7 +189,7 @@ Always on, whatever the settings:
   that is there (same content, checked when it arrives).
 - **A file never sent is not kept.** Removing a file from the message box before sending deletes it, and so does
   clearing a draft. A file left behind by a closed page - in no message, no queued message, no saved draft
-  (drafts are reported by your browsers), no session in the trash, no agent conversation - goes to the Harness trash
+  (drafts are reported by your browsers), no session in the trash, no agent conversation - goes to the Osiris trash
   24 hours after it arrived.
 
 **Clean up old attachments** (off by default) applies these rules every 15 minutes, and soon after a turn ends:
@@ -200,13 +200,13 @@ Always on, whatever the settings:
   the picture where it was named. Pictures already small are left as they are.
 - **Videos, archives and big files** (over 20 MB by default) are deleted after 7 days by default. A file you moved
   out of the `attachments` folder is no longer an attachment and stays.
-- **An archived session, or one moved to the trash, sends its attachments to the Harness trash** - only the files
+- **An archived session, or one moved to the trash, sends its attachments to the Osiris trash** - only the files
   no other session, agent or message still uses. Unarchiving or restoring the session brings them back.
 
 Files of a session that is running, or waiting with messages in its queue, are never touched. The rules only
 look inside `attachments` folders and never follow links.
 
-**The first clean-up after you switch it on moves everything it removes to the Harness trash** (items
+**The first clean-up after you switch it on moves everything it removes to the Osiris trash** (items
 "Old attachments" and "Original pictures"), so nothing is lost: **Settings -> Trash**, then **Restore** on the item,
 puts every file back where it was (a slimmed picture gets its original back); a file put back this way is never
 taken again by these rules. Later passes delete directly. The

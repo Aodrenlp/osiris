@@ -1,4 +1,4 @@
-"""Accounts (maxxing/hub: one container and one Harness per account) and the managed side (maxxing/managed.py).
+"""Accounts (maxxing/hub: one container and one Osiris per account) and the managed side (maxxing/managed.py).
 
 The Hub, signed in on the host (409 `off` while Settings -> Features -> Accounts is off):
   GET    /api/hub                          {on, version, org, check, host, share, accounts: [...], features}  ({on: false} when off)
@@ -232,7 +232,7 @@ async def managed_enter(request: Request, t: str = ""):
         raise HTTPException(403, detail={"error": "bad_link", "message": "This link is no longer valid: ask for a new one"})
     from .. import feed
     await asyncio.to_thread(feed.post, "Your administrator opened your account",
-                            "The administrator of your organization signed in to this Harness from the Accounts page.",
+                            "The administrator of your organization signed in to this Osiris from the Accounts page.",
                             "warning", "accounts")
     resp = RedirectResponse("/", status_code=303)
     security.set_cookie(resp, request)

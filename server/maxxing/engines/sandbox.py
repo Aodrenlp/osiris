@@ -1,4 +1,4 @@
-"""Harness' own sandbox around an engine that has none (CAPS `sandbox: "harness"`): the whole engine process runs in
+"""Osiris' own sandbox around an engine that has none (CAPS `sandbox: "harness"`): the whole engine process runs in
 bubblewrap with the walls of the turn's `Policy` (engines/contract.py: `walled`, `write`, `read_only`, `hidden`,
 `read`, `network`, `outside`), and an agent's forbidden tools become walls too, the same for every engine:
 
@@ -29,7 +29,7 @@ What keeps an engine running as root inside (no other user to drop to):
     connected the proxy): no AF_UNIX socket, no io_uring - so no `systemd-run`, D-Bus or any other local service that
     would run a command outside;
   - PERSIST read only even where writing is allowed: what runs later outside the sandbox (system and user services,
-    crontabs, shell start files, Harness's code, state and extensions, Claude Code's settings).
+    crontabs, shell start files, Osiris's code, state and extensions, Claude Code's settings).
 Inside, the engine runs with full access (nothing else asks): its own folders (sessions, sign-in) are writable, so its
 commands could read its sign-in - documented, the same for Claude Code's sign-in variables; its program, what it
 loads at its next start and the other threads' homes stay read only (OWN_RW, OWN_RO). Stdlib only (the helpers run as
@@ -63,7 +63,7 @@ HELLO_TIMEOUT = 30                               # seconds a client of the proxy
 
 # Where a write outlives the turn and runs outside the sandbox (persistence): read only in EVERY walled sandbox, even
 # where writing is allowed (an agent with the web forbidden could else leave a cron, a unit or a shell start file that
-# reaches the web after the turn). `~/` = the server's home; `@state`, `@code`, `@claude`, `@workspace` = Harness's
+# reaches the web after the turn). `~/` = the server's home; `@state`, `@code`, `@claude`, `@workspace` = Osiris's
 # folders (config); globs are expanded. A missing `~/` file cannot be created either: its folder (the home, ~/.config,
 # ~/.local, ~/.local/share) becomes read only, its other entries writable again (see `_seal`).
 PERSIST = (
@@ -74,7 +74,7 @@ PERSIST = (
     "~/.zshenv", "~/.zlogin", "~/.pam_environment", "~/.ssh", "~/.gitconfig", "~/.npmrc", "~/.config/git",
     "~/.config/systemd", "~/.config/autostart", "~/.config/environment.d", "~/.local/bin", "~/.local/share/claude",
     "~/.claude.json", "@claude",
-    # Harness: its code, its state (vault, crons, settings), what its server loads, the owner's settings of a topic
+    # Osiris: its code, its state (vault, crons, settings), what its server loads, the owner's settings of a topic
     "@code", "@state", "@workspace/extensions", "@workspace/engines", "@workspace/.claude", "@workspace/projects/*/.claude",
     "@workspace/projects/*/topics/*/.claude", "@workspace/projects/*/topics/*/.mcp.json",
     "@workspace/projects/*/topics/*/.maxxing.json", "@workspace/projects/*/topics/*/agents/*/agent.json",
@@ -324,7 +324,7 @@ class Proxy:
 # `maxxing` run by the engine inside its walls goes out through this relay, like a plain `maxxing …` in Claude Code's
 # sandbox (excludedCommands): inside, every `maxxing` of the PATH is a small client (CLI_SHIM); outside, the helper
 # (in the turn's unit, so the agent guard finds the turn by its cgroup, never by an environment the turn could change)
-# runs the real command and streams it back. Without it the command would run inside the walls, Harness's state read
+# runs the real command and streams it back. Without it the command would run inside the walls, Osiris's state read
 # only or hidden: nothing found, nothing written, and the agent guard misreading the turn. Frames both ways: one kind
 # byte + a 4-byte big-endian length + the bytes. In: H {token, argv, cwd} first, then I (stdin) ... E (end of stdin);
 # out: O (stdout), R (stderr), X (exit code, decimal). The token (a sandbox's own, in its environment only) keeps any
@@ -358,7 +358,7 @@ try:
     s = socket.create_connection(("127.0.0.1", int(port)), timeout=30)
     s.settimeout(None)
 except (KeyError, ValueError, OSError) as e:
-    sys.stderr.write("maxxing: Harness cannot be reached from this sandbox (%s)\n" % e)
+    sys.stderr.write("maxxing: Osiris cannot be reached from this sandbox (%s)\n" % e)
     sys.exit(1)
 try:
     cwd = os.getcwd()
@@ -385,7 +385,7 @@ code = 1
 while True:
     head = _exact(s, 5)
     if head is None:
-        sys.stderr.write("maxxing: the connection to Harness was cut\n")
+        sys.stderr.write("maxxing: the connection to Osiris was cut\n")
         break
     data = _exact(s, struct.unpack(">I", head[1:])[0]) or b""
     if head[:1] == b"O":
@@ -638,7 +638,7 @@ except OSError as e:
 
 
 def _harness_dirs() -> dict[str, str]:
-    """`@` names of PERSIST: Harness's folders (none when its config cannot be read: the system ones still apply)."""
+    """`@` names of PERSIST: Osiris's folders (none when its config cannot be read: the system ones still apply)."""
     out = {"@code": str(Path(__file__).resolve().parents[3])}
     try:
         from maxxing import config
@@ -842,7 +842,7 @@ def _seal(missing: list[str], persist: list[str]) -> list[str]:
 # what the engine loads at its next start - outside the walls, as root - does not: its config (OpenCode's home/config:
 # opencode.json, plugins, agents) and the startup files of Codex's CODEX_HOME (.env, AGENTS.md, hooks, exec rules,
 # skills, plugins, memories...). OWN_RO: read only when there, kept missing when not (`Holes`; a `*` pattern only when
-# there: Harness rewrites its profiles before each start). The rest of CODEX_HOME stays writable: Codex keeps its data
+# there: Osiris rewrites its profiles before each start). The rest of CODEX_HOME stays writable: Codex keeps its data
 # there (sessions/, its sqlite databases with their -wal / -shm files, auth.json refreshed, history, caches).
 OWN_RO = ("codex-home/config.toml", "codex-home/*.config.toml", "codex-home/managed_config.toml",
           "codex-home/requirements.toml", "codex-home/.env", "codex-home/AGENTS.md", "codex-home/AGENTS.override.md",
@@ -900,7 +900,7 @@ def _pins(paths: list[str], write: list[str]) -> list[str]:
 
 
 # An engine's home (<state>/engines/<id>) also holds what runs later OUTSIDE the walls, as root: its program (npm/,
-# node/, venv/, bin/), Harness's files about it (threads.json, prices.json...), the other threads' homes (homes/<t>)
+# node/, venv/, bin/), Osiris's files about it (threads.json, prices.json...), the other threads' homes (homes/<t>)
 # and the config the engine loads at its next start (MCP servers, plugins). A walled turn writes only the folders the
 # engine keeps its running data in (OWN_RW: Codex's CODEX_HOME, OpenCode's XDG folders, Copilot's cache) and its own
 # thread's home (helper.thread_home, given as a second `own`); in those, what the engine loads at its next start stays
@@ -1130,7 +1130,7 @@ def popen(argv: list[str], box: Box, own: list[str], api: list[str], **kw):
 def protected(policy) -> list[str]:
     """The files the policy's `read(path)` deny rules name ("Protect the secrets", a rule written by hand), hidden
     by the walls of a Sandbox turn: the engine has no rules to refuse them with. ~/.ssh stays (git and ssh of its
-    commands need it, as Claude Code's do); the vault, the secret files and Harness's own SSH key go."""
+    commands need it, as Claude Code's do); the vault, the secret files and Osiris's own SSH key go."""
     home = os.path.realpath(os.environ.get("HOME") or os.path.expanduser("~"))
     return [p for p in _abs_rules(policy, ("read",))
             if not _under(os.path.realpath(p.split("*")[0]), [os.path.join(home, ".ssh")])]
@@ -1215,7 +1215,7 @@ def _links_on(path: str, depth: int = 0) -> set[tuple[str, str]]:
 
 
 def unreadable(path: str, policy) -> bool:
-    """May a helper NOT read `path` on behalf of the turn (it runs outside the walls): Harness's state (the vault),
+    """May a helper NOT read `path` on behalf of the turn (it runs outside the walls): Osiris's state (the vault),
     a path the policy hides (`hidden`) or forbids to read (its `read(...)` deny rules, globs included)."""
     import fnmatch
     real = os.path.realpath(path)
@@ -1274,5 +1274,5 @@ def prepare(spec) -> tuple[Box, str]:
     m = os.uname().machine.lower()
     if m not in ARCHES:
         return box, (f"The sandbox cannot run on this processor ({m}): its filter of local sockets is written for "
-                     "x86-64 and ARM64 only, and Harness never runs a walled turn without it.")
+                     "x86-64 and ARM64 only, and Osiris never runs a walled turn without it.")
     return box, ""

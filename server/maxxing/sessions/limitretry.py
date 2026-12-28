@@ -4,7 +4,7 @@ Off unless the owner switches it on (config `session_limit_retry`, Settings -> U
 then sends messages in their sessions by itself, which costs usage. Same plan as a cron job's or an agent's retry
 (crons.limit_retry_at: config `limit_retry`, reset + `limit_retry_delay_s`, nothing past CATCH_UP_WINDOW_S, at most crons.MAX_RETRIES times in a row). Only the owner's
 conversations: an agent's runs (agents._plan_limit_retry) and a cron job's (crons.retry_plan) have their own, and a
-turn Harness queued itself (a summary) is not the owner's. The plan is kept in the session's meta (`limit_retry` =
+turn Osiris queued itself (a summary) is not the owner's. The plan is kept in the session's meta (`limit_retry` =
 {at, attempt}): it survives a restart, and a note in the conversation says when the turn starts again. Any message
 sent to the session before then cancels it (service._enqueue): the owner took over. When due, the server loop sends
 TEXT in the same session (source `limit`, sender system, ref `limit-retry:<attempt>`): the retry counts from that ref.
@@ -24,7 +24,7 @@ REF = "limit-retry:"
 TEXT = ("Claude's usage limit stopped your previous turn before it ended. The limit has reset: carry on with the "
         "task above where you stopped.")
 SHOWN = "Started again after the usage limit."
-SOURCE = "limit"     # not "system": the conversation shows that one as a summary request (a card "Harness" here)
+SOURCE = "limit"     # not "system": the conversation shows that one as a summary request (a card "Osiris" here)
 TICK_S = 15.0
 _waiting: set[str] = set()              # sessions with a planned retry (seeded from their metas by the first pass)
 _seeded = False
@@ -77,7 +77,7 @@ def _retried(last_turn: dict) -> int:
 
 
 def owned(session: dict, meta: dict) -> bool:
-    """A conversation of the owner's: not an agent's run, not a cron job's run, not a turn Harness queued itself."""
+    """A conversation of the owner's: not an agent's run, not a cron job's run, not a turn Osiris queued itself."""
     from .. import agents
     turn = session.get("last_turn") or {}
     return not (session.get("source") == "agent" or agents.is_agent_path(session.get("path"))

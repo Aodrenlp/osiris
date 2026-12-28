@@ -1,5 +1,5 @@
 #!/bin/sh
-# The Harness Browser, inside its systemd unit (user maxxing-browser, no network of its own: PrivateNetwork).
+# The Osiris Browser, inside its systemd unit (user maxxing-browser, no network of its own: PrivateNetwork).
 # Two bridges, then Chromium:
 #  - 127.0.0.1:3128 (this unit's own loopback) -> the proxy of Osiris (a unix socket of the run folder);
 #  - the run folder's cdp.sock (0600) -> Chromium's DevTools port (this unit's own loopback, unreachable outside).

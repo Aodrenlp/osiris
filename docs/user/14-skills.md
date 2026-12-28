@@ -17,11 +17,11 @@ installer used other paths than the defaults; `maxxing init` (run by every updat
   **Open** shows its `SKILL.md`; the **…** menu has **Edit with Claude** (a new session, of the skill's topic or
   of `system/harness`, with the request started) and **Share with the community** (Claude prepares it for the
   [community library](https://harness-maxxing.com/community)). **New skill** starts a session that writes one.
-- **Shipped with Harness**: the skills below. Every update writes them again, so they only open, read-only.
+- **Shipped with Osiris**: the skills below. Every update writes them again, so they only open, read-only.
 
 The page only reads the skills: changes go through Claude (or your editor), never through a form.
 
-A skill can also appear by itself in a topic: when you asked for the same procedure in three sessions, Harness
+A skill can also appear by itself in a topic: when you asked for the same procedure in three sessions, Osiris
 writes one into the topic's `.claude/skills/` and tells you in Notifications, with **Undo**. A skill of yours with
 the same name is never replaced. See [Memory](memory#learning-by-itself-what-agents-and-topics-learned).
 
@@ -89,7 +89,7 @@ Tips:
 - The **description** decides when Claude uses the skill: say *what* it does and *when* to use it.
 - Keep the body a precise procedure: steps, paths, commands, checks, what never to do.
 - Every skill's name and description is sent with **every** prompt of every session, within a share of the
-  context (Claude Code gives it 1 %, Harness 3 % for its sessions: config `skill_listing_fraction`, at most 0.2). Past it, the
+  context (Claude Code gives it 1 %, Osiris 3 % for its sessions: config `skill_listing_fraction`, at most 0.2). Past it, the
   least used skills are listed by their name only and Claude picks them less reliably: `maxxing doctor` tells which
   ones the last session got that way. Keep a skill that only one project uses in that project
   (`projects/<p>/.claude/skills/`: loaded only in its topics). `disable-model-invocation: true` hides a skill from

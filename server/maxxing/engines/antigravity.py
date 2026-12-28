@@ -1,18 +1,18 @@
-"""Antigravity helper: runs a Harness turn with Google's Antigravity CLI (`agy`).
+"""Antigravity helper: runs an Osiris turn with Google's Antigravity CLI (`agy`).
 
-    python -m maxxing.engines antigravity    (Harness's helper protocol: engines/helper.py)
+    python -m maxxing.engines antigravity    (Osiris's helper protocol: engines/helper.py)
 
 Antigravity is driven over the Agent Client Protocol (`agy acp`, engines/acp.py). One run per message; the message, the
-MCP servers and their secrets go on its stdin. It is a static binary, not an npm package: Harness downloads the
+MCP servers and their secrets go on its stdin. It is a static binary, not an npm package: Osiris downloads the
 pinned build from Google's own release bucket and checks its sha512 (values pinned below, from Google's manifest).
 
-Its own: each Harness thread gets a home of its own (<state>/engines/antigravity/homes/<thread>, given by its flag
+Its own: each Osiris thread gets a home of its own (<state>/engines/antigravity/homes/<thread>, given by its flag
 `--gemini-dir`: the turn's HOME is not changed), which holds its sessions and the one file it reads its personal
 instructions from (AGENTS.md: the folder's CLAUDE.md, its imports, the turn's instructions, the skills). It does not read a
 folder's CLAUDE.md by itself (only AGENTS.md and GEMINI.md of the folder, if there are any), so nothing is read twice.
 The key is given by environment (GEMINI_API_KEY) and the client selects its "gemini-api-key" method (`authenticate`);
 nothing is written to a file, and its Google sign-in is never started. Its mode "asks nothing" by a flag of its
-command line: what a turn may do is Harness's walls in Sandbox mode (CAPS `rules: "sandbox"`). Switched off: its
+command line: what a turn may do is Osiris's walls in Sandbox mode (CAPS `rules: "sandbox"`). Switched off: its
 telemetry and its self-update (a run lasts one message; the version is pinned).
 
 It says the tokens of each turn, not dollars: the cost is an estimate at list prices (engines/pricelist.py) for the
@@ -41,7 +41,7 @@ CAPS: dict = {
 }
 BIN_ENV, BIN_PATH = "MAXXING_ANTIGRAVITY_BIN", "bin/agy"
 FORWARDED_ENV = (BIN_ENV, "FAKE_ANTIGRAVITY_DIR")    # what the runner unit receives (the binary, the test double)
-PIN = "1.5.21"                               # the Antigravity CLI version Harness was tested with
+PIN = "1.5.21"                               # the Antigravity CLI version Osiris was tested with
 ADAPTER_VERSION = "1"
 COST_KIND = "estimated"
 # Flash 3.8 at medium thinking: the newest fast model, cheap on a pay-per-token key and a 1M-token window, with enough
@@ -52,7 +52,7 @@ API_DOMAINS = ["generativelanguage.googleapis.com"]
 NOTE = ["Gemini models only, paid with your Gemini API key; its cost is an estimate at list prices for the models "
         "that have one, else none (a budget is then refused).",
         "It has a scheduler of its own and a remote-control mode with no documented way to switch them off: use "
-        "Harness's scheduled jobs.",
+        "Osiris's scheduled jobs.",
         "Installing it downloads 271 MB."]
 
 # Google's release manifest, pinned: (system, arch) -> (tarball, sha512). The tarball holds one program, `antigravity`.
@@ -82,7 +82,7 @@ MODELS = [f"gemini/{m}-{lv}" for m, lvs in _LEVELS.items() for lv in lvs.split()
 FAILURE = "\u26a0 agent executor error"       # how it says a model call failed, as an answer
 _LEVEL = re.compile(r"-(low|medium|high|xhigh)$")
 
-# its tool -> (kind, {its input field: Harness's}); the tool keeps its own name
+# its tool -> (kind, {its input field: Osiris's}); the tool keeps its own name
 _PATH = {"Path": "file_path", "Content": "content"}
 TOOLS: dict[str, tuple[str, dict[str, str]]] = {
     "run_command": ("shell", {"CommandLine": "command"}),
@@ -104,7 +104,7 @@ def install(version: str = PIN) -> tuple[bool, str]:
     import tarfile
     import urllib.request
     if version != PIN:
-        return False, f"{LABEL} {version} is not available: Harness is tested with {PIN}"
+        return False, f"{LABEL} {version} is not available: Osiris is tested with {PIN}"
     system, arch = helper.machine()
     if Path("/etc/alpine-release").exists():
         system = "musl"                      # (Google publishes a separate build for it that is not pinned here)
@@ -226,7 +226,7 @@ class Turn(acp.Turn):
 
 
 class Driver(helper.HelperEngine):
-    """Harness's walls apply what a Policy shapes, in Sandbox mode only (helper.HelperEngine.enforces)."""
+    """Osiris's walls apply what a Policy shapes, in Sandbox mode only (helper.HelperEngine.enforces)."""
     id, label = ID, LABEL
 
     def estimate_cost(self, model: str, usage: dict) -> float:

@@ -41,7 +41,7 @@ TEXT_EXT = frozenset({".md", ".txt", ".json", ".yaml", ".yml", ".toml", ".env", 
                       ".py", ".js", ".ts", ".sh", ".html", ".xml", ".jsonl"})   # text over SCAN_MAX is refused, not kept unchecked
 SCAN_TOTAL = 50 * 1024 * 1024          # bytes scanned per zip; files past it are not imported
 JUNK_PARTS = {"__MACOSX", ".git", "node_modules", ".venv", "venv", "__pycache__", ".DS_Store", "Thumbs.db"}
-# Harness's own folder settings (a topic's permission mode, the project order): set in the app, never by an export.
+# Osiris's own folder settings (a topic's permission mode, the project order): set in the app, never by an export.
 FOLDER_SETTINGS = {".maxxing.json", ".order.json"}
 MEMORY_NAMES = {"memory.md", "MEMORY.md", "USER.md", "user.md"}
 UPLOAD_TTL = 24 * 3600
@@ -183,7 +183,7 @@ def _entries(zf: zipfile.ZipFile) -> tuple[list[tuple[zipfile.ZipInfo, PurePosix
             skipped.append({"file": i.filename, "reason": "Claude Code settings (not imported)"})
             continue
         if any(part.lower() in FOLDER_SETTINGS for part in p.parts):
-            skipped.append({"file": i.filename, "reason": "Harness folder settings (not imported)"})
+            skipped.append({"file": i.filename, "reason": "Osiris folder settings (not imported)"})
             continue
         if i.file_size > MAX_FILE:
             skipped.append({"file": i.filename, "reason": "larger than 100 MB"})
@@ -275,12 +275,12 @@ def _plan(zf: zipfile.ZipFile, scans: dict[str, list[str] | None]) -> dict[str, 
             continue
         low = [x.lower() for x in parts[:5]]
         if low[0] == "projects" and len(parts) >= 6 and low[2] == "topics" and low[4] == "agents":
-            # an agent runs by itself (triggers, permissions): never planted by an import, created in Harness
-            skipped.append({"file": info.filename, "reason": "agent folder (not imported: create agents in Harness)"})
+            # an agent runs by itself (triggers, permissions): never planted by an import, created in Osiris
+            skipped.append({"file": info.filename, "reason": "agent folder (not imported: create agents in Osiris)"})
             continue
         if low[0] == "projects" and len(parts) >= 4 and low[2] == "groups":
             # a group makes agents of the project talk together: never planted in a project by an import
-            skipped.append({"file": info.filename, "reason": "agent group (not imported: create groups in Harness)"})
+            skipped.append({"file": info.filename, "reason": "agent group (not imported: create groups in Osiris)"})
             continue
         if parts[0] == "projects" and len(parts) >= 3:
             pr = proj(parts[1])

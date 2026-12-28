@@ -41,7 +41,7 @@ def credentials_file() -> Path:
 
 # ---- macOS: Claude Code keeps its `claude login` in the Keychain ------------------------------------------------------
 # The file above is only its fallback there (a Keychain that refuses the write, over SSH); when both exist, the Keychain
-# wins. The entry is keyed to CLAUDE_CONFIG_DIR when Harness gives Claude a folder of its own (engines/claude_code.py
+# wins. The entry is keyed to CLAUDE_CONFIG_DIR when Osiris gives Claude a folder of its own (engines/claude_code.py
 # config_env), so the sign-in of another folder is never read nor replaced. Read through /usr/bin/security, cached a
 # few seconds (the sign-in state is asked on every status poll).
 KEYCHAIN_SERVICE = "Claude Code-credentials"
@@ -54,7 +54,7 @@ def _mac() -> bool:
 
 
 def keychain_service() -> str:
-    """The Keychain entry Claude Code of this Harness reads: "Claude Code-credentials", followed by the first 8 hex
+    """The Keychain entry Claude Code of this Osiris reads: "Claude Code-credentials", followed by the first 8 hex
     digits of the sha256 of CLAUDE_CONFIG_DIR when one is given (the value as passed to Claude, not resolved)."""
     own = config.load_config().get("claude_dir") or os.environ.get("CLAUDE_CONFIG_DIR")
     if not isinstance(own, str) or not own:

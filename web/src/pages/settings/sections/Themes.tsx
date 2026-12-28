@@ -1,7 +1,7 @@
 // Settings -> Extensions -> Themes (2.0.0a169): the themes installed in <workspace>/themes (themes.py), as on
 // Community. Picking one is in Appearance (with Solid and Glass); here: what is installed, its state (advanced CSS,
-// warnings, folders that are not usable) and a draft to ask Harness for a new one. Installing and removing are done by
-// Harness (skill maxxing-theme), never by a click.
+// warnings, folders that are not usable) and a draft to ask Osiris for a new one. Installing and removing are done by
+// Osiris (skill maxxing-theme), never by a click.
 import { AlertTriangle, Check, Paintbrush, Plus, RefreshCw } from 'lucide-react'
 import { Link } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'

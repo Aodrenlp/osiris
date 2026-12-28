@@ -1,6 +1,6 @@
-// Settings -> Engine (/settings/engine): ONE active engine for the whole of Harness. The line "Active engine", one
+// Settings -> Engine (/settings/engine): ONE active engine for the whole of Osiris. The line "Active engine", one
 // tile per engine to LOOK at it and set it up (a tile never switches anything), the button that switches all of
-// Harness (with what it would refuse), then the same blocks for every engine: state, models, its own settings.
+// Osiris (with what it would refuse), then the same blocks for every engine: state, models, its own settings.
 // `?engine=<id>` opens that engine's panel.
 import * as React from 'react'
 import { Link, useSearchParams } from 'react-router'
@@ -116,7 +116,7 @@ function needsText(t: ReturnType<typeof useT>, e: Engine): string {
   return e.needs.map((n) => t(`engines.needs.${n}` as TKey)).join(', ')
 }
 
-/** The switch of the whole of Harness, after a confirmation that says what the engine would refuse. */
+/** The switch of the whole of Osiris, after a confirmation that says what the engine would refuse. */
 function SwitchButton({ e, active }: { e: Engine; active: Engine }) {
   const t = useT()
   const save = useSaveEngines()

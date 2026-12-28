@@ -1,4 +1,4 @@
-"""Jarvis: one assistant to talk to, who runs Harness for the owner (Settings -> Features -> Jarvis).
+"""Jarvis: one assistant to talk to, who runs Osiris for the owner (Settings -> Features -> Jarvis).
 
 Jarvis is a conversation (a session) in a reserved, hidden topic of the workspace, `projects/jarvis/topics/main`,
 with its own role (CLAUDE.md), skills (`jarvis`, `jarvis-dream`) and memory (`brain/`). It does not do the work of the
@@ -34,7 +34,7 @@ AGENT = "backstage"           # its agent: prepares the morning brief, runs the 
 AGENT_PATH = f"{PATH}/agents/{AGENT}"
 AGENT_NAME = "Jarvis backstage"
 AGENT_USD_PER_DAY = 3.0
-MARK = "jarvis"                              # projects/jarvis/.maxxing.json {"system": "jarvis"}: made by Harness
+MARK = "jarvis"                              # projects/jarvis/.maxxing.json {"system": "jarvis"}: made by Osiris
 TEMPLATE = config.TEMPLATES_DIR / "jarvis"
 
 DEFAULTS: dict[str, Any] = {
@@ -175,7 +175,7 @@ def hides(path: str | None) -> bool:
 
 
 def is_jarvis_project(name: str) -> bool:
-    """The project `jarvis` is Jarvis's own (made by Harness), not one of the owner's that happens to have the name."""
+    """The project `jarvis` is Jarvis's own (made by Osiris), not one of the owner's that happens to have the name."""
     from . import workspace
     if name != PROJECT:
         return False
@@ -191,18 +191,18 @@ def folder() -> Path:
     return workspace.root() / PATH
 
 
-OWNED = ("CLAUDE.md", ".claude/")           # Harness's own files: brought up to date by each version
+OWNED = ("CLAUDE.md", ".claude/")           # Osiris's own files: brought up to date by each version
 
 
 def _render(text: str) -> str:
-    """{{WORKSPACE}}, {{CODE_DIR}} (the product: its docs), {{STATE_DIR}}, {{VERSION}}, {{SKILLS_DIR}} (Harness's skills)."""
+    """{{WORKSPACE}}, {{CODE_DIR}} (the product: its docs), {{STATE_DIR}}, {{VERSION}}, {{SKILLS_DIR}} (Osiris's skills)."""
     from . import cmd_core, workspace
     out = cmd_core.render_template(text, cmd_core.template_vars(workspace.root()))
     return out.replace("{{SKILLS_DIR}}", str(cmd_core.skills_target()))
 
 
 def _copy(src: Path, dst: Path) -> int:
-    """The template's files: Harness's own ones (OWNED) kept up to date, the others only when missing (what Jarvis
+    """The template's files: Osiris's own ones (OWNED) kept up to date, the others only when missing (what Jarvis
     wrote there stays) -> files written."""
     n = 0
     for f in sorted(src.rglob("*")):
@@ -225,7 +225,7 @@ def _copy(src: Path, dst: Path) -> int:
     return n
 
 
-RULES = """# Jarvis's rules (Settings of Jarvis: written by Harness, do not edit)
+RULES = """# Jarvis's rules (Settings of Jarvis: written by Osiris, do not edit)
 
 - Rights: {rights}
 - Ask first: {ask}
@@ -251,7 +251,7 @@ def _write_rules(tdir: Path) -> None:
              "follow-up of it gets the work (`maxxing sessions send <id>`), never one of another topic; `sessions new` refuses "
              "while there are reusable ones, closest first (`--fresh \"<why>\"` = another subject on purpose, shown to the owner)" if s["reuse"]
              else "new work always gets a new session (a follow-up of work on your board still goes to its session)")
-    archive = ("when you close work (`maxxing jarvis work close`), Harness archives its session if you started it and "
+    archive = ("when you close work (`maxxing jarvis work close`), Osiris archives its session if you started it and "
                "the owner never wrote in it; it comes back by itself when you send to it again" if s["archive_done"]
                else "closing work leaves its session as it is")
     text = RULES.format(rights=rights, ask=ask, daily=daily, reuse=reuse, archive=archive)

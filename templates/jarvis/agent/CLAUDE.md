@@ -8,7 +8,7 @@ Made and kept up to date by Osiris (Settings -> Features -> Jarvis); shown only 
   (the brief) or by nobody (the night pass). The CLAUDE.md above this one describes Jarvis: it is context, not your
   role.
 - Jarvis's folder: `{{WORKSPACE}}/projects/jarvis/topics/main/` (its `brain/`, `memory.md`, `rules.md`). Its skills:
-  `{{WORKSPACE}}/projects/jarvis/topics/main/.claude/skills/<name>/SKILL.md`. Harness's commands: `maxxing --help`.
+  `{{WORKSPACE}}/projects/jarvis/topics/main/.claude/skills/<name>/SKILL.md`. Osiris's commands: `maxxing --help`.
 
 ## Your two jobs (the first line of each run says which)
 ### `[Night pass]`

@@ -202,7 +202,7 @@ it starts folded on screens narrower than 1600 px so the conversation keeps its 
   character is large on the left (**Random** draws another), its parts in tabs: **Hair** (colour and cut), **Face**,
   **Skin** (human, or alien and robot), **Outfit**, **Accessory** and **Special**, a character that replaces the
   whole head (frog, big brain, giga chad). Each choice shows the part alone. The **+** of Special describes a
-  character of your own (a robot, a cat, a pumpkin head...): it opens a session where Harness draws it (skill
+  character of your own (a robot, a cat, a pumpkin head...): it opens a session where Osiris draws it (skill
   `maxxing-avatar`). It is saved on your server, in `avatars/<id>.json` of the workspace, kept by updates and backups,
   and shows in Special for every agent; the x of its tile removes it (agents wearing it get their own head back).
 - **Its role**: click it to edit (its `CLAUDE.md`). **History** lists its earlier versions, each with **Restore**.
@@ -298,7 +298,7 @@ An agent that runs on a schedule has nobody to tell it a key is missing. Its **r
   it gets that is not in the vault; a key whose daily check failed (below).
 - **MCP servers**: a server its role uses (`mcp__notion__search`) that is not set up in Claude Code; one that is set
   up but may be missing in a run (with MCP auto-loading, a run gets only the servers its topic used lately): pin it.
-- **Browser and devices**: its role uses the Harness Browser or a device while they are off for this agent.
+- **Browser and devices**: its role uses the Osiris Browser or a device while they are off for this agent.
 - **Paths**: a file or folder its role cites that does not exist, or that sits in a temporary folder (`/tmp`) that
   may be cleaned.
 - **Role size**: a role over 12,000 characters tends to contradict itself.
@@ -329,7 +329,7 @@ check: an agent's turn cannot.
 ## Switching engines
 
 In the agent's settings, **Default** follows the active engine. Choose a model for runs and, optionally,
-a different one for your conversation. Harness remembers these choices for each engine. For example, an
+a different one for your conversation. Osiris remembers these choices for each engine. For example, an
 existing Sonnet agent uses the Codex default until you choose a Codex model. Switching back restores Sonnet.
 
 Before switching, check the affected agents in Settings -> Engine. Open an agent's profile to see why it
@@ -461,7 +461,7 @@ the sandbox) or in bypass.
   existing files and folders; never the other agents, the topic's `CLAUDE.md` / `memory.md` / `.claude/`, the files
   other engines read there (`AGENTS.md`, `GEMINI.md`, `QWEN.md`, `.qwen/`, `.gemini/`, `.codex/`), nor a new file at
   the topic's root);
-- they **cannot read the server's secrets**: the Harness state (Keys vault, settings), SSH keys, the Claude sign-in
+- they **cannot read the server's secrets**: the Osiris state (Keys vault, settings), SSH keys, the Claude sign-in
   and the transcripts of your sessions, other command-line logins (`~/.config`, `~/.local/share`, cloud tools), the
   server's own secrets (password hashes, SSH host keys, TLS certificates, the web server's files, databases, logs,
   other users' folders), **anything else in your home folder** (scripts, notes, histories: only the workspace, git's
@@ -569,13 +569,13 @@ take at most 40 % of the screen's height and scroll inside, the one denied soone
 
 ## Claude Code agent files
 
-Harness agents speak Claude Code's own format (`.claude/agents/<name>.md`: a `---` block with `name`, `description`,
+Osiris agents speak Claude Code's own format (`.claude/agents/<name>.md`: a `---` block with `name`, `description`,
 `tools`, `model`, `permissionMode`, then the role):
 
 - **Export (Claude Code file)** on the agent's page downloads it (`maxxing agents export AGENT`);
 - **New agent -> Import a Claude Code agent file** creates an agent from one, Free and without trigger
   (`maxxing agents import FILE --topic P/T`); its `tools` become the agent's **tools allowed without asking**: read
-  them before you import a file someone else wrote; fields Harness has no equivalent for (`mcpServers`, `hooks`, `memory`…)
+  them before you import a file someone else wrote; fields Osiris has no equivalent for (`mcpServers`, `hooks`, `memory`…)
   are listed as not imported, and a file that asks for `permissionMode: bypassPermissions` is imported in **accept
   edits** (said in the same list): you set bypass yourself on its page if you want it; an `@path` in its text is kept
   as text between backticks (in a `CLAUDE.md` it would load that file into every run), also said in that list;
@@ -590,7 +590,7 @@ An agent writes what it learns in its own `memory.md` (sources it uses, what wor
 What is true for the whole topic belongs in the topic memory: every agent of the topic sees it. The daily memory
 cleaning also keeps agents' memory short.
 
-After a run, Harness also looks at what the run taught (the way that worked after a failure, a faster option a tool
+After a run, Osiris also looks at what the run taught (the way that worked after a failure, a faster option a tool
 pointed to) and adds at most one line to the agent's `memory.md`. It shows in Notifications with **Undo**; at most
 three in 24 hours for one agent. `"memory_review": "ask"` in `config.json` makes each one wait for **Accept** /
 **Refuse**, `false` turns it off - see [Memory](memory#learning-by-itself-what-agents-and-topics-learned).

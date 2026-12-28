@@ -1,4 +1,4 @@
-"""The skills of Harness for an engine that does not read Claude Code's folders: the same SKILL.md files (Claude
+"""The skills of Osiris for an engine that does not read Claude Code's folders: the same SKILL.md files (Claude
 Code's skills folder, then `.claude/skills` of the session's folder and of every folder above it in the workspace -
 the nearer one wins on a name), given as a short catalogue in the engine's instructions. The engine reads a SKILL.md
 when a task matches, as Claude Code does (only the names and descriptions are sent up front). Stdlib only."""

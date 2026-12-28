@@ -31,7 +31,7 @@ DOLLAR_RE = re.compile(r"\$\{?([A-Z][A-Z0-9_]{1,63})\b")
 WORD_RE = re.compile(r"(?<![A-Za-z0-9_])([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+|[A-Z][A-Z0-9]{2,})(?![A-Za-z0-9_])")
 TOOL_RE = re.compile(r"[A-Za-z0-9_-]+")       # words that may be an MCP tool name (the MCP store tells which)
 PATH_RE = re.compile(r"(?<![\w.~$/:@-])(/(?:[\w.@+-]+/)*[\w.@+-]+/?)(?![\w<{*$/])")
-# shell and Harness variables a role may name that are not keys of the vault
+# shell and Osiris variables a role may name that are not keys of the vault
 NOT_KEYS = {"HOME", "PATH", "USER", "PWD", "SHELL", "TMPDIR", "LANG", "TERM", "TZ", "HOSTNAME", "OLDPWD", "RANDOM",
             "SECONDS", "LINENO", "IFS", "UID", "EUID", "PPID", "REPLY", "OPTARG", "OPTIND", "BASH_SOURCE"}
 NOT_KEY_PREFIXES = ("MAXXING_", "CLAUDE_", "ANTHROPIC_", "XDG_", "LC_", "BASH_", "GIT_", "NODE_", "PYTHON")
@@ -126,7 +126,7 @@ def _mcp(path: str, a: dict, text: str) -> list[dict]:
     ref = _ref(path)
     browser_on = bool((a.get("browser") or {}).get("enabled"))
     if mcp_auto.norm(BROWSER_SERVER) in found and not browser_on:
-        out.append(_item("warning", "browser_off", "Its role uses the Harness Browser, which "
+        out.append(_item("warning", "browser_off", "Its role uses the Osiris Browser, which "
                                                    "is off for this agent: its runs do not get those tools.",
                          f"maxxing agents set {ref} browser.enabled=true  (or Browser on its settings)"))
     if mcp_auto.norm(DEVICES_SERVER) in found and not a.get("devices"):

@@ -20,7 +20,7 @@ CATALOG = [
      "desc": "Lu en direct sur ton Mac, sans copie, quand Harness Link est ouvert. Lecture seule, jamais le dossier Coffre/."},
     {"id": "granola", "name": "Granola", "kind": "a_venir", "desc": "Notes de réunions et d'appels."},
 ]
-SKIP_PROJECTS = {"system"}   # Harness lui-même : pas un sujet de vie
+SKIP_PROJECTS = {"system"}   # Osiris lui-même : pas un sujet de vie
 
 
 def _state() -> dict:
@@ -165,7 +165,7 @@ def projects(limit_facts: int = 3) -> list[dict]:
             last = facts[0]["date"] if facts else None
             prev = by_name.get(name)
             if prev and (prev["last"] or "") >= (last or ""):
-                continue   # une copie (ex. Iris copiée de Harness) ne remplace pas l'original sans fait plus récent
+                continue   # une copie (ex. Iris copiée de Osiris) ne remplace pas l'original sans fait plus récent
             by_name[name] = {
                 "id": name, "source": s["id"], "path": str(pdir),
                 "desc": _first_paragraph(pdir / "CLAUDE.md"),

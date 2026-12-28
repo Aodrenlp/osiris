@@ -1,7 +1,7 @@
 #!/bin/sh
 # UI check: a real browser clicks through the built interface (web/dist) on the mock backend. See web/e2e/check.py.
 #   scripts/ui-check.sh [--only a,b] [--list] [--shots DIR]
-# Playwright comes through uv (the version of the Chromium Harness installs); nothing is added to the repository.
+# Playwright comes through uv (the version of the Chromium Osiris installs); nothing is added to the repository.
 set -eu
 cd "$(dirname "$0")/.."
 # The translations first (complete, made from the current English text, nothing smuggled in): scripts/i18n_check.py.

@@ -1,4 +1,4 @@
-// Jarvis (/jarvis, Settings -> Features -> Jarvis): one assistant to talk to, who runs Harness for the owner.
+// Jarvis (/jarvis, Settings -> Features -> Jarvis): one assistant to talk to, who runs Osiris for the owner.
 // Its conversation is a session of its hidden topic (server jarvis.py), shown with the same column as the Sessions
 // page (SessionColumn, "solo"); beside it, the work board: what Jarvis handed to which session, and where it stands.
 // Its settings (rights, ask first, daily conversation, brief and night pass times, internals) sit in the gear menu.

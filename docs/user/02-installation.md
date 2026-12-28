@@ -42,7 +42,7 @@ another engine Claude Code is optional: when Anthropic refuses the server (a cou
 provider's address range it blocks), the installer warns and goes on without it. You
 connect it (subscription sign-in or key) in the web onboarding, where the other beta engines (Kimi Code, Qwen Code,
 GitHub Copilot CLI...) can be chosen as well, and Settings -> Engine changes it at any time. Nothing to decide now:
-press Enter and Harness runs on Claude Code. See [Engines](engines).
+press Enter and Osiris runs on Claude Code. See [Engines](engines).
 
 No license key is asked.
 

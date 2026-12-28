@@ -65,7 +65,7 @@ def not_found_titles() -> list[str]:
 
 
 def chrome() -> str | None:
-    """The Chromium to drive: MAXXING_E2E_CHROME, the one Harness installed, else Playwright's own cache."""
+    """The Chromium to drive: MAXXING_E2E_CHROME, the one Osiris installed, else Playwright's own cache."""
     if os.environ.get("MAXXING_E2E_CHROME"):
         return os.environ["MAXXING_E2E_CHROME"]
     state = Path(os.environ.get("MAXXING_STATE") or "/var/lib/claude-maxxing")
@@ -607,7 +607,7 @@ def j_usage_agents(r: Run) -> None:
 
 
 def j_memory_review(r: Run) -> None:
-    """Settings -> Memory shows what Harness wrote by itself and where it comes from; Accept writes, Undo takes back."""
+    """Settings -> Memory shows what Osiris wrote by itself and where it comes from; Accept writes, Undo takes back."""
     r.mock.scenario("ready")
     pg = r.page()
     r.go(pg, "/settings/memory")

@@ -1,7 +1,7 @@
-"""`maxxing engines` - the coding agent CLI that runs every turn of Harness (maxxing/engines), from a terminal.
+"""`maxxing engines` - the coding agent CLI that runs every turn of Osiris (maxxing/engines), from a terminal.
 
     maxxing engines list [--json]          the active engine and the capability matrix
-    maxxing engines use ENGINE             switch the WHOLE of Harness to ENGINE (sessions, agents, crons...): refused
+    maxxing engines use ENGINE             switch the WHOLE of Osiris to ENGINE (sessions, agents, crons...): refused
                                            when it is not ready (not installed, no key, not signed in)
     maxxing engines install ENGINE         install (or move to) its pinned version (opencode: a download of ~260 MB)
     maxxing engines model ENGINE MODEL     an engine's default model ("" = its own default); --small: its small model
@@ -26,7 +26,7 @@ def _configure(p) -> None:
     sub = p.add_subparsers(dest="engines_cmd", required=True)
     s = sub.add_parser("list", help="the active engine and the capability matrix")
     s.add_argument("--json", action="store_true")
-    s = sub.add_parser("use", help="switch the whole of Harness to an engine")
+    s = sub.add_parser("use", help="switch the whole of Osiris to an engine")
     s.add_argument("engine")
     s.add_argument("--before-sign-in", action="store_true",
                    help="switch even if it is not signed in yet (the installer): its sessions say what is missing")
@@ -205,7 +205,7 @@ def _handler(a) -> int:
         except ValueError as e:
             print(e.args[-1], file=sys.stderr)
             return 2
-        print(f"Harness now runs on {engines.caps(a.engine)['label']} (every session at its next message)")
+        print(f"Osiris now runs on {engines.caps(a.engine)['label']} (every session at its next message)")
         return 0
     if c in ("model", "favorite"):
         cfg = config.load_config()
@@ -239,4 +239,4 @@ def _handler(a) -> int:
     return 0
 
 
-cli.register("engines", "the coding agent that runs Harness (Claude Code, OpenCode...)", _configure, _handler)
+cli.register("engines", "the coding agent that runs Osiris (Claude Code, OpenCode...)", _configure, _handler)

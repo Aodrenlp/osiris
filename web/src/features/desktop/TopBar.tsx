@@ -24,7 +24,7 @@ import { useWorkspaceTime } from '@/lib/useWorkspaceTime'
 const item = 'flex h-8 shrink-0 items-center gap-2 rounded-md px-2 outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-accent'
 const dot = { ok: 'bg-success', warn: 'bg-warning', error: 'bg-destructive', idle: 'bg-muted-foreground/40' } as const
 
-/** The time of the workspace zone (Settings -> General), as every date of Harness: not the device's. */
+/** The time of the workspace zone (Settings -> General), as every date of Osiris: not the device's. */
 function Clock() {
   const wt = useWorkspaceTime()
   const [now, setNow] = React.useState(() => Date.now() / 1000)

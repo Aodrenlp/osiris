@@ -1,4 +1,4 @@
-"""Exits of the Harness Browser: where a profile's traffic leaves the server.
+"""Exits of the Osiris Browser: where a profile's traffic leaves the server.
 
 Sites that block (Cloudflare, Google, social networks, banks) look at the address first, and a server's address is a
 datacenter's. An exit sends a profile's pages out by a "normal" address - a phone or a box at home, a rented proxy -
@@ -174,7 +174,7 @@ def set_exit(values: dict, eid: str | None = None, secret: str | None = None) ->
             secret = _userinfo(values.get("url"))[1]
         if secret:
             try:
-                vault.put(secret_name(eid), secret, note=f"Harness Browser: exit {eid}", expose=False)
+                vault.put(secret_name(eid), secret, note=f"Osiris Browser: exit {eid}", expose=False)
             except vault.VaultError as e:
                 raise browser.BrowserError(400, "bad_secret", str(e)) from None
         browser._save(s)

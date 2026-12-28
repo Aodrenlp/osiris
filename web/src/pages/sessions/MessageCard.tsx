@@ -1,5 +1,5 @@
 /** A message the owner did not type - another session's turn, an agent, a scheduled job, a group, an event, the
- * command line, Harness itself: folded into a small card (who sent it, the first line) instead of a bubble the
+ * command line, Osiris itself: folded into a small card (who sent it, the first line) instead of a bubble the
  * owner would take for their own words. A click unfolds it. One card for every sender; the reports of Jarvis's work
  * board add their number and outcome. */
 import * as React from 'react'

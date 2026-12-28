@@ -23,7 +23,7 @@ export type InstalledTheme = {
   own_accent: boolean
   own_surfaces: boolean
   wallpaper: { light: string | null; dark: string | null }
-  /** A logo shown instead of the Harness one (sidebar, sign-in once signed in, tab icon), per mode. */
+  /** A logo shown instead of the Osiris one (sidebar, sign-in once signed in, tab icon), per mode. */
   logo: { light: string | null; dark: string | null }
   preview: string | null
   /** Advanced CSS (one field, checked by the server); applied inside html[data-theme-id] only when `css_state` is on. */

@@ -54,7 +54,7 @@ export const GUIDE_STEPS: GuideStep[] = [
 ]
 export const STEP_BY_ID = Object.fromEntries(GUIDE_STEPS.map((s) => [s.id, s])) as Record<string, GuideStep>
 
-/** Full tour: every step (someone who already uses Harness skips the very first basics). Partial tour: the core,
+/** Full tour: every step (someone who already uses Osiris skips the very first basics). Partial tour: the core,
  *  the chosen uses, and the last card. */
 export function plan(mode: 'full' | 'partial', uses: Use[], existing: boolean): string[] {
   const keep = (s: GuideStep) => {

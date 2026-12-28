@@ -5,14 +5,14 @@ section: Using Osiris
 
 The **Infra page** answers "where is what, and is it working?": every site, database, bucket, domain and server -
 on this server, on your other servers, on Cloudflare and on Hostinger - with its status, its links (this domain ->
-this server -> this site -> this app -> this repository) and the Harness project it belongs to.
+this server -> this site -> this app -> this repository) and the Osiris project it belongs to.
 
 It is **off by default**: turn it on in **Settings -> Features -> Infra**. An **Infra** entry appears in the
 sidebar (shortcut G then I).
 
 ## How it works
 
-1. **Harness reads everything**: this server directly, your other servers over SSH (read-only), Cloudflare and
+1. **Osiris reads everything**: this server directly, your other servers over SSH (read-only), Cloudflare and
    Hostinger with their API keys. It links what it finds: a domain to its site, a site to its app, its database and
    its git repository.
 2. **It watches it for you**: every address is checked (does it answer, is its certificate valid), so are domain
@@ -34,7 +34,7 @@ show hidden lines (eye button) on every tab except E-mail.
 - **Overview**: a "How it works" box (with a link to this page) (close it with ×, bring it back with **How it works**
   at the top right), the list **To look at**, a table **Where everything runs** (one line per type, one column per
   place: this server, your other servers, then each service such as Cloudflare or Vercel; a number opens that type
-  filtered on that place), and **What Harness reads**: each source with what it gives and, when something is
+  filtered on that place), and **What Osiris reads**: each source with what it gives and, when something is
   missing, the next step (**Add the key ...**, **Add these rights** for a Cloudflare token that cannot read
   everything, **Connect** for a VPS not read yet).
 - **To look at**: everything down or to check, in one list.
@@ -44,12 +44,12 @@ show hidden lines (eye button) on every tab except E-mail.
   of the site it serves, otherwise its host, otherwise "Points nowhere". **Domains -> Add a domain** watches a domain
   from any registrar.
 - **Servers & services**: one card per server with its address, its system, memory / disk / CPU in use and how many
-  sites, databases and buckets run on it, then what Harness reads.
+  sites, databases and buckets run on it, then what Osiris reads.
 - **E-mail**: where your addresses come from (see [E-mail](#e-mail) below).
 - Click any line to open its page, in place of the list (the arrow at the top left goes back). Every type has the
-  same blocks: **Details** (its addresses with the result of their checks, then what Harness knows about it), **Manage**
+  same blocks: **Details** (its addresses with the result of their checks, then what Osiris knows about it), **Manage**
   (what you can do on it from here: a Docker app, a connected server, a domain you added), **Linked to**, **Organize**
-  (project, note, hide) and **Ask Claude**. Above them: its name, its status and the buttons that leave Harness:
+  (project, note, hide) and **Ask Claude**. Above them: its name, its status and the buttons that leave Osiris:
   **Open**, its repository (Git page), its Cloudflare / Hostinger dashboard.
 - **Presentation mode** (eye at the bottom of the sidebar, or Shift+P) blurs names, addresses, server names, projects, details
   and notes on this page too.
@@ -68,7 +68,7 @@ show hidden lines (eye button) on every tab except E-mail.
 | Supabase *(beta)* | each project: its database (state, region, Postgres version; a paused free project shows "paused"), its Storage buckets, its Edge Functions, linked together | the key `SUPABASE_ACCESS_TOKEN` |
 | GitHub Pages *(beta)* | the Pages sites of your repositories, their address and build state | the GitHub tokens already in your keys (Git page) |
 
-Keys go in **Settings -> Keys** (the Infra page links to them). Harness only **reads** with them. Give read rights
+Keys go in **Settings -> Keys** (the Infra page links to them). Osiris only **reads** with them. Give read rights
 where the provider allows it (Cloudflare, GitHub); Vercel, Netlify and Supabase tokens cannot be limited to reading:
 leave them **not exposed** to sessions (the default in Keys) so only the Infra page uses them. A token without one of
 the rights only hides that part: the page says which.
@@ -83,7 +83,7 @@ names asked, nothing else. Each name is looked up at most every 6 hours.
   Storage, D1, Registrar; add **DNS Edit** if you want Claude to create DNS records for new sites.
 - **Hostinger**: hPanel -> Profile -> API -> new token.
 - **Vercel**: [vercel.com/account/settings/tokens](https://vercel.com/account/settings/tokens) -> Create token, scope
-  "Full account" to see every team (Vercel has no read-only token: Harness only reads).
+  "Full account" to see every team (Vercel has no read-only token: Osiris only reads).
 - **Netlify**: User settings -> Applications -> Personal access tokens -> New access token.
 - **Supabase**: [supabase.com/dashboard/account/tokens](https://supabase.com/dashboard/account/tokens) -> Generate
   new token.
@@ -104,8 +104,8 @@ seen on a real account: if a line shows an error, ask Claude from that line (it 
 ## Other servers
 
 - **A Hostinger VPS** shows up by itself once the Hostinger key is in the vault, named **VPS Hostinger**. If it
-  already accepts an SSH key of this server, Harness connects it on its own (the Hostinger API says which key, so
-  nothing is tried blindly). Otherwise open it and click **Connect**: Harness adds its own key
+  already accepts an SSH key of this server, Osiris connects it on its own (the Hostinger API says which key, so
+  nothing is tried blindly). Otherwise open it and click **Connect**: Osiris adds its own key
   (`harness-maxxing@<this server>`) to the VPS' `root` account through your Hostinger key, then reads it. That is the
   only change the Infra page makes on a provider; you can remove the key in hPanel -> VPS -> SSH keys.
 - **Any other server**: **Add a server** (top of the page) with its address, SSH user and port. If none of this
@@ -114,7 +114,7 @@ seen on a real account: if a line shows an error, ask Claude from that line (it 
   **Disconnect** it (nothing changes on the server).
 - From the terminal: `maxxing infra server connect <IP or Hostinger VPS id>`, `server rename NAME "Label"`.
 
-Harness only reads the other servers (sites, ports and services, Docker, databases, buckets, disk, memory). The
+Osiris only reads the other servers (sites, ports and services, Docker, databases, buckets, disk, memory). The
 server needs `python3` (every usual Linux has it).
 
 ### Run a topic on another server
@@ -149,9 +149,9 @@ auto-renewed).
 Ask Claude in plain words; it follows a fixed recipe (skill `maxxing-infra`, command `maxxing infra`) so everything
 is done the same way, checked before it is applied, and appears on the page:
 
-- **"Put this folder online"** -> `https://<your Harness address>/<name>/`, at once, no DNS. These pages run
-  **isolated** (sandboxed): they can never touch Harness or your session (an app behind such a path never receives
-  your Harness cookie and cannot set one; hidden files like `.env` or `.git` are never served; the workspace root,
+- **"Put this folder online"** -> `https://<your Osiris address>/<name>/`, at once, no DNS. These pages run
+  **isolated** (sandboxed): they can never touch Osiris or your session (an app behind such a path never receives
+  your Osiris cookie and cannot set one; hidden files like `.env` or `.git` are never served; the workspace root,
   the code, the state folder and `.ssh` cannot be published). Perfect for pages, demos, reports, static
   sites. An app with a login, a cart or cookies needs its **own address** (`shop.example.com`): Claude advises it,
   and creates the DNS record on Cloudflare when the key allows it.
@@ -159,10 +159,10 @@ is done the same way, checked before it is applied, and appears on the page:
   database and one user per app, its address stored in **Keys** (`DB_<NAME>_URL`), **backed up every night**
   (job "Infra: database backups", 7 copies kept in `/var/backups/maxxing-db`).
 - **"Create a bucket"** -> S3 storage on this server (Garage), its keys in **Keys** (`S3_<NAME>_...`), optionally
-  public at `https://<your Harness address>/<name>/`. Files stay on this disk: for big public files Cloudflare R2 is
+  public at `https://<your Osiris address>/<name>/`. Files stay on this disk: for big public files Cloudflare R2 is
   often better, Claude says so.
 - **"Install Uptime Kuma"** (or n8n, Umami, Vaultwarden, any open source app published as a Docker image) ->
-  Claude reads the app's official docs and writes its compose file; Harness checks it against fixed rules before
+  Claude reads the app's official docs and writes its compose file; Osiris checks it against fixed rules before
   anything runs, puts it in `/srv/apps/<name>/` and starts it, then gives it its own HTTPS address (see
   [Docker apps](#docker-apps)). Docker is installed the first time, after you say yes.
 - **"Add my other server 203.0.113.7"** -> Claude connects it (`maxxing infra server connect`); if it does not
@@ -171,13 +171,13 @@ is done the same way, checked before it is applied, and appears on the page:
 ## Docker apps
 
 The **Docker** section lists every container of this server (and of your other servers), grouped by app (one compose
-project = one app), with its state, its image and the memory it uses. An app installed by Harness
+project = one app), with its state, its image and the memory it uses. An app installed by Osiris
 (`maxxing infra app add`) also gets buttons in the **Manage** block of its page:
 
 - **Start**, **Stop**, **Restart**, and **Logs** (the last lines, shown in the page and refreshed while they are open);
-- **Create a page**: the app shows inside Harness, as a page of the sidebar (an extension named `app-<name>`, which you
-  can pin, rename or remove like any other). Harness tells the app's address that Harness may show it. Some apps still
-  refuse to be shown inside another page, and a sign-in inside the page only works when the app and Harness share the
+- **Create a page**: the app shows inside Osiris, as a page of the sidebar (an extension named `app-<name>`, which you
+  can pin, rename or remove like any other). Osiris tells the app's address that Osiris may show it. Some apps still
+  refuse to be shown inside another page, and a sign-in inside the page only works when the app and Osiris share the
   same domain (`kuma.example.com` and `ui.example.com`): the page always has an **Open in a tab** button.
 
 The rules every app follows (Claude adapts the app's own compose file to them, the check refuses what breaks them):
@@ -192,7 +192,7 @@ The rules every app follows (Claude adapts the app's own compose file to them, t
   and not the Docker socket unless you agree (`--allow-socket`: it gives the app full control of the server).
 
 Removing an app (`maxxing infra app remove NAME`) stops it and removes its address and its page; its folder stays
-until you ask for `--purge`. Containers that Harness did not install are shown read-only: ask Claude to take one over
+until you ask for `--purge`. Containers that Osiris did not install are shown read-only: ask Claude to take one over
 the standard way to get the buttons.
 
 ## In conversations
@@ -225,11 +225,11 @@ nothing is created or changed at your providers.
 - **DNS health** of every domain that receives mail: MX, SPF (one record, under 10 lookups), DKIM (looked up on a few
   common selectors), DMARC (its policy), each problem with what to change, for example "No DMARC record: add a TXT
   record `_dmarc.example.com` `v=DMARC1; p=none; rua=mailto:you@example.com`". A subdomain without its own record
-  follows the policy of its parent domain (its `sp=` when it has one): Harness says so, never suggests `p=none` there
+  follows the policy of its parent domain (its `sp=` when it has one): Osiris says so, never suggests `p=none` there
   (it would weaken it) and never suggests lowering the parent's `p=`. An invalid parent record (two records, no `p=`)
-  protects nothing, and Harness says so. An SPF record must end with `~all` or `-all` (its own, or the one of its
+  protects nothing, and Osiris says so. An SPF record must end with `~all` or `-all` (its own, or the one of its
   `redirect=` target): `+all`, `?all` or no `all` at all are flagged, and so is an `include:` loop. The suggested SPF
-  record covers the SMTP server of your mailboxes on that domain; when the sending service is not known, Harness says
+  record covers the SMTP server of your mailboxes on that domain; when the sending service is not known, Osiris says
   which `include:` to add instead of offering a record built from the MX alone. The report address is always on the
   same domain (one of your mailboxes there, else `dmarc@<domain>`): reports sent to another domain never arrive.
 

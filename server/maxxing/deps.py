@@ -594,7 +594,7 @@ def expected(name: str) -> str | None:
 
 def claude_needed() -> bool:
     """Claude Code is needed when it is the active engine. With another engine it is optional: a server Anthropic
-    refuses (country, provider's addresses) runs Harness without it, and `maxxing deps update claude` adds it."""
+    refuses (country, provider's addresses) runs Osiris without it, and `maxxing deps update claude` adds it."""
     try:
         from . import engines
         return engines.active(config.load_config()) == engines.DEFAULT

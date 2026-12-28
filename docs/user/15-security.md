@@ -12,7 +12,7 @@ Read this page once.
 its topic folder; its commands cannot write elsewhere nor read the server's keys, the SSH keys or the rest of the
 home folder; what has to leave the topic (installing a package, a service, another folder) arrives as an Allow /
 Deny request, and **Full access** on that request gives the topic full rights for good. The topics of the `system`
-project keep full access: that is where Harness repairs, updates and changes itself. When the sandbox cannot start
+project keep full access: that is where Osiris repairs, updates and changes itself. When the sandbox cannot start
 on a server (no bubblewrap, an AppArmor profile in the way), the installation keeps full access, warns at its end and `maxxing doctor`
 warns until you pick a mode in Settings → Claude → Permissions (`maxxing agents sandbox-setup`, as root, makes the sandbox start).
 
@@ -71,12 +71,12 @@ follow: do not feed it untrusted content with the bypass mode on. Topics and job
 forwarded messages are the ones to put in a stricter mode.
 
 **Protect the secrets** (Settings -> Security, on by default) makes Claude's tools refuse to read or edit
-`secrets.json`, `~/.ssh`, the Harness SSH key of your other servers, Claude Code's sign-in
-(`~/.claude/.credentials.json`) and the Harness Browser's profiles (the cookies of the sites you signed in to), in
+`secrets.json`, `~/.ssh`, the Osiris SSH key of your other servers, Claude Code's sign-in
+(`~/.claude/.credentials.json`) and the Osiris Browser's profiles (the cookies of the sites you signed in to), in
 every mode **when the engine has built-in rules** (Claude Code). It is a speed bump, not a wall: a script written on
-purpose to open the file still can. **Codex and OpenCode have no such rules** and Harness does not write any into
+purpose to open the file still can. **Codex and OpenCode have no such rules** and Osiris does not write any into
 them: outside **Sandbox** mode they do not apply Protect the secrets or any deny rule (a note says so once per
-session); inside the Sandbox, Harness's own walls hide the vault, the secret files and the Harness SSH key from them
+session); inside the Sandbox, Osiris's own walls hide the vault, the secret files and the Osiris SSH key from them
 (their `maxxing` commands still reach them), and `~/.ssh` stays readable so that git and ssh work. On those engines,
 use the Sandbox for any topic or agent that reads untrusted content or handles secrets (see [Engines](engines)).
 
@@ -150,7 +150,7 @@ Recommended on top: SSH keys instead of passwords (`PasswordAuthentication no` o
 - **Session cookie**: signed, `HttpOnly`, `SameSite=Strict`, `Secure` over HTTPS, valid 30 days.
   **Sign out** revokes that browser's cookie on the server too (a copied cookie stops working); your other
   browsers stay signed in. Live views already open in a signed-out browser (conversations, the dashboard's updates)
-  stop within 15 seconds; its open terminals and its live views of the Harness Browser and of your devices are
+  stop within 15 seconds; its open terminals and its live views of the Osiris Browser and of your devices are
   closed at once (within 5 seconds when the change comes from a `maxxing` command). To sign out **every** browser,
   change the password (Settings, or `maxxing password`): the browser you change it from stays signed in.
 - **Signed-in devices** (Settings -> Security): the list of the browsers signed in - browser and system, the
@@ -268,7 +268,7 @@ trash.
   directly in the files root, the home folder, the workspace root, `projects/`, a project or its `topics/` folder
   (or in a hidden folder) is shown alone: its images and styles next to it do not load - move it into its own
   folder.
-- **Ask Harness** on a notification opens a session in **plan mode**: Claude reads and explains, it changes nothing
+- **Ask Osiris** on a notification opens a session in **plan mode**: Claude reads and explains, it changes nothing
   until you approve a plan - a webhook's text cannot make it act.
 - **Webhooks** refuse unknown links before reading anything, and any request over 1 MB.
 - **Import** never brings Claude Code settings, hooks, sub-agents or commands (`.claude/settings.json`,
@@ -276,7 +276,7 @@ trash.
 
 ## Extensions, skills and themes from other people
 
-A community extension's `api.py` runs inside the Harness server with its rights, and a skill is a set of instructions
+A community extension's `api.py` runs inside the Osiris server with its rights, and a skill is a set of instructions
 (and sometimes scripts) Claude follows: installing one is trusting its author. Before anything is copied,
 `maxxing community check <folder or zip>` reads the package without running it and lists the code that would run on
 the server, the hosts it contacts, the keys and secret files it reads, the processes and downloads it starts and the

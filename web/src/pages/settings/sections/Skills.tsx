@@ -1,5 +1,5 @@
 // Settings -> Skills (2.0.0a132): the skills Claude Code sees on this server (GET /api/skills, read-only), yours first
-// with where each one lives (server, workspace, a project, a topic), then the ones shipped with Harness (refreshed by
+// with where each one lives (server, workspace, a project, a topic), then the ones shipped with Osiris (refreshed by
 // every update, so only open them). Changes go through Claude: "Edit with Claude" / "New skill" open a session draft.
 import * as React from 'react'
 import { useNavigate } from 'react-router'
@@ -18,7 +18,7 @@ import { useHarnessTopic } from './harnessTopic'
 
 const ORDER = { topic: 0, project: 1, workspace: 2, user: 3, product: 4 } as const
 
-/** The topic whose session edits this skill: its own topic, else the Harness topic (`fallback`, see harnessTopic.ts). */
+/** The topic whose session edits this skill: its own topic, else the Osiris topic (`fallback`, see harnessTopic.ts). */
 const topicOf = (s: Skill, fallback: string) => (s.origin === 'topic' && s.project && s.topic ? `projects/${s.project}/topics/${s.topic}` : fallback)
 
 function Where({ s }: { s: Skill }) {

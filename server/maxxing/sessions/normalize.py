@@ -1,7 +1,7 @@
 """Journal lines -> API.md Event vocabulary.
 
-A journal (`<state>/sessions/<id>.log`) holds Harness's own lines (`mx_*`: the user's messages, notes, the end of a
-process...) and the events of the engine. Since the engine contract (docs/dev/ENGINES.md) those are Harness events,
+A journal (`<state>/sessions/<id>.log`) holds Osiris's own lines (`mx_*`: the user's messages, notes, the end of a
+process...) and the events of the engine. Since the engine contract (docs/dev/ENGINES.md) those are Osiris events,
 written as the engine's driver gives them (`"v": 2`): served as they are, minus what is only stored (`usage`, a
 result's `final_text`). Older journals hold the raw stream-json lines of Claude Code: read through
 `engines.legacy().legacy_events`, stateless per line. Background work (sub-agents, commands) is one `task` event
@@ -99,7 +99,7 @@ def normalize(ev: dict) -> list[dict]:
             out["client_ids"] = [str(c) for c in ev["client_ids"]]
         if ev.get("injected"):                # added to a running turn (POST /inject): not the start of a turn
             out["injected"] = True
-        if ev.get("kind") in ("compact", "handoff", "seed", "checkpoint", "checkpoint_reply"):   # a turn of Harness: its answer folds into it
+        if ev.get("kind") in ("compact", "handoff", "seed", "checkpoint", "checkpoint_reply"):   # a turn of Osiris: its answer folds into it
             out["kind"] = ev["kind"]
         if isinstance(ev.get("mentions"), list):   # the @ of the composer (runner._mentions_shown): drawn as chips
             out["mentions"] = [m for m in ev["mentions"] if isinstance(m, dict) and m.get("label")]
@@ -132,19 +132,19 @@ def normalize(ev: dict) -> list[dict]:
             text = f"Turn failed: {tail[-500:]}" if tail else f"Turn failed (exit code {ev.get('code')})."
             return [{"type": "note", "text": text, "level": "error", "failed": True, "at": at}]   # the turn's end
         return []
-    if ev.get("v") == C.VERSION:           # a Harness event, stored as the engine's driver gave it
+    if ev.get("v") == C.VERSION:           # an Osiris event, stored as the engine's driver gave it
         if t not in C.SERVED or ev.get("sub") or not _finite(ev):
             return []
         return [_served(ev, at)]
-    if C.newer(ev):                        # written by a later Harness (after a rollback): said once per turn,
+    if C.newer(ev):                        # written by a later Osiris (after a rollback): said once per turn,
         if t == "init":                    # never read as another format
             return [{"type": "note", "level": "warn", "at": at, "text":
-                     f"This turn was written by a newer version of Harness (journal format {ev.get('v')}): "
-                     "update Harness to read it."}]
+                     f"This turn was written by a newer version of Osiris (journal format {ev.get('v')}): "
+                     "update Osiris to read it."}]
         return []
     if not isinstance(t, str) or t.startswith("mx_"):
         return []
-    # a journal written before Harness stored its own events: the raw lines of Claude Code
+    # a journal written before Osiris stored its own events: the raw lines of Claude Code
     return [_served(e, at) for e in engines.legacy().legacy_events(ev)]
 
 

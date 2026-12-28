@@ -2,7 +2,7 @@
 // on the right in 6 tabs (hair, face, skin, outfit, accessory, special). Each choice shows the part alone (partPixels: the
 // hair, the face area, the accessory on a faint head of its skin), colours as swatches. `project` = the agent's project:
 // Random keeps its outfit colour, marked by a dot. Special: the built-in characters, those made on this server
-// (<workspace>/avatars, removable) and + = a session draft asking Harness to make one (skill maxxing-avatar).
+// (<workspace>/avatars, removable) and + = a session draft asking Osiris to make one (skill maxxing-avatar).
 import * as React from 'react'
 import { useNavigate } from 'react-router'
 import { Dices, Glasses, Hand, Plus, Scissors, Shirt, Smile, Sparkles, X } from 'lucide-react'
@@ -159,7 +159,7 @@ function TileGrid({ part, value, onChange }: { part: Drawn; value: AgentAvatar; 
   )
 }
 
-/** + : describe a character, then a session draft in the Harness topic asks Claude to draw it (skill maxxing-avatar). */
+/** + : describe a character, then a session draft in the Osiris topic asks Claude to draw it (skill maxxing-avatar). */
 function AskSpecial() {
   const t = useT()
   const navigate = useNavigate()

@@ -253,7 +253,7 @@ def _need_background(dev: dict, args: dict) -> None:
 def _in_background(did: str, dev: dict, name: str, args: dict) -> bool:
     """An action that stays in an app NOT in front (key / type with `app`, tap_element / set_text on the elements of a
     background app's tree, an `act` made only of those and waits): the person keeps their screen, mouse and keyboard,
-    so it never shows the "Harness is driving this PC" banner. Any step in front (a click, open_app...) does. A Link
+    so it never shows the "Osiris is driving this PC" banner. Any step in front (a click, open_app...) does. A Link
     that cannot say when the named app is in fact in front (no "bgfront"): the banner, as before."""
     if link_lacks(dev, "bgfront"):
         return False

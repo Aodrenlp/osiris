@@ -8,7 +8,7 @@ Signed in:
   POST   /api/local-models/keys/default       a new default key (the old one stops working) -> {key, value}
   DELETE /api/local-models/keys/{id}
   GET    /api/local-models/usage?days=30      {days, total, per_day, models, callers}: what each model did, and who
-                                               asked (an API key or Harness itself): local_models_usage.py
+                                               asked (an API key or Osiris itself): local_models_usage.py
   PUT    /api/local-models/backends           {urls: [...]} OpenAI-compatible servers added by hand
 Installing an engine, downloading or removing a model: a session does it (the page opens one, skill
 maxxing-local-models), never this API.
@@ -179,7 +179,7 @@ async def gw_relay(path: str, request: Request):
     global _uploads
     if not isinstance(kid := await asyncio.to_thread(_gate, request), str):
         return kid
-    lmu.via.set(f"key:{kid}")                       # the voice of Harness counts its calls under this key too
+    lmu.via.set(f"key:{kid}")                       # the voice of Osiris counts its calls under this key too
     if path not in RELAYED:
         return _err(404, "not_found", f"Unknown endpoint /v1/{path}")
     upload = request.headers.get("content-type", "").startswith("multipart/form-data")
@@ -284,13 +284,13 @@ _voice = 0
 
 
 async def _harness(path: str, m: dict, form, data: dict):
-    """A voice model of Harness: Whisper (audio/transcriptions) or Piper (audio/speech), run on this server."""
+    """A voice model of Osiris: Whisper (audio/transcriptions) or Piper (audio/speech), run on this server."""
     global _voice
     want = {"transcript": "audio/transcriptions", "tts": "audio/speech"}[m["kind"]]
     if path != want:
         return _err(400, "invalid_request_error", f"{m['id']} is served on /v1/{want}")
     if _voice >= MAX_VOICE:          # a queue of transcriptions would starve the other routes of threads
-        return _err(429, "rate_limit_exceeded", "The voice of Harness is busy: try again in a moment")
+        return _err(429, "rate_limit_exceeded", "The voice of Osiris is busy: try again in a moment")
     _voice += 1
     try:
         return await _harness_run(path, m, form, data, want)

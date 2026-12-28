@@ -3,7 +3,7 @@ section: Using Osiris
 ---
 # Scheduled jobs (Crons)
 
-**Settings -> Crons** runs things on a schedule: a **shell command** or a **Harness prompt** in a
+**Settings -> Crons** runs things on a schedule: a **shell command** or a **Osiris prompt** in a
 topic. Each run is recorded (status, duration, output) and can be reported on Telegram. (Crons used to be a
 page of the sidebar; old links to `/crons` open Settings -> Crons.)
 
@@ -20,7 +20,7 @@ Click **New job** and fill in:
 | Name | short label |
 | Schedule | **Repeat**: a cron expression; the editor shows it in words and lists the next runs. **Once**: a date and time (see [One-time jobs](#one-time-jobs)) |
 | Catch up a missed run | repeating jobs: run once a run missed while the server was off (on by default, see below) |
-| Type | **Shell** (a command run with bash) or **Harness prompt** (a prompt sent to a session in a topic: a *Claude job* on this page) |
+| Type | **Shell** (a command run with bash) or **Osiris prompt** (a prompt sent to a session in a topic: a *Claude job* on this page) |
 | Shell command | shell: e.g. `/root/maxxing/projects/acme/scripts/report.sh` |
 | Topic, prompt, model | Claude: where the session runs (follows a rename of the topic or its project), what to do, which model |
 | Reuse session | Claude: keep one session across runs (it accumulates context) instead of a new session each time |
@@ -44,7 +44,7 @@ For a reminder or a single task ("remind me in 30 minutes", "tomorrow at 9, chec
 **Once** in the editor and pick a date and time (in the time zone of Settings -> General). The job runs once at that
 minute, then turns itself off and shows **Done** in the list (its history stays). With **Delete the job once it ran**,
 it is removed instead (`maxxing cron deleted` still lists it). To use it again, give it a new date and switch it on.
-Harness creates such jobs when you ask in a session.
+Osiris creates such jobs when you ask in a session.
 
 ## Missed runs and retries
 
@@ -193,8 +193,8 @@ Secrets flagged "expose" in Settings -> Keys are available as environment variab
 and Claude sessions. A key limited to some projects or topics (**Topics** in its dialog) only reaches the jobs of
 those topics.
 
-A shell job runs with the same Claude setup as your sessions (Harness' Claude Code folder and the Claude
-account connected in Harness), so a script can call `claude -p "..."` itself - for example a script that
+A shell job runs with the same Claude setup as your sessions (Osiris' Claude Code folder and the Claude
+account connected in Osiris), so a script can call `claude -p "..."` itself - for example a script that
 prepares data, asks Claude for a text, then publishes it.
 
 ## Tips for Claude jobs
